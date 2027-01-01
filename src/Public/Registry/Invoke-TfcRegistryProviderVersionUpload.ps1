@@ -32,6 +32,7 @@ function Invoke-TfcRegistryProviderVersionUpload {
 
         try {
             $fileBytes = [System.IO.File]::ReadAllBytes($filePath)
+            Initialize-TfcServer
             $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
             Write-Verbose "Provider version file uploaded successfully"
             return $true

@@ -128,12 +128,14 @@ This is a **comprehensive PowerShell module wrapper** for the Terraform Cloud/En
 Authentication uses a **dual-source token resolution** strategy in this order:
 
 1. **Environment variable** (preferred): `$env:TFE_TOKEN`
-2. **Terraform CLI credentials file**: `~/.terraform.d/credentials.tfrc.json`
+2. **Terraform CLI credentials file**: the entry of the server in `~/.terraform.d/credentials.tfrc.json`
+
+`Initialize-TfcServer` finds out the server from `TFE_ADDRESS` or `TFE_HOSTNAME` (default `app.terraform.io`). `Initialize-TfcConnection` calls it. A function that sends a request without `Invoke-TfcApi` must call one of the two first.
 
 ```powershell
 # Token initialization happens automatically on first API call via Initialize-TfcConnection
 # Module-level script variables manage connection state:
-$script:TfcApiBaseUri = 'https://app.terraform.io/api/v2'
+$script:TfcApiBaseUri = $null  # Set by Initialize-TfcServer, never write a server name into a function
 $script:TfcToken = $null  # Stored as SecureString
 $script:TfcHeaders = @{'Content-Type' = 'application/vnd.api+json'}
 ```

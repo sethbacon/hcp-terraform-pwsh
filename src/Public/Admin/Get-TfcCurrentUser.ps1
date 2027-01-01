@@ -21,6 +21,7 @@ function Get-TfcCurrentUser {
     )
 
     if ($UserToken) {
+        Initialize-TfcServer
         $secureToken = ConvertTo-SecureString $UserToken -AsPlainText -Force
         $headers = @{'Content-Type' = 'application/vnd.api+json'}
         return Invoke-RestMethod -Uri "$script:TfcApiBaseUri/account/details" -Headers $headers -Authentication Bearer -Token $secureToken

@@ -28,6 +28,7 @@ function Invoke-TfcRegistryModuleTestConfigUpload {
     if ($PSCmdlet.ShouldProcess("$resolvedPath", "Upload test configuration")) {
         try {
             $fileBytes = [System.IO.File]::ReadAllBytes($resolvedPath)
+            Initialize-TfcServer
             $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
             Write-Verbose "Successfully uploaded test configuration from: $TarballPath"
             return $true

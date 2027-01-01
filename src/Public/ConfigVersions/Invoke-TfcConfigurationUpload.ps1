@@ -32,6 +32,7 @@ function Invoke-TfcConfigurationUpload {
 
         try {
             $fileBytes = [System.IO.File]::ReadAllBytes($tarballPath)
+            Initialize-TfcServer
             $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
             Write-Verbose "Configuration uploaded successfully"
             return $true

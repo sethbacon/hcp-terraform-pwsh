@@ -123,9 +123,9 @@ BeforeAll {
     & (Get-Module TerraformCloud) {
         $script:contractRequests = $args[0]
         function script:Invoke-RestMethod {
-            param($Uri, $Method = 'GET', $Body, $ContentType, [Parameter(ValueFromRemainingArguments)]$Rest)
+            param($Uri, $Method = 'GET', $Body, $ContentType, [switch]$SkipCertificateCheck, [Parameter(ValueFromRemainingArguments)]$Rest)
             $json = if (-not $ContentType) { $Body -as [string] } # a content type of its own means a file, not JSON
-            $contractRequests.Add([pscustomobject]@{ function = $null; method = "$Method".ToUpperInvariant(); uri = "$Uri"; body = $json })
+            $contractRequests.Add([pscustomobject]@{ function = $null; method = "$Method".ToUpperInvariant(); uri = "$Uri"; body = $json; unchecked = $SkipCertificateCheck.IsPresent })
             [pscustomobject]@{
                 data = [pscustomobject]@{
                     id            = 'x-abcdefghijklmnop'
@@ -142,8 +142,8 @@ BeforeAll {
             }
         }
         function script:Invoke-WebRequest {
-            param($Uri, $Method = 'GET', [Parameter(ValueFromRemainingArguments)]$Rest)
-            $contractRequests.Add([pscustomobject]@{ function = $null; method = "$Method".ToUpperInvariant(); uri = "$Uri"; body = $null })
+            param($Uri, $Method = 'GET', [switch]$SkipCertificateCheck, [Parameter(ValueFromRemainingArguments)]$Rest)
+            $contractRequests.Add([pscustomobject]@{ function = $null; method = "$Method".ToUpperInvariant(); uri = "$Uri"; body = $null; unchecked = $SkipCertificateCheck.IsPresent })
             [pscustomobject]@{ Content = '{}'; StatusCode = 200 }
         }
         function script:Start-Sleep { }
@@ -152,14 +152,22 @@ BeforeAll {
     $script:folder = Join-Path $TestDrive 'contract'
     New-Item $script:folder -ItemType Directory | Out-Null
     Set-Content (Join-Path $script:folder 'input.json') '{"version":4,"serial":1,"lineage":"x"}'
-    $savedToken, $savedHost = $env:TFE_TOKEN, $env:TFE_HOSTNAME
+    $savedToken, $savedAddress, $savedSkip = $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY
     $env:TFE_TOKEN = 'test-token-12345'
-    $env:TFE_HOSTNAME = $null
+
+    # A server of its own and its certificate setting, which each call must find out again.
+    $script:api = 'https://tfe.example.com'
+    $env:TFE_ADDRESS = $api
+    $env:TFE_SSL_SKIP_VERIFY = 'true'
+    function Reset-Connection {
+        & (Get-Module TerraformCloud) { $script:TfcApiBaseUri = $null; $script:PSDefaultParameterValues = @{} }
+    }
 
     $script:problems = @{}
     foreach ($command in Get-Command -Module TerraformCloud -CommandType Function) {
         $first = $requests.Count
         foreach ($arguments in Get-Call $command) {
+            Reset-Connection
             # Some combinations are refused by the function itself; a later test checks that each function sent something.
             try { & $command @arguments -ErrorAction Stop -WarningAction SilentlyContinue 6>$null | Out-Null }
             catch {
@@ -170,7 +178,6 @@ BeforeAll {
         for ($i = $first; $i -lt $requests.Count; $i++) { $requests[$i].function = $command.Name }
     }
 
-    $script:api = 'https://app.terraform.io'
     foreach ($request in $requests | Where-Object { $_.uri.StartsWith($api) }) {
         $path, $query = ($request.uri.Substring($api.Length) -replace '^/api/v2(?=/)').Split('?', 2)
         $endpoint = Find-Endpoint $request.method $path
@@ -181,6 +188,13 @@ BeforeAll {
     }
     foreach ($request in $requests | Where-Object { $_.uri -notlike 'https://*' }) {
         $problems[$request.function] += @("'$($request.uri)' is not a complete address")
+    }
+    # The other addresses are those that Get-Argument and the stand-in for the server give to the functions.
+    foreach ($request in $requests | Where-Object { -not $_.uri.StartsWith("$api/") -and $_.uri -notlike 'https://example.com/*' }) {
+        $problems[$request.function] += @("'$($request.uri)' is not on the server of TFE_ADDRESS")
+    }
+    foreach ($name in ($requests | Where-Object { -not $_.unchecked }).function | Sort-Object -Unique) {
+        $problems[$name] += @('sends a request without calling Initialize-TfcServer')
     }
 
     # The same calls with -WhatIf, of which only the reading requests may go out.
@@ -197,7 +211,7 @@ BeforeAll {
 }
 
 AfterAll {
-    $env:TFE_TOKEN, $env:TFE_HOSTNAME = $savedToken, $savedHost
+    $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY = $savedToken, $savedAddress, $savedSkip
     Remove-Module TerraformCloud -Force -ErrorAction SilentlyContinue
 }
 

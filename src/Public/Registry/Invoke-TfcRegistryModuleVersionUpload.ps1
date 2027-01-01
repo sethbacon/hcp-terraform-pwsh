@@ -32,6 +32,7 @@ function Invoke-TfcRegistryModuleVersionUpload {
 
         try {
             $fileBytes = [System.IO.File]::ReadAllBytes($tarballPath)
+            Initialize-TfcServer
             $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
             Write-Verbose "Module version uploaded successfully"
             return $true

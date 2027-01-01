@@ -1,0 +1,151 @@
+# Which server the requests go to, with which token, and when a token may be sent without encryption.
+# Tests/Unit/ApiContract shows that every function uses this connection.
+
+BeforeAll {
+    $saved = @{}
+    foreach ($name in 'TFE_TOKEN', 'TFE_ADDRESS', 'TFE_HOSTNAME', 'TFE_SSL_SKIP_VERIFY') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
+
+    # What the last request looked like. The functions in the module stand in for the real commands.
+    function Get-Sent([scriptblock]$Call = { Get-TfcAccount }) {
+        $sent.Clear()
+        $null = & $Call
+        $sent[-1]
+    }
+}
+
+AfterAll {
+    foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
+    Remove-Module TerraformCloud -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'Connection' {
+    BeforeEach {
+        foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $null) }
+        $env:TFE_TOKEN = 'token-of-the-environment'
+        Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'Output' 'TerraformCloud' 'TerraformCloud.psd1') -Force
+        $sent = [System.Collections.Generic.List[object]]::new()
+        & (Get-Module TerraformCloud) {
+            $script:connectionRequests = $args[0]
+            function script:Invoke-RestMethod {
+                param($Uri, $Token, [switch]$AllowUnencryptedAuthentication, [switch]$SkipCertificateCheck, [Parameter(ValueFromRemainingArguments)]$Rest)
+                $text = if ($Token) { [System.Net.NetworkCredential]::new('', $Token).Password }
+                $connectionRequests.Add([pscustomobject]@{ uri = "$Uri"; token = $text; unencrypted = $AllowUnencryptedAuthentication.IsPresent; unchecked = $SkipCertificateCheck.IsPresent })
+            }
+        } $sent
+
+        # The file that 'terraform login' writes.
+        $file = '{"credentials":{"app.terraform.io":{"token":"token-of-hcp"},"tfe.example.com":{"token":"token-of-tfe"},"localhost:4610":{"token":"token-of-localhost"}}}'
+        Mock -ModuleName TerraformCloud Test-Path { $true } -ParameterFilter { "$Path" -like '*credentials.tfrc.json' }
+        Mock -ModuleName TerraformCloud Get-Content { $file } -ParameterFilter { "$Path" -like '*credentials.tfrc.json' }
+    }
+
+    Context 'Address' {
+        It 'TFE_ADDRESS "<address>" and TFE_HOSTNAME "<hostname>" lead to <server>' -ForEach @(
+            @{ address = ''; hostname = ''; server = 'https://app.terraform.io' }
+            @{ address = 'https://tfe.example.com'; hostname = ''; server = 'https://tfe.example.com' }
+            @{ address = 'https://tfe.example.com/'; hostname = ''; server = 'https://tfe.example.com' }
+            @{ address = 'https://tfe.example.com/api/v2/'; hostname = ''; server = 'https://tfe.example.com' }
+            @{ address = 'https://tfe.example.com:8443'; hostname = ''; server = 'https://tfe.example.com:8443' }
+            @{ address = 'tfe.example.com'; hostname = ''; server = 'https://tfe.example.com' }
+            @{ address = ''; hostname = 'tfe.example.com'; server = 'https://tfe.example.com' }
+            @{ address = ''; hostname = 'app.eu.terraform.io'; server = 'https://app.eu.terraform.io' }
+            @{ address = 'https://one.example.com'; hostname = 'two.example.com'; server = 'https://one.example.com' }
+        ) {
+            $env:TFE_ADDRESS, $env:TFE_HOSTNAME = $address, $hostname
+            (Get-Sent).uri | Should -Be "$server/api/v2/account/details"
+            (Get-Sent { Get-TfcIPRange }).uri | Should -Be "$server/api/meta/ip-ranges"
+        }
+
+        It '<variable> "<value>" is refused' -ForEach @(
+            @{ variable = 'TFE_ADDRESS'; value = 'https://tfe.example.com/terraform' }
+            @{ variable = 'TFE_ADDRESS'; value = 'https://user@tfe.example.com' }
+            @{ variable = 'TFE_ADDRESS'; value = 'ftp://tfe.example.com' }
+            @{ variable = 'TFE_HOSTNAME'; value = 'my server' }
+        ) {
+            [Environment]::SetEnvironmentVariable($variable, $value)
+            { Get-TfcAccount } | Should -Throw "*$variable*https://tfe.example.com*"
+            $sent.Count | Should -Be 0
+        }
+    }
+
+    Context 'Token' {
+        It 'comes from TFE_TOKEN first' {
+            $env:TFE_ADDRESS = 'https://tfe.example.com'
+            (Get-Sent).token | Should -Be 'token-of-the-environment'
+        }
+
+        It 'comes from the entry of <address> in the file otherwise' -ForEach @(
+            @{ address = ''; token = 'token-of-hcp' }
+            @{ address = 'https://tfe.example.com'; token = 'token-of-tfe' }
+            @{ address = 'http://localhost:4610'; token = 'token-of-localhost' }
+        ) {
+            $env:TFE_TOKEN, $env:TFE_ADDRESS = $null, $address
+            (Get-Sent).token | Should -Be $token
+        }
+
+        It 'of another server is never used' {
+            $env:TFE_TOKEN, $env:TFE_ADDRESS = $null, 'https://other.example.com'
+            { Get-TfcAccount } | Should -Throw '*other.example.com*'
+            $sent.Count | Should -Be 0
+        }
+
+        It 'is looked up again when the server changes' {
+            $env:TFE_TOKEN = $null
+            (Get-Sent).token | Should -Be 'token-of-hcp'
+            $env:TFE_ADDRESS = 'https://tfe.example.com'
+            (Get-Sent).token | Should -Be 'token-of-tfe'
+            $env:TFE_ADDRESS = 'https://other.example.com'
+            { Get-TfcAccount } | Should -Throw '*other.example.com*'
+            $env:TFE_ADDRESS = $null
+            (Get-Sent).token | Should -Be 'token-of-hcp'
+        }
+
+        It 'that Get-TfcCurrentUser gets goes to the chosen server' {
+            $env:TFE_ADDRESS = 'https://tfe.example.com'
+            $request = Get-Sent { Get-TfcCurrentUser -UserToken 'token-of-a-user' }
+            $request.uri | Should -Be 'https://tfe.example.com/api/v2/account/details'
+            $request.token | Should -Be 'token-of-a-user'
+        }
+    }
+
+    Context 'Encryption' {
+        It 'a token goes to <_> without encryption' -ForEach 'http://localhost:4610', 'http://127.0.0.1:4610', 'http://[::1]:4610' {
+            $env:TFE_ADDRESS = $_
+            $request = Get-Sent
+            $request.uri | Should -Be "$_/api/v2/account/details"
+            $request.unencrypted | Should -BeTrue
+        }
+
+        It 'a token does not go to another computer without encryption' {
+            $env:TFE_ADDRESS = 'http://tfe.example.com'
+            { Get-TfcAccount } | Should -Throw '*TFE_ADDRESS*https*'
+            { Get-TfcCurrentUser -UserToken 'token-of-a-user' } | Should -Throw '*TFE_ADDRESS*https*'
+            $sent.Count | Should -Be 0
+        }
+
+        It 'is required again after a server on this computer' {
+            $env:TFE_ADDRESS = 'http://localhost:4610'
+            (Get-Sent).unencrypted | Should -BeTrue
+            $env:TFE_ADDRESS = $null
+            (Get-Sent).unencrypted | Should -BeFalse
+        }
+
+        It 'TFE_SSL_SKIP_VERIFY "<value>" leaves out the check of the certificate: <unchecked>' -ForEach @(
+            @{ value = 'true'; unchecked = $true }
+            @{ value = '1'; unchecked = $true }
+            @{ value = 'false'; unchecked = $false }
+            @{ value = '0'; unchecked = $false }
+            @{ value = ''; unchecked = $false }
+        ) {
+            $env:TFE_SSL_SKIP_VERIFY = $value
+            (Get-Sent).unchecked | Should -Be $unchecked
+        }
+
+        It 'the check of the certificate comes back when TFE_SSL_SKIP_VERIFY is removed' {
+            $env:TFE_SSL_SKIP_VERIFY = 'true'
+            (Get-Sent).unchecked | Should -BeTrue
+            $env:TFE_SSL_SKIP_VERIFY = $null
+            (Get-Sent).unchecked | Should -BeFalse
+        }
+    }
+}

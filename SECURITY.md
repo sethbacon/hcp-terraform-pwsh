@@ -57,7 +57,9 @@ Reporters will be credited in the release notes unless anonymity is requested.
   ```
 
 - **Token handling:** the module never logs the value of `$env:TFE_TOKEN` or
-  tokens read from `~/.terraform.d/credentials.tfrc.json`. Sensitive values
+  tokens read from `~/.terraform.d/credentials.tfrc.json`. A token from that
+  file is only used with the server that it belongs to, and the module refuses
+  an `http` address of a server on another computer. Sensitive values
   passed to PSGallery are wired through GitHub Actions environment secrets.
 
 ## Repository Hardening

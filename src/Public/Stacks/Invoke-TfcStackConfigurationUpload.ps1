@@ -26,6 +26,7 @@ function Invoke-TfcStackConfigurationUpload {
     $path = Resolve-Path -Path $TarballPath -ErrorAction Stop
 
     if ($PSCmdlet.ShouldProcess("$path", "Upload Stack configuration")) {
+        Initialize-TfcServer
         $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body ([System.IO.File]::ReadAllBytes($path)) -ContentType 'application/octet-stream'
         return $true
     }

@@ -45,11 +45,12 @@
     Whether health assessments, such as drift detection, run. HCP Terraform ignores this without an error when the plan of the
     organization does not have them
 .PARAMETER AutoDestroyAt
-    When to destroy the resources of the workspace. $null removes the time. HCP Terraform ignores this without an error when the
-    plan of the organization does not have it
+    When to destroy the resources of the workspace. With $null the workspace uses the setting of its project again.
+    HCP Terraform ignores this without an error when the plan of the organization does not have it
 .PARAMETER AutoDestroyActivityDuration
-    Destroy the resources after this time without activity, in days or hours, such as "14d" or "24h". An empty text removes
-    it. HCP Terraform ignores this without an error when the plan of the organization does not have it
+    Destroy the resources after this time without activity, in days or hours, such as "14d" or "24h". With an empty text
+    the workspace uses the setting of its project again. HCP Terraform ignores this without an error when the plan of the
+    organization does not have it
 .EXAMPLE
     Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -TerraformVersion "1.5.0"
 .EXAMPLE

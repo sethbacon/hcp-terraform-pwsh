@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 363 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 385 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -82,6 +82,91 @@ Add-TfcOrganizationTagRelationship -TagId "tag-abc123" -WorkspaceIds @("ws-123",
 
 ```powershell
 Add-TfcPolicySetPolicy -PolicySetId "polset-123" -PolicyIds @("pol-1", "pol-2")
+```
+
+---
+
+## Add-TfcPolicySetProjectExclusion
+
+**Synopsis:** Excludes projects from a global policy set
+
+**Description:** HCP Terraform then does not enforce the policy set in the workspaces of these projects.
+Show-TfcPolicySet -Include project_exclusions lists them.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **ProjectIds** (string[]): The IDs of the projects
+
+**Examples:**
+
+```powershell
+Add-TfcPolicySetProjectExclusion -PolicySetId "polset-123" -ProjectIds "prj-123", "prj-456"
+```
+
+---
+
+## Add-TfcPolicySetStackExclusion
+
+**Synopsis:** Excludes Stacks from a policy set
+
+**Description:** HCP Terraform then does not enforce the policy set in these Stacks. Only a policy set of the kind
+tfpolicy can have Stacks. Show-TfcPolicySet -Include stack_exclusions lists them.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **StackIds** (string[]): The IDs of the Stacks
+
+**Examples:**
+
+```powershell
+Add-TfcPolicySetStackExclusion -PolicySetId "polset-123" -StackIds "st-123", "st-456"
+```
+
+---
+
+## Add-TfcPolicySetTagSelector
+
+**Synopsis:** Applies a policy set to workspaces with certain tags
+
+**Description:** Adds tag selectors to a policy set. The tags must exist in the organization, and the policy set needs to know whether one or
+all selectors have to match: set that with -TagMatchingLogic of New-TfcPolicySet or Update-TfcPolicySet. A policy set with
+tag selectors cannot also have workspaces, projects or Stacks.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **TagSelectors** (hashtable[]): The tags, each a hashtable with key and value. Without a value, a selector matches tags that have only the key
+- **Exclude** (switch): Exclude the workspaces with these tags from a global policy set
+
+**Examples:**
+
+```powershell
+Add-TfcPolicySetTagSelector -PolicySetId "polset-123" -TagSelectors @{ key = "env"; value = "production" }
+```
+
+```powershell
+Add-TfcPolicySetTagSelector -PolicySetId "polset-123" -TagSelectors @{ key = "sandbox" } -Exclude
+```
+
+---
+
+## Add-TfcPolicySetWorkspaceExclusion
+
+**Synopsis:** Excludes workspaces from a policy set
+
+**Description:** HCP Terraform then does not enforce the policy set in these workspaces.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **WorkspaceIds** (string[]): The IDs of the workspaces
+
+**Examples:**
+
+```powershell
+Add-TfcPolicySetWorkspaceExclusion -PolicySetId "polset-123" -WorkspaceIds "ws-123", "ws-456"
 ```
 
 ---
@@ -1989,6 +2074,97 @@ Get-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "param-456"
 
 ---
 
+## Get-TfcPolicySetVersion
+
+**Synopsis:** Gets a policy set version
+
+**Description:** Retrieves the status of a policy set version: pending, ingressing, ready or errored, with the error.
+
+**Parameters:**
+
+- **PolicySetVersionId** (string): The ID of the policy set version (format: polsetver-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcPolicySetVersion -PolicySetVersionId "polsetver-123"
+```
+
+---
+
+## Get-TfcPrewrittenPolicy
+
+**Synopsis:** Lists HashiCorp's pre-written policies
+
+**Description:** Retrieves the policies that HashiCorp maintains for the large cloud providers and compliance frameworks.
+Get-TfcPrewrittenPolicyFilterOption lists the values for the filters.
+
+**Parameters:**
+
+- **OrganizationName** (string): The name of the organization
+- **Name** (string): Only list policies with this text in their name
+- **Kind** (string): Only list policies of this kind
+- **Provider** (string[]): Only list policies for these cloud providers, such as aws
+- **Service** (string[]): Only list policies for these services, such as s3
+- **GovernedResource** (string[]): Only list policies for these resource types, such as aws_s3_bucket
+- **Library** (string[]): Only list policies of these compliance frameworks, such as cis-aws
+- **ExcludePolicySetId** (string): Leave out the policies that this policy set already has
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcPrewrittenPolicy -OrganizationName "my-org" -Kind sentinel -Provider aws -Service s3, ec2
+```
+
+```powershell
+(Get-TfcPrewrittenPolicy -OrganizationName "my-org" -Name "encryption" -AllPages).data.attributes.name
+```
+
+---
+
+## Get-TfcPrewrittenPolicyDetails
+
+**Synopsis:** Gets one pre-written policy
+
+**Description:** Retrieves the description, the provider, the service and the resource types of a policy that HashiCorp maintains.
+
+**Parameters:**
+
+- **OrganizationName** (string): The name of the organization
+- **PolicyId** (string): The ID of the pre-written policy (format: ootbpol-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcPrewrittenPolicyDetails -OrganizationName "my-org" -PolicyId "ootbpol-123"
+```
+
+---
+
+## Get-TfcPrewrittenPolicyFilterOption
+
+**Synopsis:** Lists the filter values for pre-written policies
+
+**Description:** Retrieves the providers, services, resource types and compliance frameworks that Get-TfcPrewrittenPolicy can filter by.
+
+**Parameters:**
+
+- **OrganizationName** (string): The name of the organization
+- **Kind** (string): Only list the compliance frameworks that have policies of this kind
+
+**Examples:**
+
+```powershell
+Get-TfcPrewrittenPolicyFilterOption -OrganizationName "my-org"
+```
+
+```powershell
+(Get-TfcPrewrittenPolicyFilterOption -OrganizationName "my-org" -Kind sentinel).data.attributes.libraries
+```
+
+---
+
 ## Get-TfcProject
 
 **Synopsis:** Gets projects for an organization
@@ -3125,6 +3301,87 @@ Get-TfcTeamNotificationConfiguration -TeamId "team-abc123"
 
 ---
 
+## Get-TfcTerraformPolicyEvaluation
+
+**Synopsis:** Lists the Terraform policy evaluations of a run
+
+**Description:** Retrieves the evaluations of policy sets of the kind tfpolicy, one for each stage of the run. Get-TfcPolicyEvaluationTask
+retrieves those of OPA and Sentinel.
+
+**Parameters:**
+
+- **RunId** (string): The ID of the run
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformPolicyEvaluation -RunId "run-123"
+```
+
+---
+
+## Get-TfcTerraformPolicyEvaluationDetails
+
+**Synopsis:** Gets one Terraform policy evaluation
+
+**Description:** Retrieves the status of an evaluation, how many policies passed and failed, and whether it can be overridden.
+
+**Parameters:**
+
+- **EvaluationId** (string): The ID of the evaluation (format: tfpeval-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformPolicyEvaluationDetails -EvaluationId "tfpeval-123"
+```
+
+---
+
+## Get-TfcTerraformPolicySetOutcome
+
+**Synopsis:** Lists the policy sets of a Terraform policy evaluation
+
+**Description:** Retrieves for each policy set how many of its policies passed and failed, with the address of the full results.
+
+**Parameters:**
+
+- **EvaluationId** (string): The ID of the evaluation (format: tfpeval-xxxxx)
+- **Status** (string): Only list policy sets with a policy of this status
+- **EnforcementLevel** (string): Only list policy sets with a policy of this enforcement level
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformPolicySetOutcome -EvaluationId "tfpeval-123"
+```
+
+```powershell
+Get-TfcTerraformPolicySetOutcome -EvaluationId "tfpeval-123" -Status failed -EnforcementLevel mandatory
+```
+
+---
+
+## Get-TfcTerraformPolicySetOutcomeDetails
+
+**Synopsis:** Gets the outcome of one policy set of a Terraform policy evaluation
+
+**Description:** Retrieves how many policies of the policy set passed and failed, with the address of the full results.
+
+**Parameters:**
+
+- **OutcomeId** (string): The ID of the policy set outcome (format: tfpsout-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformPolicySetOutcomeDetails -OutcomeId "tfpsout-123"
+```
+
+---
+
 ## Get-TfcUserMembership
 
 **Synopsis:** Lists organization memberships for the current user
@@ -3562,6 +3819,27 @@ Invoke-TfcOrganizationMembershipInvite -Organization "my-org" -Email "user@examp
 
 ```powershell
 Invoke-TfcOrganizationMembershipInvite -Organization "my-org" -Email "user@example.com" -TeamIds @("team-123", "team-456")
+```
+
+---
+
+## Invoke-TfcPolicySetVersionUpload
+
+**Synopsis:** Uploads the files of a policy set version
+
+**Description:** Uploads a tar.gz file with the policies and their configuration. New-TfcPolicySetVersion returns the address, which is valid
+for one hour.
+
+**Parameters:**
+
+- **UploadUrl** (string): The address from the policy set version (data.links.upload)
+- **TarballPath** (string): The path of the tar.gz file
+
+**Examples:**
+
+```powershell
+$version = New-TfcPolicySetVersion -PolicySetId "polset-123"
+Invoke-TfcPolicySetVersionUpload -UploadUrl $version.data.links.upload -TarballPath "./policies.tar.gz"
 ```
 
 ---
@@ -4142,14 +4420,19 @@ New-TfcPlanExport -PlanId "plan-abc123" -DataType "sentinel-mock-bundle-v0"
 - **OrganizationName** (string): The organization name
 - **Name** (string): The policy name
 - **Description** (string): Optional policy description
-- **Kind** (string): Policy kind: sentinel or opa
-- **EnforcementLevel** (string): Enforcement level: advisory, soft-mandatory, or hard-mandatory
+- **Kind** (string): Policy kind: sentinel, opa or tfpolicy
+- **EnforcementLevel** (string): Enforcement level. For sentinel: advisory, soft-mandatory or hard-mandatory. For opa: advisory or mandatory. For tfpolicy: advisory, mandatory or mandatory_overridable
 - **PolicyCode** (string): The policy code content
+- **Query** (string): The query that returns the violations, such as data.terraform.deny. Only for the kind opa, which needs one
 
 **Examples:**
 
 ```powershell
 New-TfcPolicy -OrganizationName "my-org" -Name "require-tags" -Kind "sentinel" -EnforcementLevel "soft-mandatory" -PolicyCode $code
+```
+
+```powershell
+New-TfcPolicy -OrganizationName "my-org" -Name "no-public-buckets" -Kind "opa" -EnforcementLevel "mandatory" -Query "data.terraform.deny" -PolicyCode (Get-Content "./policy.rego" -Raw)
 ```
 
 ---
@@ -4166,8 +4449,13 @@ New-TfcPolicy -OrganizationName "my-org" -Name "require-tags" -Kind "sentinel" -
 - **Name** (string): The policy set name
 - **Description** (string): Optional policy set description
 - **Global** (switch): Whether this is a global policy set (applies to all workspaces)
-- **Kind** (string): Policy kind: sentinel or opa
+- **Kind** (string): Policy kind: sentinel, opa or tfpolicy
 - **Overridable** (switch): Whether policy checks can be overridden
+- **AgentEnabled** (bool): Whether the policies run in the agent, which Sentinel policies need to be overridable. Only for the kind sentinel
+- **PolicyToolVersion** (string): The version of Sentinel or OPA that evaluates the policies, such as 0.40.0
+- **VcsRepo** (hashtable): The repository with the policies, as a hashtable with identifier, branch, oauth-token-id and so on
+- **PoliciesPath** (string): The folder in the repository that has the policies
+- **TagMatchingLogic** (string): Whether any or all tag selectors must match a workspace. Add selectors with Add-TfcPolicySetTagSelector
 
 **Examples:**
 
@@ -4199,6 +4487,26 @@ New-TfcPolicySetParameter -PolicySetId "polset-123" -Key "environment" -Value "p
 
 ```powershell
 New-TfcPolicySetParameter -PolicySetId "polset-123" -Key "api_key" -Value "secret123" -Sensitive
+```
+
+---
+
+## New-TfcPolicySetVersion
+
+**Synopsis:** Creates a policy set version
+
+**Description:** Creates a version of a policy set that takes its policies from files but has no repository. Upload the files with
+Invoke-TfcPolicySetVersionUpload.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+
+**Examples:**
+
+```powershell
+$version = New-TfcPolicySetVersion -PolicySetId "polset-123"
+Invoke-TfcPolicySetVersionUpload -UploadUrl $version.data.links.upload -TarballPath "./policies.tar.gz"
 ```
 
 ---
@@ -5291,6 +5599,83 @@ Remove-TfcPolicySetProject -PolicySetId "polset-abc123" -ProjectIds @("prj-abc12
 
 ---
 
+## Remove-TfcPolicySetProjectExclusion
+
+**Synopsis:** Stops excluding projects from a global policy set
+
+**Description:** HCP Terraform then enforces the policy set in the workspaces of these projects again.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **ProjectIds** (string[]): The IDs of the projects
+
+**Examples:**
+
+```powershell
+Remove-TfcPolicySetProjectExclusion -PolicySetId "polset-123" -ProjectIds "prj-123", "prj-456"
+```
+
+---
+
+## Remove-TfcPolicySetStack
+
+**Synopsis:** Detaches a policy set from Stacks
+
+**Description:** HCP Terraform then does not enforce the policy set in these Stacks any more.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **StackIds** (string[]): The IDs of the Stacks
+
+**Examples:**
+
+```powershell
+Remove-TfcPolicySetStack -PolicySetId "polset-123" -StackIds "st-123", "st-456"
+```
+
+---
+
+## Remove-TfcPolicySetStackExclusion
+
+**Synopsis:** Stops excluding Stacks from a policy set
+
+**Description:** HCP Terraform then enforces the policy set in these Stacks again.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **StackIds** (string[]): The IDs of the Stacks
+
+**Examples:**
+
+```powershell
+Remove-TfcPolicySetStackExclusion -PolicySetId "polset-123" -StackIds "st-123", "st-456"
+```
+
+---
+
+## Remove-TfcPolicySetTagSelector
+
+**Synopsis:** Removes tag selectors from a policy set
+
+**Description:** Removes the tag selectors with the given keys and values.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **TagSelectors** (hashtable[]): The tags, each a hashtable with key and value. Without a value, a selector matches tags that have only the key
+- **Exclude** (switch): Remove selectors that exclude workspaces, and not those that include them
+
+**Examples:**
+
+```powershell
+Remove-TfcPolicySetTagSelector -PolicySetId "polset-123" -TagSelectors @{ key = "env"; value = "production" }
+```
+
+---
+
 ## Remove-TfcPolicySetWorkspace
 
 **Synopsis:** Removes workspaces from a policy set
@@ -5306,6 +5691,25 @@ Remove-TfcPolicySetProject -PolicySetId "polset-abc123" -ProjectIds @("prj-abc12
 
 ```powershell
 Remove-TfcPolicySetWorkspace -PolicySetId "polset-abc123" -WorkspaceIds @("ws-abc123", "ws-def456")
+```
+
+---
+
+## Remove-TfcPolicySetWorkspaceExclusion
+
+**Synopsis:** Stops excluding workspaces from a policy set
+
+**Description:** HCP Terraform then enforces the policy set in these workspaces again.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **WorkspaceIds** (string[]): The IDs of the workspaces
+
+**Examples:**
+
+```powershell
+Remove-TfcPolicySetWorkspaceExclusion -PolicySetId "polset-123" -WorkspaceIds "ws-123", "ws-456"
 ```
 
 ---
@@ -6051,6 +6455,26 @@ Save-TfcPlanExport -PlanExportId "pe-abc123" -OutputPath "./plan-export.tar.gz"
 
 ---
 
+## Save-TfcPrewrittenPolicy
+
+**Synopsis:** Downloads the code of a pre-written policy
+
+**Description:** Saves the code of a policy that HashiCorp maintains to a file.
+
+**Parameters:**
+
+- **PolicyId** (string): The ID of the pre-written policy (format: ootbpol-xxxxx)
+- **OutputPath** (string): The path of the file to write
+- **VersionId** (string): The ID of a version (format: ootbpolver-xxxxx), in place of the latest one
+
+**Examples:**
+
+```powershell
+Save-TfcPrewrittenPolicy -PolicyId "ootbpol-123" -OutputPath "./policy.sentinel"
+```
+
+---
+
 ## Save-TfcStackConfigurationSourceBundle
 
 **Synopsis:** Downloads the source bundle for a stack configuration
@@ -6104,6 +6528,26 @@ Set-TfcPolicyCheckOverride -PolicyCheckId "polchk-123"
 
 ```powershell
 Set-TfcPolicySetProject -PolicySetId "polset-123" -ProjectIds @("prj-1", "prj-2")
+```
+
+---
+
+## Set-TfcPolicySetStack
+
+**Synopsis:** Attaches a policy set to Stacks
+
+**Description:** Attaches the policy set to these Stacks and keeps the existing ones. Only a policy set of the kind tfpolicy can have Stacks.
+Show-TfcPolicySet -Include stacks lists them.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set
+- **StackIds** (string[]): The IDs of the Stacks
+
+**Examples:**
+
+```powershell
+Set-TfcPolicySetStack -PolicySetId "polset-123" -StackIds "st-123", "st-456"
 ```
 
 ---
@@ -6191,6 +6635,26 @@ the stage is then awaiting_override.
 
 ```powershell
 Set-TfcRunTaskStageOverride -TaskStageId "ts-123"
+```
+
+---
+
+## Set-TfcTerraformPolicyOverride
+
+**Synopsis:** Overrides a failed Terraform policy evaluation
+
+**Description:** Lets a run go on whose evaluation waits for an override. This is only possible when all failed policies have the enforcement
+level mandatory_overridable.
+
+**Parameters:**
+
+- **EvaluationId** (string): The ID of the evaluation (format: tfpeval-xxxxx)
+- **Comment** (string): The reason for the override
+
+**Examples:**
+
+```powershell
+Set-TfcTerraformPolicyOverride -EvaluationId "tfpeval-123" -Comment "Approved exception for this run"
 ```
 
 ---
@@ -7000,7 +7464,8 @@ Update-TfcOrganization -Organization "my-org" -Email "newemail@example.com"
 - **PolicyId** (string): The policy ID
 - **Name** (string): Optional new policy name
 - **Description** (string): Optional new description
-- **EnforcementLevel** (string): Optional new enforcement level
+- **EnforcementLevel** (string): Enforcement level. For sentinel: advisory, soft-mandatory or hard-mandatory. For opa: advisory or mandatory. For tfpolicy: advisory, mandatory or mandatory_overridable
+- **Query** (string): The query that returns the violations, such as data.terraform.deny. Only for the kind opa
 
 **Examples:**
 
@@ -7023,6 +7488,11 @@ Update-TfcPolicy -PolicyId "pol-123" -EnforcementLevel "hard-mandatory"
 - **Description** (string): Optional new description
 - **Global** (bool): Optional global setting
 - **Overridable** (bool): Optional overridable setting
+- **AgentEnabled** (bool): Whether the policies run in the agent, which Sentinel policies need to be overridable. Only for the kind sentinel
+- **PolicyToolVersion** (string): The version of Sentinel or OPA that evaluates the policies, such as 0.40.0
+- **VcsRepo** (hashtable): The repository with the policies, as a hashtable with identifier, branch, oauth-token-id and so on
+- **PoliciesPath** (string): The folder in the repository that has the policies
+- **TagMatchingLogic** (string): Whether any or all tag selectors must match a workspace. Add selectors with Add-TfcPolicySetTagSelector
 
 **Examples:**
 

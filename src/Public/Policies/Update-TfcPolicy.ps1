@@ -10,7 +10,10 @@
 .PARAMETER Description
     Optional new description
 .PARAMETER EnforcementLevel
-    Optional new enforcement level
+    Enforcement level. For sentinel: advisory, soft-mandatory or hard-mandatory. For opa: advisory or mandatory. For
+    tfpolicy: advisory, mandatory or mandatory_overridable
+.PARAMETER Query
+    The query that returns the violations, such as data.terraform.deny. Only for the kind opa
 .EXAMPLE
     Update-TfcPolicy -PolicyId "pol-123" -EnforcementLevel "hard-mandatory"
 .OUTPUTS
@@ -26,8 +29,11 @@ function Update-TfcPolicy {
         [Parameter(Mandatory = $false)]
         [string]$Description,
         [Parameter(Mandatory = $false)]
-        [ValidateSet("advisory", "soft-mandatory", "hard-mandatory")]
-        [string]$EnforcementLevel
+        [ValidateSet("advisory", "soft-mandatory", "hard-mandatory", "mandatory", "mandatory_overridable")]
+        [string]$EnforcementLevel,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Query
     )
 
     Initialize-TfcConnection
@@ -42,6 +48,7 @@ function Update-TfcPolicy {
     if ($Name) { $body.data.attributes.name = $Name }
     if ($Description) { $body.data.attributes.description = $Description }
     if ($EnforcementLevel) { $body.data.attributes."enforcement-level" = $EnforcementLevel }
+    if ($Query) { $body.data.attributes.query = $Query }
 
     $jsonBody = $body | ConvertTo-Json -Depth 10
 

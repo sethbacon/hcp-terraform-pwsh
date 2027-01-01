@@ -5,8 +5,8 @@ Measured on 1 January 2027, with 346 exported functions.
 | | Count |
 | --- | ---: |
 | Endpoints in HashiCorp's [API documentation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs) | 494 |
-| Called by the module | 327 (66%) |
-| Not called | 167 |
+| Called by the module | 348 (70%) |
+| Not called | 146 |
 
 Every function ran with generated arguments against a stand-in for the server, and its requests were compared with the documentation. Earlier versions of this page said about 98%. That number did not come from the requests that the functions send.
 
@@ -46,7 +46,7 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 
 ## Endpoints that no function calls
 
-The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 167 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
+The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 146 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
 
 | Page | Called | Not called |
 | --- | ---: | --- |
@@ -65,11 +65,6 @@ The names are the pages of the API documentation, and `{}` stands for an ID or a
 | `organization-tags` | 3 of 4 | `GET /organizations/{}/tag-bindings` |
 | `organizations` | 7 of 10 | `GET /organizations/{}/relationships/data-retention-policy`<br>`POST /organizations/{}/relationships/data-retention-policy`<br>`DELETE /organizations/{}/relationships/data-retention-policy` |
 | `plans` | 5 of 8 | `POST /plans/{}/actions/soft-delete-backing-data`<br>`POST /plans/{}/actions/restore-backing-data`<br>`POST /plans/{}/actions/permanently-delete-backing-data` |
-| `policy-sets` | 11 of 23 | `POST /policy-sets/{}/relationships/workspace-exclusions`<br>`POST /policy-sets/{}/relationships/project-exclusions`<br>`POST /policy-sets/{}/relationships/stacks`<br>`POST /policy-sets/{}/relationships/stack-exclusions`<br>`POST /policy-sets/{}/tag-selectors`<br>`DELETE /policy-sets/{}/relationships/workspace-exclusions`<br>`DELETE /policy-sets/{}/relationships/project-exclusions`<br>`DELETE /policy-sets/{}/relationships/stacks`<br>`DELETE /policy-sets/{}/relationships/stack-exclusions`<br>`DELETE /policy-sets/{}/tag-selectors`<br>`POST /policy-sets/{}/versions`<br>`GET /policy-set-versions/{}` |
-| `pre-written-policies/catalog` | 0 of 1 | `GET /ootb-policies` |
-| `pre-written-policies/download` | 0 of 1 | `GET /ootb-policies/{}/download` |
-| `pre-written-policies/filter-options` | 0 of 1 | `GET /ootb-policies/filter-options` |
-| `pre-written-policies/policy` | 0 of 1 | `GET /ootb-policies/{}` |
 | `private-registry/bulk-tagging` | 0 of 4 | `POST /tag-bindings/bulk-actions/add`<br>`POST /tag-bindings/bulk-actions/remove`<br>`POST /tag-bindings/bulk-actions/set`<br>`GET /tag-bindings/bulk-actions/{}` |
 | `private-registry/modules` | 8 of 18 | `POST /registry-modules`<br>`POST /organizations/{}/registry-modules`<br>`POST /registry-modules/{}/{}/{}/versions`<br>`GET /registry-modules/show/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}`<br>`DELETE /organizations/{}/registry-modules/{}/{}/{}`<br>`GET /registry-modules/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-modules/{}/{}/{}/{}` |
 | `private-registry/modules/test-configuration` | 0 of 2 | `PATCH /registry-modules/{}/{}/{}/{}/test-configuration`<br>`GET /registry-modules/{}/{}/{}/{}/test-configuration` |
@@ -96,9 +91,8 @@ The names are the pages of the API documentation, and `{}` stands for an ID or a
 | `tasks/task-configs` | 2 of 3 | `POST /organization/{}/task-configs` |
 | `team-members` | 2 of 4 | `POST /teams/{}/relationships/users`<br>`DELETE /teams/{}/relationships/users` |
 | `terraform-actions` | 0 of 7 | `GET /workspaces/{}/terraform-actions`<br>`GET /workspaces/{}/terraform-actions/filter-options`<br>`GET /terraform-actions/{}`<br>`GET /terraform-actions/{}/invocations/run-summary`<br>`GET /terraform-actions/{}/invocations/filter-options`<br>`GET /terraform-actions/{}/runs/{}/invocations`<br>`GET /terraform-actions/{}/runs/{}/invocations/lifecycle-resource-groups` |
-| `tf-policy-evaluations` | 0 of 5 | `GET /runs/{}/tf-policy-evaluations`<br>`GET /tf-policy-evaluations/{}`<br>`POST /tf-policy-evaluations/{}/actions/override`<br>`GET /tf-policy-evaluations/{}/tf-policy-set-outcomes`<br>`GET /tf-policy-set-outcomes/{}` |
 | `users` | 0 of 1 | `GET /users/{}` |
 | `variables` | 0 of 4 | `POST /vars`<br>`GET /vars`<br>`PATCH /vars/{}`<br>`DELETE /vars/{}` |
 | `workspaces` | 24 of 28 | `POST /organizations/{}/workspaces/{}/actions/safe-delete`<br>`GET /workspaces/{}/relationships/data-retention-policy`<br>`POST /workspaces/{}/relationships/data-retention-policy`<br>`DELETE /workspaces/{}/relationships/data-retention-policy` |
 
-All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `private-registry/modules/tests`, `private-registry/providers/gpg-keys`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `state-version-outputs`, `tasks/task-stages-and-results`, `tasks/tasks`, `team-access`, `team-tokens`, `teams`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.
+All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `policy-sets`, `pre-written-policies/catalog`, `pre-written-policies/download`, `pre-written-policies/filter-options`, `pre-written-policies/policy`, `private-registry/modules/tests`, `private-registry/providers/gpg-keys`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `state-version-outputs`, `tasks/task-stages-and-results`, `tasks/tasks`, `team-access`, `team-tokens`, `teams`, `tf-policy-evaluations`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.

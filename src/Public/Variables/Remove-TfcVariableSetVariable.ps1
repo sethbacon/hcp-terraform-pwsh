@@ -1,3 +1,15 @@
+<#
+.SYNOPSIS
+    Removes a variable from a variable set
+.DESCRIPTION
+    Deletes a specific variable from a variable set
+.PARAMETER VariableSetId
+    The variable set ID
+.PARAMETER VariableId
+    The variable ID to remove
+.EXAMPLE
+    Remove-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xyz789"
+#>
 function Remove-TfcVariableSetVariable {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='High')]
     [OutputType([bool])]

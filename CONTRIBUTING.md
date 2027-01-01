@@ -82,4 +82,5 @@ Invoke-ScriptAnalyzer -Path ./Output/TerraformCloud/TerraformCloud.psm1 -Recurse
    `Tests/Unit/ApiContract` runs the new cmdlet by itself and fails when it sends a request that HashiCorp's OpenAPI
    specification does not have. If the specification is behind, run `./Tests/Unit/ApiContract/Update-ApiSpec.ps1`. If the
    API has the endpoint but the specification does not, add it to `NotInSpec` in `ApiContract.psd1` with its source.
+   `Tests/Unit/Help` fails when the help lacks a synopsis, a description, an example or a text for a parameter.
 4. Open a PR with title `feat: add Verb-TfcNoun`.

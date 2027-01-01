@@ -98,7 +98,7 @@ $moduleContent = @"
 # Add private functions
 foreach ($file in $privateFiles) {
     Write-Verbose "  Adding private function: $($file.Name)"
-    $moduleContent += "`n# Source: $($file.FullName.Replace($RootPath, ''))`n"
+    $moduleContent += "`n# Source: $($file.FullName.Replace($RootPath, ''))`n`n"
     $moduleContent += Get-Content -Path $file.FullName -Raw
     $moduleContent += "`n"
 }
@@ -115,7 +115,7 @@ $moduleContent += @"
 $exportedFunctions = @()
 foreach ($file in $publicFiles) {
     Write-Verbose "  Adding public function: $($file.Name)"
-    $moduleContent += "`n# Source: $($file.FullName.Replace($RootPath, ''))`n"
+    $moduleContent += "`n# Source: $($file.FullName.Replace($RootPath, ''))`n`n"
     $content = Get-Content -Path $file.FullName -Raw
     $moduleContent += $content
     $moduleContent += "`n"

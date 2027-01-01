@@ -419,8 +419,8 @@ Get-TfcAdminSettings
 
 **Parameters:**
 
-- **Email** (string)
-- **Username** (string)
+- **Email** (string): Only list users with this email address
+- **Username** (string): Only list users with this username
 
 **Examples:**
 
@@ -4326,7 +4326,7 @@ New-TfcReservedTagKey -Organization "my-org" -Key "production"
 - **IsDestroy** (switch): Whether this is a destroy run
 - **AutoApply** (switch): Whether to auto-apply this run
 - **ConfigurationVersionId** (string): Optional configuration version ID
-- **TargetAddrs** (string[])
+- **TargetAddrs** (string[]): Optional resource addresses to limit the run to
 
 **Examples:**
 

@@ -1,3 +1,15 @@
+<#
+.SYNOPSIS
+    Removes a tag from an organization
+.DESCRIPTION
+    Deletes a specific tag from an organization
+.PARAMETER OrganizationName
+    The organization name
+.PARAMETER TagId
+    The tag ID to remove
+.EXAMPLE
+    Remove-TfcOrganizationTag -OrganizationName "my-org" -TagId "tag-abc123"
+#>
 function Remove-TfcOrganizationTag {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='High')]
     param(

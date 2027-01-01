@@ -1,3 +1,15 @@
+<#
+.SYNOPSIS
+    Creates a new organization tag
+.DESCRIPTION
+    Creates a new tag in an organization for categorizing workspaces
+.PARAMETER OrganizationName
+    The organization name
+.PARAMETER Name
+    The name for the new tag
+.EXAMPLE
+    New-TfcOrganizationTag -OrganizationName "my-org" -Name "production"
+#>
 function New-TfcOrganizationTag {
     [CmdletBinding(SupportsShouldProcess)]
     param(

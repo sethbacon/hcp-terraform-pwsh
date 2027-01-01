@@ -13,6 +13,8 @@
     Whether to auto-apply this run
 .PARAMETER ConfigurationVersionId
     Optional configuration version ID
+.PARAMETER TargetAddrs
+    Optional resource addresses to limit the run to
 .EXAMPLE
     New-TfcRun -WorkspaceId "ws-123" -Message "Deploy new infrastructure"
 .EXAMPLE

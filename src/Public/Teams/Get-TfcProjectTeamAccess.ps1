@@ -1,3 +1,13 @@
+<#
+.SYNOPSIS
+    Lists team access for a project
+.DESCRIPTION
+    Retrieves all team access configurations for a specific project
+.PARAMETER ProjectId
+    The project ID
+.EXAMPLE
+    Get-TfcProjectTeamAccess -ProjectId "prj-abc123"
+#>
 function Get-TfcProjectTeamAccess {
     [CmdletBinding()]
     param(

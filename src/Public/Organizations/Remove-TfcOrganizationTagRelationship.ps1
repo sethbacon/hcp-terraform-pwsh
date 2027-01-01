@@ -1,3 +1,15 @@
+<#
+.SYNOPSIS
+    Removes workspace relationships from a tag
+.DESCRIPTION
+    Removes the association between one or more workspaces and a specific tag
+.PARAMETER TagId
+    The tag ID
+.PARAMETER WorkspaceIds
+    Array of workspace IDs to remove from the tag
+.EXAMPLE
+    Remove-TfcOrganizationTagRelationship -TagId "tag-abc123" -WorkspaceIds @("ws-123", "ws-456")
+#>
 function Remove-TfcOrganizationTagRelationship {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='High')]
     param(

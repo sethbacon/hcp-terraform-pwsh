@@ -1,3 +1,13 @@
+<#
+.SYNOPSIS
+    Removes team access from a project
+.DESCRIPTION
+    Removes a team's access to a project by deleting the team-project relationship
+.PARAMETER TeamProjectId
+    The team project relationship ID to remove
+.EXAMPLE
+    Remove-TfcProjectTeamAccess -TeamProjectId "tprj-abc123"
+#>
 function Remove-TfcProjectTeamAccess {
     [OutputType([bool])]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='High')]

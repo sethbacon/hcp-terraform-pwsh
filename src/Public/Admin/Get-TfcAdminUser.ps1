@@ -3,6 +3,10 @@
     List admin users
 .DESCRIPTION
     Retrieves all admin users in Terraform Cloud (requires admin access)
+.PARAMETER Email
+    Only list users with this email address
+.PARAMETER Username
+    Only list users with this username
 .EXAMPLE
     Get-TfcAdminUser
 #>

@@ -15,7 +15,7 @@
     Boolean indicating success
 #>
 function Invoke-TfcRegistryProviderVersionUpload {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$UploadUrl,
@@ -26,17 +26,19 @@ function Invoke-TfcRegistryProviderVersionUpload {
     )
 
     $filePath = Resolve-Path $FilePath
-    Write-Verbose "Uploading provider version file from: $filePath"
-    Write-Verbose "Upload URL: $UploadUrl"
+    if ($PSCmdlet.ShouldProcess("$filePath", "Upload provider version file")) {
+        Write-Verbose "Uploading provider version file from: $filePath"
+        Write-Verbose "Upload URL: $UploadUrl"
 
-    try {
-        $fileBytes = [System.IO.File]::ReadAllBytes($filePath)
-        $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
-        Write-Verbose "Provider version file uploaded successfully"
-        return $true
-    }
-    catch {
-        Write-Error "Failed to upload provider version file: $_"
-        return $false
+        try {
+            $fileBytes = [System.IO.File]::ReadAllBytes($filePath)
+            $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
+            Write-Verbose "Provider version file uploaded successfully"
+            return $true
+        }
+        catch {
+            Write-Error "Failed to upload provider version file: $_"
+            return $false
+        }
     }
 }

@@ -24,7 +24,7 @@
     PSCustomObject representing the test result
 #>
 function Test-TfcHYOKConfigurationNew {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Low')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Organization,
@@ -75,6 +75,8 @@ function Test-TfcHYOKConfigurationNew {
         }
     } | ConvertTo-Json -Depth 10
 
-    Write-Verbose "Testing unpersisted HYOK configuration for organization: $Organization"
-    return Invoke-TfcApi -Uri "/organizations/$Organization/hyok-configurations/test" -Method POST -Body $body
+    if ($PSCmdlet.ShouldProcess("Organization: $Organization", "Test HYOK configuration: $Name")) {
+        Write-Verbose "Testing unpersisted HYOK configuration for organization: $Organization"
+        return Invoke-TfcApi -Uri "/organizations/$Organization/hyok-configurations/test" -Method POST -Body $body
+    }
 }

@@ -13,7 +13,7 @@
     PSCustomObject representing the unlocked workspace
 #>
 function Unlock-TfcWorkspace {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Organization,
@@ -22,7 +22,9 @@ function Unlock-TfcWorkspace {
         [string]$Name
     )
 
-    Write-Verbose "Unlocking workspace '$Name' in organization '$Organization'"
-    $workspace = Get-TfcWorkspace -Organization $Organization -Name $Name
-    return Invoke-TfcApi -Uri "/workspaces/$($workspace.data.id)/actions/unlock" -Method POST
+    if ($PSCmdlet.ShouldProcess("Workspace: $Organization/$Name", "Unlock")) {
+        Write-Verbose "Unlocking workspace '$Name' in organization '$Organization'"
+        $workspace = Get-TfcWorkspace -Organization $Organization -Name $Name
+        return Invoke-TfcApi -Uri "/workspaces/$($workspace.data.id)/actions/unlock" -Method POST
+    }
 }

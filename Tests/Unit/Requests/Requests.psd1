@@ -6,6 +6,47 @@
 #   result      $true when the function returns $true and not the answer, because the API answers without content
 @{
     # Workspaces and projects
+    'Lock-TfcWorkspace' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'my-ws' }; current = @{ id = 'ws-1' }
+            request = 'GET /organizations/my-org/workspaces/my-ws', 'POST /workspaces/ws-1/actions/lock'
+            body = '{"reason":"Locked via API"}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'my-ws'; Reason = 'Maintenance' }; current = @{ id = 'ws-1' }
+            request = 'GET /organizations/my-org/workspaces/my-ws', 'POST /workspaces/ws-1/actions/lock'
+            body = '{"reason":"Maintenance"}'
+        }
+    )
+    'Unlock-TfcWorkspace' = @{
+        arguments = @{ Organization = 'my-org'; Name = 'my-ws' }; current = @{ id = 'ws-1' }
+        request = 'GET /organizations/my-org/workspaces/my-ws', 'POST /workspaces/ws-1/actions/unlock'
+    }
+    'Add-TfcTagWorkspace' = @{
+        arguments = @{ TagId = 'tag-1'; WorkspaceIds = 'ws-1', 'ws-2' }; request = 'POST /tags/tag-1/relationships/workspaces'
+        body = '{"data":[{"type":"workspaces","id":"ws-1"},{"type":"workspaces","id":"ws-2"}]}'
+    }
+    'Add-TfcWorkspaceTeamAccess' = @(
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; TeamId = 'team-1'; Access = 'write' }; request = 'POST /team-workspaces'
+            body = '{"data":{"type":"team-workspaces","attributes":{"access":"write"},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}},"team":{"data":{"type":"teams","id":"team-1"}}}}}'
+        }
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; TeamId = 'team-1'; Access = 'custom'; Runs = 'plan'; WorkspaceLocking = $false }; request = 'POST /team-workspaces'
+            body = '{"data":{"type":"team-workspaces","attributes":{"access":"custom","runs":"plan","workspace-locking":false},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}},"team":{"data":{"type":"teams","id":"team-1"}}}}}'
+        }
+    )
+    'Add-TfcWorkspaceRunTask' = @{
+        arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; RunTaskId = 'task-1'; EnforcementLevel = 'mandatory'; Stage = 'pre_plan' }; request = 'POST /workspaces/ws-abcdefghijklmnop/tasks'
+        body = '{"data":{"type":"workspace-tasks","attributes":{"enforcement-level":"mandatory","stage":"pre_plan"},"relationships":{"task":{"data":{"type":"tasks","id":"task-1"}}}}}'
+    }
+    'Test-TfcNotificationConfiguration' = @{ arguments = @{ NotificationConfigurationId = 'nc-1' }; request = 'POST /notification-configurations/nc-1/actions/verify' }
+    'Test-TfcHYOKConfiguration' = @{ arguments = @{ ConfigurationId = 'hyokc-1' }; request = 'POST /hyok-configurations/hyokc-1/actions/test' }
+    'Test-TfcHYOKConfigurationNew' = @{
+        arguments = @{ Organization = 'my-org'; Name = 'key'; KekId = 'kek'; AgentPoolId = 'apool-1'; OidcConfigurationType = 'vault'; OidcConfiguration = @{ address = 'a'; role = 'r' } }
+        request = 'POST /organizations/my-org/hyok-configurations/test'
+        body = '{"hyok-configuration":{"data":{"type":"hyok-configurations","attributes":{"name":"key","primary":false,"kek-id":"kek","kms-options":{}},"relationships":{"organization":{"data":{"type":"organizations","id":"my-org"}},"agent-pool":{"data":{"type":"agent-pools","id":"apool-1"}}}}},"oidc-configuration":{"data":{"type":"vault-oidc-configurations","attributes":{"address":"a","role":"r"},"relationships":{"organization":{"data":{"type":"organizations","id":"my-org"}}}}}}'
+    }
     'Get-TfcRemoteStateConsumer' = @(
         @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'GET /workspaces/ws-1/relationships/remote-state-consumers' }
         @{ arguments = @{ WorkspaceId = 'ws-1'; AllPages = $true }; request = 'GET /workspaces/ws-1/relationships/remote-state-consumers (all pages)' }

@@ -17,7 +17,7 @@
 function Get-TfcCostEstimate {
     [CmdletBinding(DefaultParameterSetName = 'Run')]
     param(
-        [Parameter(Mandatory = $true, ParameterSetName = 'Run')]
+        [Parameter(Mandatory = $true, Position = 0, ParameterSetName = 'Run')]
         [string]$RunId,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'Id')]

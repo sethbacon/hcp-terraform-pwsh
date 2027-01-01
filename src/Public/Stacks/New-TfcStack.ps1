@@ -15,8 +15,24 @@
     OAuth token ID for VCS integration
 .PARAMETER ProjectId
     The project to create the stack in (default: the default project of the organization)
+.PARAMETER WorkingDirectory
+    The folder of the repository that has the Stack configuration
+.PARAMETER TriggerPatterns
+    The files whose changes start a new configuration, as glob patterns such as "envs/**/*"
+.PARAMETER SpeculativeEnabled
+    Whether pull requests start a plan (default: $false)
+.PARAMETER ExecutionMode
+    Where Terraform runs: 'remote' or 'agent'. With 'inherit' the Stack uses the mode and the agent pool of its project
+.PARAMETER AgentPoolId
+    The ID of the agent pool, for the execution mode 'agent'
+.PARAMETER DebuggingMode
+    Whether plans and applies write debug logs
 .EXAMPLE
     New-TfcStack -OrganizationName "my-org" -Name "production-stack" -Description "Production infrastructure"
+.EXAMPLE
+    New-TfcStack -OrganizationName "my-org" -Name "network" -ExecutionMode agent -AgentPoolId "apool-123"
+
+    Runs Terraform on your own agents
 .OUTPUTS
     PSCustomObject representing the created stack
 #>
@@ -39,22 +55,35 @@ function New-TfcStack {
         [string]$OAuthTokenId,
 
         [Parameter(Mandatory = $false)]
-        [string]$ProjectId
+        [string]$ProjectId,
+
+        [Parameter(Mandatory = $false)]
+        [string]$WorkingDirectory,
+
+        [Parameter(Mandatory = $false)]
+        [string[]]$TriggerPatterns,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$SpeculativeEnabled,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('remote', 'agent', 'inherit')]
+        [string]$ExecutionMode,
+
+        [Parameter(Mandatory = $false)]
+        [string]$AgentPoolId,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$DebuggingMode
     )
 
     try {
         Initialize-TfcConnection
 
-        $attributes = @{
-            name = $Name
-        }
-
-        if ($Description) { $attributes['description'] = $Description }
-
-        $relationships = @{}
+        $data = ConvertTo-StackData -Parameters $PSBoundParameters
 
         if ($VcsRepoIdentifier -and $OAuthTokenId) {
-            $attributes['vcs-repo'] = @{
+            $data.attributes['vcs-repo'] = @{
                 identifier = $VcsRepoIdentifier
                 'oauth-token-id' = $OAuthTokenId
             }
@@ -62,31 +91,15 @@ function New-TfcStack {
 
         if (-not $ProjectId) {
             $organization = Invoke-TfcApi -Uri "/organizations/$OrganizationName"
-            $ProjectId = $organization.data.relationships.'default-project'.data.id
-        }
-        $relationships['project'] = @{
-            data = @{
-                type = "projects"
-                id = $ProjectId
-            }
+            if (-not $data['relationships']) { $data['relationships'] = @{} }
+            $data.relationships['project'] = @{ data = @{ type = 'projects'; id = $organization.data.relationships.'default-project'.data.id } }
         }
 
-        $body = @{
-            data = @{
-                type = "stacks"
-                attributes = $attributes
-            }
-        }
-
-        if ($relationships.Count -gt 0) {
-            $body.data['relationships'] = $relationships
-        }
-
-        $jsonBody = $body | ConvertTo-Json -Depth 10
+        $body = @{ data = $data } | ConvertTo-Json -Depth 10
 
         if ($PSCmdlet.ShouldProcess("Organization: $OrganizationName", "Create stack: $Name")) {
             Write-Verbose "Creating stack: $Name in organization: $OrganizationName"
-            return Invoke-TfcApi -Uri "/stacks" -Method POST -Body $jsonBody
+            return Invoke-TfcApi -Uri "/stacks" -Method POST -Body $body
         }
     }
     catch {

@@ -11,8 +11,15 @@
     Team visibility: 'secret' (default), 'organization'
 .PARAMETER OrganizationAccess
     Hashtable of organization-level permissions (manage-workspaces, manage-policies, etc.)
+.PARAMETER SsoTeamId
+    The ID of the group in your identity provider that belongs to the team. With single sign-on, HCP Terraform adds the people of this
+    group to the team
+.PARAMETER AllowMemberTokenManagement
+    Whether the members of the team can manage its tokens (default: $true)
 .EXAMPLE
     New-TfcTeam -Organization "my-org" -Name "developers"
+.EXAMPLE
+    New-TfcTeam -Organization "my-org" -Name "developers" -SsoTeamId "my-identity-provider-group" -AllowMemberTokenManagement $false
 .EXAMPLE
     New-TfcTeam -Organization "my-org" -Name "admins" -OrganizationAccess @{ "manage-workspaces" = $true }
 .OUTPUTS
@@ -32,7 +39,13 @@ function New-TfcTeam {
         [string]$Visibility = 'secret',
 
         [Parameter()]
-        [hashtable]$OrganizationAccess
+        [hashtable]$OrganizationAccess,
+
+        [Parameter()]
+        [string]$SsoTeamId,
+
+        [Parameter()]
+        [bool]$AllowMemberTokenManagement
     )
 
     $attributes = @{
@@ -42,6 +55,14 @@ function New-TfcTeam {
 
     if ($OrganizationAccess) {
         $attributes['organization-access'] = $OrganizationAccess
+    }
+
+    if ($PSBoundParameters.ContainsKey('SsoTeamId')) {
+        $attributes['sso-team-id'] = $SsoTeamId
+    }
+
+    if ($PSBoundParameters.ContainsKey('AllowMemberTokenManagement')) {
+        $attributes['allow-member-token-management'] = $AllowMemberTokenManagement
     }
 
     $body = @{

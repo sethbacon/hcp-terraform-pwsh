@@ -27,10 +27,10 @@
 function Get-TfcProject {
     [CmdletBinding(DefaultParameterSetName = 'Organization')]
     param(
-        [Parameter(Mandatory = $true, ParameterSetName = 'Organization')]
+        [Parameter(Mandatory = $true, Position = 0, ParameterSetName = 'Organization')]
         [string]$Organization,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Organization')]
+        [Parameter(Mandatory = $false, Position = 1, ParameterSetName = 'Organization')]
         [string]$Name,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'Id')]
@@ -39,11 +39,11 @@ function Get-TfcProject {
         [Parameter(Mandatory = $false, ParameterSetName = 'Organization')]
         [switch]$AllPages,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Organization')]
+        [Parameter(Mandatory = $false, Position = 2, ParameterSetName = 'Organization')]
         [ValidateRange(1, 100)]
         [int]$PageSize = 20,
 
-        [Parameter(Mandatory = $false, ParameterSetName = 'Organization')]
+        [Parameter(Mandatory = $false, Position = 3, ParameterSetName = 'Organization')]
         [int]$PageNumber = 1
     )
 

@@ -16,8 +16,12 @@
     Default agent pool ID (required when DefaultExecutionMode is 'agent')
 .PARAMETER AutoDestroyActivityDuration
     Inactivity duration before auto-destroy (e.g., "14d", "30d")
+.PARAMETER TagBindings
+    The tags of the project, each a hashtable with key and value. Its workspaces inherit them
 .EXAMPLE
     New-TfcProject -Organization "my-org" -Name "production" -Description "Production workspaces"
+.EXAMPLE
+    New-TfcProject -Organization "my-org" -Name "production" -TagBindings @{ key = "env"; value = "production" }
 .EXAMPLE
     New-TfcProject -Organization "my-org" -Name "agent-project" -DefaultExecutionMode "agent" -DefaultAgentPoolId "apool-abc123"
 .OUTPUTS
@@ -43,7 +47,10 @@ function New-TfcProject {
         [string]$DefaultAgentPoolId,
 
         [Parameter(Mandatory = $false)]
-        [string]$AutoDestroyActivityDuration
+        [string]$AutoDestroyActivityDuration,
+
+        [Parameter(Mandatory = $false)]
+        [hashtable[]]$TagBindings
     )
 
     $attributes = @{
@@ -59,12 +66,10 @@ function New-TfcProject {
         attributes = $attributes
     }
 
-    if ($DefaultAgentPoolId) {
-        $data['relationships'] = @{
-            'default-agent-pool' = @{
-                data = @{ type = 'agent-pools'; id = $DefaultAgentPoolId }
-            }
-        }
+    if ($DefaultAgentPoolId -or $TagBindings) {
+        $data['relationships'] = @{}
+        if ($DefaultAgentPoolId) { $data.relationships['default-agent-pool'] = @{ data = @{ type = 'agent-pools'; id = $DefaultAgentPoolId } } }
+        if ($TagBindings) { $data.relationships['tag-bindings'] = @{ data = @(ConvertTo-TagBinding $TagBindings) } }
     }
 
     $body = @{ data = $data } | ConvertTo-Json -Depth 10

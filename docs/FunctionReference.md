@@ -5649,11 +5649,16 @@ defaults that inherit to workspaces (execution mode, agent pool, auto-destroy).
 - **DefaultExecutionMode** (string): Project-level default execution mode for workspaces: 'remote', 'local', or 'agent'
 - **DefaultAgentPoolId** (string): Default agent pool ID (required when DefaultExecutionMode is 'agent')
 - **AutoDestroyActivityDuration** (string): Inactivity duration before auto-destroy (e.g., "14d", "30d")
+- **TagBindings** (hashtable[]): The tags of the project, each a hashtable with key and value. Its workspaces inherit them
 
 **Examples:**
 
 ```powershell
 New-TfcProject -Organization "my-org" -Name "production" -Description "Production workspaces"
+```
+
+```powershell
+New-TfcProject -Organization "my-org" -Name "production" -TagBindings @{ key = "env"; value = "production" }
 ```
 
 ```powershell
@@ -6222,11 +6227,23 @@ New-TfcSSHKey -Organization "my-org" -Name "GitHub Key" -Value $sshKey
 - **VcsRepoIdentifier** (string): VCS repository identifier (e.g., "org/repo")
 - **OAuthTokenId** (string): OAuth token ID for VCS integration
 - **ProjectId** (string): The project to create the stack in (default: the default project of the organization)
+- **WorkingDirectory** (string): The folder of the repository that has the Stack configuration
+- **TriggerPatterns** (string[]): The files whose changes start a new configuration, as glob patterns such as "envs/**/*"
+- **SpeculativeEnabled** (bool): Whether pull requests start a plan (default: $false)
+- **ExecutionMode** (string): Where Terraform runs: 'remote' or 'agent'. With 'inherit' the Stack uses the mode and the agent pool of its project
+- **AgentPoolId** (string): The ID of the agent pool, for the execution mode 'agent'
+- **DebuggingMode** (bool): Whether plans and applies write debug logs
 
 **Examples:**
 
 ```powershell
 New-TfcStack -OrganizationName "my-org" -Name "production-stack" -Description "Production infrastructure"
+```
+
+```powershell
+New-TfcStack -OrganizationName "my-org" -Name "network" -ExecutionMode agent -AgentPoolId "apool-123"
+
+Runs Terraform on your own agents
 ```
 
 ---
@@ -6324,11 +6341,17 @@ New-TfcStateVersionJson -WorkspaceId "ws-123" -StateJson $state -Force
 - **Name** (string): The team name
 - **Visibility** (string): Team visibility: 'secret' (default), 'organization'
 - **OrganizationAccess** (hashtable): Hashtable of organization-level permissions (manage-workspaces, manage-policies, etc.)
+- **SsoTeamId** (string): The ID of the group in your identity provider that belongs to the team. With single sign-on, HCP Terraform adds the people of this group to the team
+- **AllowMemberTokenManagement** (bool): Whether the members of the team can manage its tokens (default: $true)
 
 **Examples:**
 
 ```powershell
 New-TfcTeam -Organization "my-org" -Name "developers"
+```
+
+```powershell
+New-TfcTeam -Organization "my-org" -Name "developers" -SsoTeamId "my-identity-provider-group" -AllowMemberTokenManagement $false
 ```
 
 ```powershell
@@ -7823,17 +7846,22 @@ Remove-TfcWorkspaceTeamAccess -TeamWorkspaceId "tws-abc123"
 
 **Synopsis:** Removes a variable from a workspace
 
-**Description:** Deletes a variable from a Terraform Cloud workspace
+**Description:** Deletes a variable from a Terraform Cloud workspace, which is found by its key or its ID
 
 **Parameters:**
 
 - **WorkspaceId** (string): The workspace ID
-- **Key** (string): The variable name/key to remove
+- **Key** (string): The key of the variable to remove, which is case-sensitive
+- **VariableId** (string): The ID of the variable to remove
 
 **Examples:**
 
 ```powershell
 Remove-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "old_variable"
+```
+
+```powershell
+Remove-TfcWorkspaceVariable -WorkspaceId "ws-123" -VariableId "var-123"
 ```
 
 ---
@@ -8473,7 +8501,8 @@ Set-TfcWorkspaceTagBinding -WorkspaceId "ws-123" -TagBindings @() -Replace
 
 **Synopsis:** Sets a variable in a workspace
 
-**Description:** Creates or updates a variable in a Terraform Cloud workspace
+**Description:** Creates a variable in a Terraform Cloud workspace, or updates the one with the same key and category. An update keeps the HCL and
+sensitive settings and the description unless they are given
 
 **Parameters:**
 
@@ -9297,11 +9326,18 @@ defaults that inherit to workspaces.
 - **DefaultExecutionMode** (string): Updated default execution mode: 'remote', 'local', or 'agent'
 - **DefaultAgentPoolId** (string): Updated default agent pool ID (pass empty string to clear)
 - **AutoDestroyActivityDuration** (string): Updated auto-destroy inactivity duration (e.g., "14d")
+- **TagBindings** (hashtable[]): The tags of the project, each a hashtable with key and value. They replace all tags that it has, and an empty list removes them all. Set-TfcProjectTagBinding adds tags and keeps the others
 
 **Examples:**
 
 ```powershell
 Update-TfcProject -ProjectId "prj-123" -Name "new-name"
+```
+
+```powershell
+Update-TfcProject -ProjectId "prj-123" -TagBindings @{ key = "env"; value = "test" }, @{ key = "team"; value = "web" }
+
+Gives the project these two tags and removes its other tags
 ```
 
 ```powershell
@@ -9546,18 +9582,30 @@ Update-TfcSSHKey -SSHKeyId "sshkey-abc123" -Name "Updated Key Name"
 
 **Synopsis:** Update an existing stack
 
-**Description:** Updates the configuration of an existing stack
+**Description:** Updates the settings of an existing stack. What is not given stays as it is
 
 **Parameters:**
 
 - **StackId** (string): The ID of the stack
 - **Name** (string): New name for the stack
-- **Description** (string): New description for the stack
+- **Description** (string): New description for the stack. An empty text removes it
+- **ProjectId** (string): The project to move the stack to
+- **VcsRepo** (hashtable): The connection to a repository, a hashtable with identifier, oauth-token-id or github-app-installation-id, branch, tags-regex and trigger-disabled
+- **WorkingDirectory** (string): The folder of the repository that has the Stack configuration. An empty text means the root of the repository
+- **TriggerPatterns** (string[]): The files whose changes start a new configuration, as glob patterns such as "envs/**/*"
+- **SpeculativeEnabled** (bool): Whether pull requests start a plan
+- **ExecutionMode** (string): Where Terraform runs: 'remote' or 'agent'. With 'inherit' the Stack uses the mode and the agent pool of its project
+- **AgentPoolId** (string): The ID of the agent pool, for the execution mode 'agent'
+- **DebuggingMode** (bool): Whether plans and applies write debug logs
 
 **Examples:**
 
 ```powershell
 Update-TfcStack -StackId "stack-123" -Description "Updated production stack"
+```
+
+```powershell
+Update-TfcStack -StackId "stack-123" -ExecutionMode inherit -WorkingDirectory "stacks/network"
 ```
 
 ---
@@ -9574,11 +9622,17 @@ Update-TfcStack -StackId "stack-123" -Description "Updated production stack"
 - **Name** (string): New name for the team (optional)
 - **Visibility** (string): New visibility setting (optional): 'secret', 'organization'
 - **OrganizationAccess** (hashtable): Updated organization-level permissions (optional)
+- **SsoTeamId** (string): The ID of the group in your identity provider that belongs to the team. With single sign-on, HCP Terraform adds the people of this group to the team
+- **AllowMemberTokenManagement** (bool): Whether the members of the team can manage its tokens
 
 **Examples:**
 
 ```powershell
 Update-TfcTeam -TeamId "team-abc123" -Name "new-name"
+```
+
+```powershell
+Update-TfcTeam -TeamId "team-abc123" -AllowMemberTokenManagement $false
 ```
 
 ```powershell
@@ -9736,22 +9790,29 @@ Update-TfcWorkspaceTeamAccess -TeamWorkspaceId "tws-abc123" -Access "plan"
 
 **Synopsis:** Updates a variable in a workspace
 
-**Description:** Updates an existing variable in a Terraform Cloud workspace
+**Description:** Updates an existing variable in a Terraform Cloud workspace, which is found by its key or its ID. What is not given stays as it is
 
 **Parameters:**
 
 - **WorkspaceId** (string): The workspace ID
-- **Key** (string): The variable name/key to update
+- **VariableId** (string): The ID of the variable to update
+- **Key** (string): The key of the variable to update, which is case-sensitive. With VariableId the new key
 - **Value** (string): The new variable value
-- **Category** (string): The variable category (terraform or env)
-- **HCL** (switch): Whether the variable should be parsed as HCL
-- **Sensitive** (switch): Whether the variable is sensitive
-- **Description** (string): Optional description for the variable
+- **Category** (string): The variable category (terraform or env). If the workspace has a Terraform and an environment variable with this key, it chooses the one to update, otherwise it is the new category
+- **HCL** (switch): Whether the variable should be parsed as HCL. -HCL:$false turns it off
+- **Sensitive** (switch): Whether the variable is sensitive. HCP Terraform does not let you change this back
+- **Description** (string): The new description. An empty text removes it
 
 **Examples:**
 
 ```powershell
-Update-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "region" -Value "us-west-2" -Category "terraform"
+Update-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "region" -Value "us-west-2"
+```
+
+```powershell
+Update-TfcWorkspaceVariable -WorkspaceId "ws-123" -VariableId "var-123" -Key "aws_region"
+
+Renames a variable
 ```
 
 ---

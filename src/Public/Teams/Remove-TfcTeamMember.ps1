@@ -18,9 +18,9 @@ function Remove-TfcTeamMember {
     [OutputType([bool])]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='High', DefaultParameterSetName = 'Membership')]
     param(
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, Position = 0)]
         [string]$TeamId,
-        [Parameter(Mandatory = $true, ParameterSetName = 'Membership')]
+        [Parameter(Mandatory = $true, Position = 1, ParameterSetName = 'Membership')]
         [string[]]$OrganizationMembershipIds,
         [Parameter(Mandatory = $true, ParameterSetName = 'User')]
         [string[]]$Usernames

@@ -14,7 +14,7 @@
 #>
 function Invoke-TfcRegistryModuleTestConfigUpload {
     [OutputType([bool])]
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$UploadUrl,
@@ -25,14 +25,16 @@ function Invoke-TfcRegistryModuleTestConfigUpload {
     )
 
     $resolvedPath = Resolve-Path $TarballPath
-    try {
-        $fileBytes = [System.IO.File]::ReadAllBytes($resolvedPath)
-        $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
-        Write-Verbose "Successfully uploaded test configuration from: $TarballPath"
-        return $true
-    }
-    catch {
-        Write-Error "Failed to upload test configuration: $_"
-        return $false
+    if ($PSCmdlet.ShouldProcess("$resolvedPath", "Upload test configuration")) {
+        try {
+            $fileBytes = [System.IO.File]::ReadAllBytes($resolvedPath)
+            $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
+            Write-Verbose "Successfully uploaded test configuration from: $TarballPath"
+            return $true
+        }
+        catch {
+            Write-Error "Failed to upload test configuration: $_"
+            return $false
+        }
     }
 }

@@ -13,7 +13,7 @@
     None
 #>
 function Add-TfcTagWorkspace {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$TagId,
@@ -28,6 +28,8 @@ function Add-TfcTagWorkspace {
         })
     } | ConvertTo-Json -Depth 5
 
-    Write-Verbose "Adding workspaces to tag: $TagId"
-    return Invoke-TfcApi -Uri "/tags/$TagId/relationships/workspaces" -Method POST -Body $body
+    if ($PSCmdlet.ShouldProcess("Tag: $TagId", "Add workspaces: $($WorkspaceIds -join ', ')")) {
+        Write-Verbose "Adding workspaces to tag: $TagId"
+        return Invoke-TfcApi -Uri "/tags/$TagId/relationships/workspaces" -Method POST -Body $body
+    }
 }

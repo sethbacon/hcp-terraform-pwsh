@@ -93,6 +93,12 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 **459 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
+Every function that changes something in HCP Terraform has `-WhatIf`, which shows what it would do and sends no change, and `-Confirm`, which asks first. Functions that can do more harm, such as `Remove-TfcWorkspace`, ask without it: add `-Confirm:$false` in a script.
+
+```powershell
+Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
+```
+
 ### Account & User Management (20)
 
 `Get-TfcAccount`, `Get-TfcCurrentUser`, `Update-TfcAccount`, `Update-TfcAccountPassword`, `Get-TfcAdminUser`, `Suspend-TfcUser`, `Resume-TfcUser`, `Grant-TfcAdminPrivilege`, `Revoke-TfcAdminPrivilege`, `Disable-TfcUserTwoFactor`, `New-TfcUserImpersonation`, `Stop-TfcUserImpersonation`, `Get-TfcUserToken`, `New-TfcUserToken`, `Remove-TfcUserToken`, `Remove-TfcUser`, `Get-TfcUserMembership`, `Get-TfcSubscription`, `Get-TfcIPRange`, `Get-TfcUser`

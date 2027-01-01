@@ -15,7 +15,7 @@
     Boolean indicating success
 #>
 function Invoke-TfcConfigurationUpload {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$UploadUrl,
@@ -26,17 +26,19 @@ function Invoke-TfcConfigurationUpload {
     )
 
     $tarballPath = Resolve-Path $TarballPath
-    Write-Verbose "Uploading configuration from: $tarballPath"
-    Write-Verbose "Upload URL: $UploadUrl"
+    if ($PSCmdlet.ShouldProcess("$tarballPath", "Upload configuration")) {
+        Write-Verbose "Uploading configuration from: $tarballPath"
+        Write-Verbose "Upload URL: $UploadUrl"
 
-    try {
-        $fileBytes = [System.IO.File]::ReadAllBytes($tarballPath)
-        $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
-        Write-Verbose "Configuration uploaded successfully"
-        return $true
-    }
-    catch {
-        Write-Error "Failed to upload configuration: $_"
-        return $false
+        try {
+            $fileBytes = [System.IO.File]::ReadAllBytes($tarballPath)
+            $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
+            Write-Verbose "Configuration uploaded successfully"
+            return $true
+        }
+        catch {
+            Write-Error "Failed to upload configuration: $_"
+            return $false
+        }
     }
 }

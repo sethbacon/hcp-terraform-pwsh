@@ -208,6 +208,12 @@ Describe 'Requests match the HCP Terraform API' {
 }
 
 Describe 'WhatIf' {
+    It 'every function that sends more than reading requests has -WhatIf' {
+        $changing = @(($requests | Where-Object method -NE 'GET').function | Sort-Object -Unique)
+        $changing.Count | Should -BeGreaterThan 200
+        $changing | Where-Object { -not (Get-Command $_).Parameters.ContainsKey('WhatIf') } | Should -BeNullOrEmpty
+    }
+
     It 'no function changes anything with -WhatIf' {
         @($changes.Keys | Sort-Object | ForEach-Object { "$_ ($($changes[$_]))" }) | Should -BeNullOrEmpty
     }

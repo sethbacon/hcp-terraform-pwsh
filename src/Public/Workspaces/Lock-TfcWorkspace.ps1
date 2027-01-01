@@ -15,7 +15,7 @@
     PSCustomObject representing the locked workspace
 #>
 function Lock-TfcWorkspace {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$Organization,
@@ -31,7 +31,9 @@ function Lock-TfcWorkspace {
         reason = $Reason
     } | ConvertTo-Json
 
-    Write-Verbose "Locking workspace '$Name' in organization '$Organization'"
-    $workspace = Get-TfcWorkspace -Organization $Organization -Name $Name
-    return Invoke-TfcApi -Uri "/workspaces/$($workspace.data.id)/actions/lock" -Method POST -Body $body
+    if ($PSCmdlet.ShouldProcess("Workspace: $Organization/$Name", "Lock")) {
+        Write-Verbose "Locking workspace '$Name' in organization '$Organization'"
+        $workspace = Get-TfcWorkspace -Organization $Organization -Name $Name
+        return Invoke-TfcApi -Uri "/workspaces/$($workspace.data.id)/actions/lock" -Method POST -Body $body
+    }
 }

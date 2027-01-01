@@ -29,7 +29,7 @@
     PSCustomObject representing the team access
 #>
 function Add-TfcWorkspaceTeamAccess {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$WorkspaceId,
@@ -102,6 +102,8 @@ function Add-TfcWorkspaceTeamAccess {
         }
     } | ConvertTo-Json -Depth 10
 
-    Write-Verbose "Adding team $TeamId access to workspace $WorkspaceId"
-    return Invoke-TfcApi -Uri "/team-workspaces" -Method POST -Body $body
+    if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Grant $Access access to team: $TeamId")) {
+        Write-Verbose "Adding team $TeamId access to workspace $WorkspaceId"
+        return Invoke-TfcApi -Uri "/team-workspaces" -Method POST -Body $body
+    }
 }

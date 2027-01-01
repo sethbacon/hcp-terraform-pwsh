@@ -11,12 +11,14 @@
     PSCustomObject representing the test result
 #>
 function Test-TfcHYOKConfiguration {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Low')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$ConfigurationId
     )
 
-    Write-Verbose "Testing HYOK configuration: $ConfigurationId"
-    return Invoke-TfcApi -Uri "/hyok-configurations/$ConfigurationId/actions/test" -Method POST
+    if ($PSCmdlet.ShouldProcess("HYOK configuration: $ConfigurationId", "Test")) {
+        Write-Verbose "Testing HYOK configuration: $ConfigurationId"
+        return Invoke-TfcApi -Uri "/hyok-configurations/$ConfigurationId/actions/test" -Method POST
+    }
 }

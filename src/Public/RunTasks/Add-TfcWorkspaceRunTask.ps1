@@ -17,7 +17,7 @@
     PSCustomObject representing the workspace task relationship
 #>
 function Add-TfcWorkspaceRunTask {
-    [CmdletBinding()]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$WorkspaceId,
@@ -56,6 +56,8 @@ function Add-TfcWorkspaceRunTask {
         }
     } | ConvertTo-Json -Depth 10
 
-    Write-Verbose "Attaching run task $RunTaskId to workspace $WorkspaceId"
-    return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/tasks" -Method POST -Body $body
+    if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Attach run task: $RunTaskId")) {
+        Write-Verbose "Attaching run task $RunTaskId to workspace $WorkspaceId"
+        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/tasks" -Method POST -Body $body
+    }
 }

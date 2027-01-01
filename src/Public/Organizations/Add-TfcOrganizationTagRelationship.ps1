@@ -1,3 +1,15 @@
+<#
+.SYNOPSIS
+    Adds workspace relationships to a tag
+.DESCRIPTION
+    Associates one or more workspaces with a specific tag by creating tag-workspace relationships
+.PARAMETER TagId
+    The tag ID
+.PARAMETER WorkspaceIds
+    Array of workspace IDs to associate with the tag
+.EXAMPLE
+    Add-TfcOrganizationTagRelationship -TagId "tag-abc123" -WorkspaceIds @("ws-123", "ws-456")
+#>
 function Add-TfcOrganizationTagRelationship {
     [CmdletBinding(SupportsShouldProcess)]
     param(

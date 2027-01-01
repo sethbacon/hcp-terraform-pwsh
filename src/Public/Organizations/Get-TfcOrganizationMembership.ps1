@@ -1,3 +1,17 @@
+<#
+.SYNOPSIS
+    Gets organization memberships
+.DESCRIPTION
+    Retrieves organization memberships. Can list all memberships for an organization or get a specific membership by ID.
+.PARAMETER OrganizationName
+    The organization name
+.PARAMETER MembershipId
+    Optional membership ID to get a specific membership
+.EXAMPLE
+    Get-TfcOrganizationMembership -OrganizationName "my-org"
+.EXAMPLE
+    Get-TfcOrganizationMembership -OrganizationName "my-org" -MembershipId "ou-abc123"
+#>
 function Get-TfcOrganizationMembership {
     [CmdletBinding()]
     param(

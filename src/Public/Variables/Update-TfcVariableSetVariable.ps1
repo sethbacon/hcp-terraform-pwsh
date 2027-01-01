@@ -1,3 +1,27 @@
+<#
+.SYNOPSIS
+    Updates a variable in a variable set
+.DESCRIPTION
+    Updates an existing variable within a variable set
+.PARAMETER VariableSetId
+    The variable set ID
+.PARAMETER VariableId
+    The variable ID to update
+.PARAMETER Key
+    The new variable name/key
+.PARAMETER Value
+    The new variable value
+.PARAMETER Description
+    The new description
+.PARAMETER Category
+    The variable category ('terraform' or 'env')
+.PARAMETER Sensitive
+    Whether the variable is sensitive
+.PARAMETER HCL
+    Whether the variable should be parsed as HCL
+.EXAMPLE
+    Update-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xyz789" -Value "new-value"
+#>
 function Update-TfcVariableSetVariable {
     [CmdletBinding(SupportsShouldProcess)]
     param(

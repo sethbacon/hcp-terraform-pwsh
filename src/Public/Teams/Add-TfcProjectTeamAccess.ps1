@@ -1,3 +1,27 @@
+<#
+.SYNOPSIS
+    Adds team access to a project
+.DESCRIPTION
+    Grants a team access to a project with configurable permission levels including runs, variables, state versions, sentinel mocks, and workspace locking
+.PARAMETER ProjectId
+    The project ID
+.PARAMETER TeamId
+    The team ID to grant access to
+.PARAMETER Access
+    Access level ('read', 'write', 'maintain', 'admin', or 'custom')
+.PARAMETER RunsAccess
+    Custom permission for runs ('read', 'plan', or 'apply'); this and the following ones need the access level 'custom'
+.PARAMETER VariablesAccess
+    Custom permission for variables ('none', 'read', or 'write')
+.PARAMETER StateVersionsAccess
+    Custom permission for state versions ('none', 'read-outputs', 'read', or 'write')
+.PARAMETER SentinelMocksAccess
+    Custom permission for sentinel mocks ('none' or 'read')
+.PARAMETER WorkspaceLockingAccess
+    Whether the team may lock and unlock workspaces
+.EXAMPLE
+    Add-TfcProjectTeamAccess -ProjectId "prj-abc123" -TeamId "team-xyz789" -Access "read"
+#>
 function Add-TfcProjectTeamAccess {
     [CmdletBinding(SupportsShouldProcess)]
     param(

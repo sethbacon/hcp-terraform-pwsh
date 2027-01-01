@@ -1,3 +1,25 @@
+<#
+.SYNOPSIS
+    Creates a variable in a variable set
+.DESCRIPTION
+    Creates a new variable within a variable set, supporting both Terraform and environment variable categories
+.PARAMETER VariableSetId
+    The variable set ID
+.PARAMETER Key
+    The variable name/key
+.PARAMETER Value
+    The variable value
+.PARAMETER Description
+    Optional description for the variable
+.PARAMETER Category
+    The variable category ('terraform' or 'env', default: 'terraform')
+.PARAMETER Sensitive
+    Whether the variable is sensitive (default: false)
+.PARAMETER HCL
+    Whether the variable should be parsed as HCL (default: false)
+.EXAMPLE
+    New-TfcVariableSetVariable -VariableSetId "varset-abc123" -Key "region" -Value "us-east-1" -Category "terraform"
+#>
 function New-TfcVariableSetVariable {
     [CmdletBinding(SupportsShouldProcess)]
     param(

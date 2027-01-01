@@ -1,3 +1,17 @@
+<#
+.SYNOPSIS
+    Gets variables from a variable set
+.DESCRIPTION
+    Retrieves variables from a variable set. Can list all variables or get a specific variable by ID.
+.PARAMETER VariableSetId
+    The variable set ID
+.PARAMETER VariableId
+    Optional variable ID to get a specific variable
+.EXAMPLE
+    Get-TfcVariableSetVariable -VariableSetId "varset-abc123"
+.EXAMPLE
+    Get-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xyz789"
+#>
 function Get-TfcVariableSetVariable {
     [CmdletBinding()]
     param(

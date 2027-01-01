@@ -1,3 +1,15 @@
+<#
+.SYNOPSIS
+    Removes members from a team
+.DESCRIPTION
+    Removes one or more organization members from a team
+.PARAMETER TeamId
+    The team ID
+.PARAMETER OrganizationMembershipIds
+    Array of organization membership IDs to remove from the team
+.EXAMPLE
+    Remove-TfcTeamMember -TeamId "team-abc123" -OrganizationMembershipIds @("ou-123", "ou-456")
+#>
 function Remove-TfcTeamMember {
     [OutputType([bool])]
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='High')]

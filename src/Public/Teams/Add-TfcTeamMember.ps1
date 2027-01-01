@@ -1,3 +1,15 @@
+<#
+.SYNOPSIS
+    Adds members to a team
+.DESCRIPTION
+    Adds one or more organization members to a team using their organization membership IDs
+.PARAMETER TeamId
+    The team ID
+.PARAMETER OrganizationMembershipIds
+    Array of organization membership IDs to add to the team
+.EXAMPLE
+    Add-TfcTeamMember -TeamId "team-abc123" -OrganizationMembershipIds @("ou-123", "ou-456")
+#>
 function Add-TfcTeamMember {
     [OutputType([bool])]
     [CmdletBinding(SupportsShouldProcess)]

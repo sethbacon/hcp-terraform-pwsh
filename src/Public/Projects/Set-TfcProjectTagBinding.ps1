@@ -38,18 +38,8 @@ function Set-TfcProjectTagBinding {
 
     Initialize-TfcConnection
 
-    $tagBindingData = @($TagBindings | ForEach-Object {
-        @{
-            type = "tag-bindings"
-            attributes = @{
-                key   = $_.key
-                value = $_.value
-            }
-        }
-    })
-
     $body = @{
-        data = $tagBindingData
+        data = @(ConvertTo-TagBinding $TagBindings)
     } | ConvertTo-Json -Depth 10
 
     if ($Replace) {

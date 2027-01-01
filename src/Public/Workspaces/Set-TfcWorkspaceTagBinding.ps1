@@ -34,7 +34,7 @@ function Set-TfcWorkspaceTagBinding {
     }
 
     $body = @{
-        data = @($TagBindings | ForEach-Object { @{ type = 'tag-bindings'; attributes = @{ key = $_.key; value = $_.value } } })
+        data = @(ConvertTo-TagBinding $TagBindings)
     } | ConvertTo-Json -Depth 10
 
     $method, $action = if ($Replace) { 'PATCH', 'Replace all tag bindings' } else { 'POST', 'Set tag bindings' }

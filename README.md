@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **405 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **429 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -91,7 +91,7 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 ## Available Functions
 
-**405 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**429 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 ### Account & User Management (19)
 
@@ -137,13 +137,21 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`, `Add-TfcPolicySetWorkspaceExclusion`, `Remove-TfcPolicySetWorkspaceExclusion`, `Add-TfcPolicySetProjectExclusion`, `Remove-TfcPolicySetProjectExclusion`, `Set-TfcPolicySetStack`, `Remove-TfcPolicySetStack`, `Add-TfcPolicySetStackExclusion`, `Remove-TfcPolicySetStackExclusion`, `Add-TfcPolicySetTagSelector`, `Remove-TfcPolicySetTagSelector`, `New-TfcPolicySetVersion`, `Invoke-TfcPolicySetVersionUpload`, `Get-TfcPolicySetVersion`, `Get-TfcTerraformPolicyEvaluation`, `Get-TfcTerraformPolicyEvaluationDetails`, `Set-TfcTerraformPolicyOverride`, `Get-TfcTerraformPolicySetOutcome`, `Get-TfcTerraformPolicySetOutcomeDetails`, `Get-TfcPrewrittenPolicy`, `Get-TfcPrewrittenPolicyFilterOption`, `Get-TfcPrewrittenPolicyDetails`, `Save-TfcPrewrittenPolicy`
 
-### Registry Modules (9)
+### Registry Modules (10)
 
-`Get-TfcRegistryModule`, `New-TfcRegistryModule`, `Update-TfcRegistryModule`, `Remove-TfcRegistryModule`, `Find-TfcRegistryModule`, `Get-TfcRegistryModuleVersion`, `New-TfcRegistryModuleVersion`, `Remove-TfcRegistryModuleVersion`, `Invoke-TfcRegistryModuleVersionUpload`
+`Get-TfcRegistryModule`, `New-TfcRegistryModule`, `Update-TfcRegistryModule`, `Remove-TfcRegistryModule`, `Find-TfcRegistryModule`, `Get-TfcRegistryModuleVersion`, `New-TfcRegistryModuleVersion`, `Remove-TfcRegistryModuleVersion`, `Invoke-TfcRegistryModuleVersionUpload`, `Update-TfcRegistryModuleVersion`
 
-### Registry Providers (13)
+### Registry Providers (14)
 
-`Get-TfcRegistryProvider`, `New-TfcRegistryProvider`, `Remove-TfcRegistryProvider`, `Find-TfcRegistryProvider`, `Get-TfcRegistryProviderVersion`, `Get-TfcRegistryProviderVersionDetails`, `New-TfcRegistryProviderVersion`, `Remove-TfcRegistryProviderVersion`, `Invoke-TfcRegistryProviderVersionUpload`, `Get-TfcRegistryProviderPlatform`, `New-TfcRegistryProviderPlatform`, `Remove-TfcRegistryProviderPlatform`, `Invoke-TfcRegistryProviderPlatformUpload`
+`Get-TfcRegistryProvider`, `New-TfcRegistryProvider`, `Remove-TfcRegistryProvider`, `Find-TfcRegistryProvider`, `Get-TfcRegistryProviderVersion`, `Get-TfcRegistryProviderVersionDetails`, `New-TfcRegistryProviderVersion`, `Remove-TfcRegistryProviderVersion`, `Invoke-TfcRegistryProviderVersionUpload`, `Get-TfcRegistryProviderPlatform`, `New-TfcRegistryProviderPlatform`, `Remove-TfcRegistryProviderPlatform`, `Invoke-TfcRegistryProviderPlatformUpload`, `Get-TfcRegistryProviderPlatformDetails`
+
+### Registry Stack Components (8)
+
+`Get-TfcRegistryComponent`, `Get-TfcRegistryComponentDetails`, `New-TfcRegistryComponent`, `Remove-TfcRegistryComponent`, `Get-TfcRegistryComponentVersion`, `New-TfcRegistryComponentVersion`, `Invoke-TfcRegistryComponentVersionUpload`, `Remove-TfcRegistryComponentVersion`
+
+### Registry Tags (14)
+
+`Get-TfcRegistryModuleTagBinding`, `Set-TfcRegistryModuleTagBinding`, `Get-TfcRegistryModuleVersionTagBinding`, `Set-TfcRegistryModuleVersionTagBinding`, `Get-TfcRegistryProviderTagBinding`, `Set-TfcRegistryProviderTagBinding`, `Get-TfcRegistryProviderVersionTagBinding`, `Set-TfcRegistryProviderVersionTagBinding`, `Add-TfcRegistryTagBinding`, `Get-TfcRegistryTagBindingStatus`, `Get-TfcRegistryComponentTagBinding`, `Set-TfcRegistryComponentTagBinding`, `Get-TfcRegistryComponentVersionTagBinding`, `Set-TfcRegistryComponentVersionTagBinding`
 
 ### Registry Module Tests (11)
 
@@ -470,6 +478,29 @@ Export-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -OutputPath ".
 $view = New-TfcExplorerView -Organization "my-org" -Name "Drifted workspaces" -Type "workspaces" `
     -Filter @{ Field = "drifted"; Operator = "is"; Value = "true" }
 Invoke-TfcExplorerView -Organization "my-org" -ViewId $view.data.id -AllPages
+```
+
+### Registry
+
+```powershell
+# Publish a module without a repository
+$version = @{ OrganizationName = "my-org"; RegistryName = "private"; Namespace = "my-org"; Name = "vpc"; Provider = "aws"; Version = "1.0.0" }
+New-TfcRegistryModule -Organization "my-org" -Name "vpc" -Provider "aws"
+$new = New-TfcRegistryModuleVersion @version
+Invoke-TfcRegistryModuleVersionUpload -UploadUrl $new.data.links.upload -TarballPath "./vpc.tar.gz"
+
+# Warn everybody who uses an old version
+Update-TfcRegistryModuleVersion -OrganizationName "my-org" -Name "vpc" -Provider "aws" -Version "1.0.0" `
+    -Status "Deprecated" -Reason "Use version 2"
+
+# Add a tag to several modules, or replace all tags of one
+Add-TfcRegistryTagBinding -Type "modules" -Id "mod-abc123", "mod-def456" -TagBindings @{ key = "department"; value = "network" }
+Set-TfcRegistryModuleTagBinding -OrganizationName "my-org" -Name "vpc" -Provider "aws" -TagBindings @{ key = "environment"; value = "production" }
+
+# Publish a Stack component configuration
+$component = New-TfcRegistryComponent -Organization "my-org" -Name "eks-cluster"
+$new = New-TfcRegistryComponentVersion -ComponentId $component.data.id -Version "1.0.0"
+Invoke-TfcRegistryComponentVersionUpload -UploadUrl $new.data.links.upload -TarballPath "./eks.tar.gz"
 ```
 
 ### Pagination

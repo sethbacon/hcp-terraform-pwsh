@@ -7,6 +7,8 @@
     The organization name
 .PARAMETER Name
     The provider name
+.PARAMETER Namespace
+    The namespace of a public provider that New-TfcRegistryProvider added. It only disappears from the registry of the organization
 .PARAMETER Force
     Skip confirmation prompt
 .EXAMPLE
@@ -24,10 +26,13 @@ function Remove-TfcRegistryProvider {
         [string]$Name,
 
         [Parameter(Mandatory = $false)]
+        [string]$Namespace,
+
+        [Parameter(Mandatory = $false)]
         [switch]$Force
     )
 
-    $providerId = "private/$Organization/$Name"
+    $providerId = if ($Namespace) { "public/$Namespace/$Name" } else { "private/$Organization/$Name" }
 
     if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("Registry Provider '$providerId'", "Delete")) {
         Write-Verbose "Deleting registry provider: $providerId"

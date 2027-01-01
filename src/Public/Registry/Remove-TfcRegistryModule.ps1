@@ -9,6 +9,8 @@
     The module name
 .PARAMETER Provider
     The provider name
+.PARAMETER Namespace
+    The namespace of a public module that New-TfcRegistryModule added. It only disappears from the registry of the organization
 .PARAMETER Force
     Skip confirmation prompt
 .EXAMPLE
@@ -29,10 +31,14 @@ function Remove-TfcRegistryModule {
         [string]$Provider,
 
         [Parameter(Mandatory = $false)]
+        [string]$Namespace,
+
+        [Parameter(Mandatory = $false)]
         [switch]$Force
     )
 
-    $moduleId = "private/$Organization/$Name/$Provider"
+    # The API finds a public module only without its provider, and then removes it for all providers.
+    $moduleId = if ($Namespace) { "public/$Namespace/$Name" } else { "private/$Organization/$Name/$Provider" }
 
     if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("Registry Module '$moduleId'", "Delete")) {
         Write-Verbose "Deleting registry module: $moduleId"

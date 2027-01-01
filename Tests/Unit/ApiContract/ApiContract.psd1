@@ -29,34 +29,42 @@
         'POST /no-code-modules/{}/workspaces/{}/upgrade/{}'                                               = 'no-code-provisioning'
         'GET /organizations/{}/entitlement-set'                                                           = 'organizations'
         'GET /organizations/{}/explorer'                                                                  = 'explorer'
+        'POST /organizations/{}/explorer/bulk-actions'                                                    = 'change-requests'
         'GET /organizations/{}/explorer/export/csv'                                                       = 'explorer'
         'GET /organizations/{}/explorer/views'                                                            = 'explorer'
         'POST /organizations/{}/explorer/views'                                                           = 'explorer'
+        'DELETE /organizations/{}/explorer/views/{}'                                                      = 'explorer'
         'GET /organizations/{}/explorer/views/{}'                                                         = 'explorer'
         'PATCH /organizations/{}/explorer/views/{}'                                                       = 'explorer'
-        'DELETE /organizations/{}/explorer/views/{}'                                                      = 'explorer'
         'GET /organizations/{}/explorer/views/{}/results'                                                 = 'explorer'
-        'POST /organizations/{}/explorer/bulk-actions'                                                    = 'change-requests'
         'GET /organizations/{}/invoices'                                                                  = 'invoices'
         'GET /organizations/{}/invoices/next'                                                             = 'invoices'
         'POST /organizations/{}/no-code-modules'                                                          = 'no-code-provisioning'
+        'GET /organizations/{}/registry-components'                                                       = 'private-registry/stack-components'
+        'POST /organizations/{}/registry-components'                                                      = 'private-registry/stack-components'
         'GET /organizations/{}/registry-modules'                                                          = 'private-registry/modules/index'
+        'POST /organizations/{}/registry-modules'                                                         = 'private-registry/modules'
         'POST /organizations/{}/registry-modules/vcs'                                                     = 'private-registry/modules/index'
+        'DELETE /organizations/{}/registry-modules/{}/{}/{}'                                              = 'private-registry/modules'
         'DELETE /organizations/{}/registry-modules/{}/{}/{}/{}'                                           = 'private-registry/modules/index'
         'GET /organizations/{}/registry-modules/{}/{}/{}/{}/versions'                                     = 'private-registry/modules/index'
         'POST /organizations/{}/registry-modules/{}/{}/{}/{}/versions'                                    = 'private-registry/modules/index'
         'DELETE /organizations/{}/registry-modules/{}/{}/{}/{}/{}'                                        = 'private-registry/modules/index'
+        'PATCH /organizations/{}/registry-modules/{}/{}/{}/{}/{}'                                         = 'private-registry/modules/versions'
         'GET /organizations/{}/registry-providers'                                                        = 'private-registry/providers/index'
         'POST /organizations/{}/registry-providers'                                                       = 'private-registry/providers/index'
         'DELETE /organizations/{}/registry-providers/{}/{}/{}'                                            = 'private-registry/providers/index'
         'GET /organizations/{}/registry-providers/{}/{}/{}'                                               = 'private-registry/providers/index'
+        'PATCH /organizations/{}/registry-providers/{}/{}/{}'                                             = 'private-registry/providers'
         'GET /organizations/{}/registry-providers/{}/{}/{}/versions'                                      = 'private-registry/providers/index'
         'POST /organizations/{}/registry-providers/{}/{}/{}/versions'                                     = 'private-registry/providers/versions-platforms'
         'DELETE /organizations/{}/registry-providers/{}/{}/{}/versions/{}'                                = 'private-registry/providers/versions-platforms'
         'GET /organizations/{}/registry-providers/{}/{}/{}/versions/{}'                                   = 'private-registry/providers/versions-platforms'
+        'PATCH /organizations/{}/registry-providers/{}/{}/{}/versions/{}'                                 = 'private-registry/providers/version-tags'
         'GET /organizations/{}/registry-providers/{}/{}/{}/versions/{}/platforms'                         = 'private-registry/providers/versions-platforms'
         'POST /organizations/{}/registry-providers/{}/{}/{}/versions/{}/platforms'                        = 'private-registry/providers/versions-platforms'
         'DELETE /organizations/{}/registry-providers/{}/{}/{}/versions/{}/platforms/{}/{}'                = 'private-registry/providers/versions-platforms'
+        'GET /organizations/{}/registry-providers/{}/{}/{}/versions/{}/platforms/{}/{}'                   = 'private-registry/providers/versions-platforms'
         'GET /organizations/{}/reserved-tag-keys'                                                         = 'reserved-tag-keys'
         'POST /organizations/{}/reserved-tag-keys'                                                        = 'reserved-tag-keys'
         'GET /organizations/{}/subscription'                                                              = 'subscriptions'
@@ -74,11 +82,26 @@
         'PATCH /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}'                         = 'private-registry/modules/tests'
         'GET /plans/{}/sanitized-plan'                                                                    = 'plans'
         'PATCH /projects/{}/tag-bindings'                                                                 = 'go-tfe'
+        'GET /registry-component-versions/{}/tag-bindings'                                                = 'private-registry/stack-components/versions'
+        'DELETE /registry-components/{}'                                                                  = 'private-registry/stack-components'
+        'GET /registry-components/{}'                                                                     = 'private-registry/stack-components'
+        'PATCH /registry-components/{}'                                                                   = 'private-registry/stack-components'
+        'GET /registry-components/{}/tag-bindings'                                                        = 'private-registry/stack-components'
+        'GET /registry-components/{}/versions'                                                            = 'private-registry/stack-components'
+        'POST /registry-components/{}/versions'                                                           = 'private-registry/stack-components'
+        'DELETE /registry-components/{}/versions/{}'                                                      = 'private-registry/stack-components'
+        'PATCH /registry-components/{}/versions/{}'                                                       = 'private-registry/stack-components/versions'
+        'GET /registry-module-versions/{}/tag-bindings'                                                   = 'private-registry/modules/versions'
+        'GET /registry-modules/{}/tag-bindings'                                                           = 'private-registry/modules'
+        'GET /registry-provider-versions/{}/tag-bindings'                                                 = 'private-registry/providers/version-tags'
+        'GET /registry-providers/{}/tag-bindings'                                                         = 'private-registry/providers'
         'DELETE /reserved-tag-keys/{}'                                                                    = 'go-tfe'
         'PATCH /reserved-tag-keys/{}'                                                                     = 'go-tfe'
         'GET /runs/{}/plan/sanitized-plan'                                                                = 'plans'
         'GET /runs/{}/run-events'                                                                         = 'go-tfe'
         'GET /stack-configurations/{}/source-bundle'                                                      = 'stacks/configurations'
+        'POST /tag-bindings/bulk-actions/add'                                                             = 'private-registry/bulk-tagging'
+        'GET /tag-bindings/bulk-actions/{}'                                                               = 'private-registry/bulk-tagging'
         'POST /tags/{}/relationships/workspaces'                                                          = 'organization-tags'
     }
 
@@ -102,10 +125,15 @@
         'POST /organizations/{}/explorer/views' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'query', 'query-type') }
         'PATCH /organizations/{}/explorer/views/{}' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'query', 'query-type') }
         'POST /organizations/{}/no-code-modules' = @{ keys = @('data'); data = 'object'; attributes = @('enabled', 'version-pin'); relationships = @('registry-module', 'variable-options') }
+        'POST /organizations/{}/registry-components' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'vcs-repo') }
+        'POST /organizations/{}/registry-modules' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'namespace', 'no-code', 'provider', 'registry-name') }
         'POST /organizations/{}/registry-modules/vcs' = @{ keys = @('data'); data = 'object'; attributes = @('initial-version', 'no-code', 'test-config', 'vcs-repo') }
         'POST /organizations/{}/registry-modules/{}/{}/{}/{}/versions' = @{ keys = @('data'); data = 'object'; attributes = @('commit-sha', 'version') }
+        'PATCH /organizations/{}/registry-modules/{}/{}/{}/{}/{}' = @{ keys = @('data'); data = 'object'; attributes = @('deprecation', 'revocation'); relationships = @('tag-bindings') }
         'POST /organizations/{}/registry-providers' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'namespace', 'registry-name') }
+        'PATCH /organizations/{}/registry-providers/{}/{}/{}' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings') }
         'POST /organizations/{}/registry-providers/{}/{}/{}/versions' = @{ keys = @('data'); data = 'object'; attributes = @('key-id', 'protocols', 'version') }
+        'PATCH /organizations/{}/registry-providers/{}/{}/{}/versions/{}' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings') }
         'POST /organizations/{}/registry-providers/{}/{}/{}/versions/{}/platforms' = @{ keys = @('data'); data = 'object'; attributes = @('arch', 'filename', 'os', 'shasum') }
         'POST /organizations/{}/reserved-tag-keys' = @{ keys = @('data'); data = 'object'; attributes = @('disable-overrides', 'key') }
         'DELETE /organizations/{}/tags' = @{ keys = @('data'); data = 'array' }
@@ -113,9 +141,15 @@
         'POST /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars' = @{ keys = @('data'); data = 'object'; attributes = @('category', 'description', 'hcl', 'key', 'sensitive', 'value') }
         'PATCH /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}' = @{ keys = @('data'); data = 'object'; attributes = @('category', 'description', 'hcl', 'key', 'sensitive', 'value') }
         'PATCH /projects/{}/tag-bindings' = @{ keys = @('data'); data = 'array'; attributes = @('key', 'value') }
+        'PATCH /registry-components/{}' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings') }
+        'POST /registry-components/{}/versions' = @{ keys = @('data'); data = 'object'; attributes = @('version') }
+        'PATCH /registry-components/{}/versions/{}' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings') }
         'PATCH /reserved-tag-keys/{}' = @{ keys = @('data'); data = 'object'; attributes = @('disable-overrides', 'key') }
+        'POST /tag-bindings/bulk-actions/add' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings', 'targets') }
         'POST /tags/{}/relationships/workspaces' = @{ keys = @('data'); data = 'array' }
 
+        # Only the documentation has the tags.
+        'PATCH /organizations/{}/registry-modules/{}/{}/{}/{}' = @{ keys = @('data'); data = 'object'; attributes = @('no-code', 'test-config', 'vcs-repo'); relationships = @('tag-bindings') }
         # The documentation and go-tfe send the ID of the key as the attribute 'id' of a workspace.
         # The service also takes the name of a tag in place of its ID, as the documentation says.
         'DELETE /workspaces/{}/relationships/tags' = @{ keys = @('data'); data = 'array'; attributes = @('name') }

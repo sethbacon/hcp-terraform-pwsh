@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 397 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 405 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -341,6 +341,24 @@ Approve-TfcStackDeploymentRunPlans -StackDeploymentRunId "sdr-abc123"
 
 ---
 
+## Close-TfcChangeRequest
+
+**Synopsis:** Archives a change request
+
+**Description:** Archives a change request that is done. You can still see it afterwards.
+
+**Parameters:**
+
+- **ChangeRequestId** (string): The ID of the change request (format: wscr-xxxxx)
+
+**Examples:**
+
+```powershell
+Close-TfcChangeRequest -ChangeRequestId "wscr-abc123"
+```
+
+---
+
 ## Confirm-TfcNoCodeWorkspaceUpgrade
 
 **Synopsis:** Confirms a no-code workspace upgrade
@@ -449,6 +467,35 @@ Disable-TfcUserTwoFactor -UserId user-abc123
 
 ```powershell
 Enable-TfcDriftDetection -WorkspaceId "ws-123"
+```
+
+---
+
+## Export-TfcExplorerQuery
+
+**Synopsis:** Saves the result of an explorer query as a CSV file
+
+**Description:** Writes all rows of a query to a file, without pages. Invoke-TfcExplorerQuery returns them as objects.
+HCP Terraform documents the fields and operators of each type:
+https://developer.hashicorp.com/terraform/cloud-docs/api-docs/explorer
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Type** (string): The data to query: 'workspaces', 'tf_versions', 'providers' or 'modules'
+- **OutputPath** (string): The path of the file to write
+- **Filter** (hashtable[]): Optional filters, each a hashtable with the keys Field, Operator and Value. A row must match all of them
+- **Sort** (string): Optional field to sort by; a leading hyphen reverses the order
+- **Field** (string[]): Optional fields to return instead of all
+
+**Examples:**
+
+```powershell
+Export-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -OutputPath "./workspaces.csv"
+```
+
+```powershell
+Export-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -OutputPath "./drifted.csv" -Filter @{ Field = "drifted"; Operator = "is"; Value = "true" } -Field "workspace_name", "project_name"
 ```
 
 ---
@@ -843,8 +890,14 @@ Get-TfcAuditTrail -Since (Get-Date).AddDays(-1) -AllPages
 **Parameters:**
 
 - **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+- **Archived** (bool): $true returns only archived change requests, $false only the others. Without it, you get both
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
+
+```powershell
+Get-TfcChangeRequest -WorkspaceId "ws-abc123" -Archived $false
+```
 
 ```powershell
 Get-TfcChangeRequest -WorkspaceId ws-abc123
@@ -1067,6 +1120,44 @@ Get-TfcDriftDetection -WorkspaceId "ws-123"
 
 ```powershell
 Get-TfcDriftStatus -WorkspaceId "ws-123"
+```
+
+---
+
+## Get-TfcExplorerView
+
+**Synopsis:** Lists the saved views of the explorer
+
+**Description:** Retrieves the queries that were saved in the explorer of an organization.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcExplorerView -Organization "my-org"
+```
+
+---
+
+## Get-TfcExplorerViewDetails
+
+**Synopsis:** Gets one saved view of the explorer
+
+**Description:** Retrieves the name and the query of a saved view. Invoke-TfcExplorerView runs the query.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **ViewId** (string): The ID of the saved view (format: sq-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcExplorerViewDetails -Organization "my-org" -ViewId "sq-abc123"
 ```
 
 ---
@@ -3935,7 +4026,7 @@ https://developer.hashicorp.com/terraform/cloud-docs/api-docs/explorer
 
 - **Organization** (string): The organization name
 - **Type** (string): The view to query: 'workspaces', 'tf_versions', 'providers' or 'modules'
-- **Filter** (hashtable[]): Optional filters, each a hashtable with the keys Field, Operator and Value. A row must match all of them.
+- **Filter** (hashtable[]): Optional filters, each a hashtable with the keys Field, Operator and Value. A row must match all of them. The operator is_within needs two values.
 - **Sort** (string): Optional field to sort by; a leading hyphen reverses the order
 - **Field** (string[]): Optional fields to return instead of all
 - **AllPages** (switch): Switch to retrieve all pages of results
@@ -3947,7 +4038,31 @@ Invoke-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -Filter @{ Fie
 ```
 
 ```powershell
+Invoke-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -Filter @{ Field = "workspace_created_at"; Operator = "is_within"; Value = "2026-01-01", "2026-02-01" }
+```
+
+```powershell
 Invoke-TfcExplorerQuery -Organization "my-org" -Type "providers" -Sort "-workspace_count" -AllPages
+```
+
+---
+
+## Invoke-TfcExplorerView
+
+**Synopsis:** Runs a saved view of the explorer
+
+**Description:** Runs the query of a saved view and returns the current rows.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **ViewId** (string): The ID of the saved view (format: sq-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Invoke-TfcExplorerView -Organization "my-org" -ViewId "sq-abc123" -AllPages
 ```
 
 ---
@@ -4377,6 +4492,31 @@ New-TfcConfigurationVersion -WorkspaceId "ws-abc123"
 
 ```powershell
 New-TfcConfigurationVersion -WorkspaceId "ws-abc123" -Speculative -AutoQueueRuns:$false
+```
+
+---
+
+## New-TfcExplorerView
+
+**Synopsis:** Saves a view in the explorer
+
+**Description:** Saves a query under a name, so that everybody who can use the explorer of the organization can run it again.
+HCP Terraform documents the fields and operators of each type:
+https://developer.hashicorp.com/terraform/cloud-docs/api-docs/explorer
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Name** (string): The name of the view
+- **Type** (string): The data to query: 'workspaces', 'tf_versions', 'providers' or 'modules'
+- **Filter** (hashtable[]): Optional filters, each a hashtable with the keys Field, Operator and Value. A row must match all of them
+- **Sort** (string[]): Optional fields to sort by; a leading hyphen reverses the order
+- **Field** (string[]): Optional fields to return instead of all
+
+**Examples:**
+
+```powershell
+New-TfcExplorerView -Organization "my-org" -Name "Drifted workspaces" -Type "workspaces" -Filter @{ Field = "drifted"; Operator = "is"; Value = "true" }
 ```
 
 ---
@@ -5445,6 +5585,25 @@ Remove-TfcAgentPool -AgentPoolId "apool-abc123"
 
 ```powershell
 Remove-TfcAgentToken -AgentTokenId "at-abc123"
+```
+
+---
+
+## Remove-TfcExplorerView
+
+**Synopsis:** Deletes a saved view of the explorer
+
+**Description:** Deletes the saved view. The data that it shows stays.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **ViewId** (string): The ID of the saved view (format: sq-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcExplorerView -Organization "my-org" -ViewId "sq-abc123"
 ```
 
 ---
@@ -7533,6 +7692,33 @@ Update-TfcAgentPool -AgentPoolId "apool-abc123" -Name "new-name"
 
 ```powershell
 Update-TfcAgentPool -AgentPoolId "apool-abc123" -AllowedProjects @("prj-xyz789")
+```
+
+---
+
+## Update-TfcExplorerView
+
+**Synopsis:** Changes a saved view of the explorer
+
+**Description:** Changes the name or the query of a saved view. What you leave out stays as it is.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **ViewId** (string): The ID of the saved view (format: sq-xxxxx)
+- **Name** (string): The new name of the view
+- **Filter** (hashtable[]): Optional filters, each a hashtable with the keys Field, Operator and Value. A row must match all of them. They replace the existing ones; an empty list removes them
+- **Sort** (string[]): Optional fields to sort by; a leading hyphen reverses the order
+- **Field** (string[]): Optional fields to return. An empty list returns all
+
+**Examples:**
+
+```powershell
+Update-TfcExplorerView -Organization "my-org" -ViewId "sq-abc123" -Name "Workspaces with drift"
+```
+
+```powershell
+Update-TfcExplorerView -Organization "my-org" -ViewId "sq-abc123" -Filter @{ Field = "project_name"; Operator = "is"; Value = "web" }
 ```
 
 ---

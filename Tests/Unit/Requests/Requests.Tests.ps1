@@ -45,7 +45,7 @@ Describe 'Requests' {
                     request = "$($given.Method ?? 'GET') $($given.Uri)$(if ($given.AllPages) { ' (all pages)' })"
                     body    = $given.Body
                 })
-            if ($current -and -not $given.Method) { @{ data = $current } } else { @{ data = @{ id = 'x-answer' } } }
+            if ($current -and -not $given.Method) { @{ data = $current } | ConvertTo-Json -Depth 10 | ConvertFrom-Json } else { @{ data = @{ id = 'x-answer' } } }
         }
     }
 

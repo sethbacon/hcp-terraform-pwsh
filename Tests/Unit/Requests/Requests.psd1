@@ -279,4 +279,54 @@
         @{ arguments = @{ StackDeploymentStepId = 'sds-1' }; request = 'GET /stack-deployment-steps/sds-1' }
         @{ arguments = @{ StackDeploymentStepId = 'sds-1'; Include = 'stack_approval' }; request = 'GET /stack-deployment-steps/sds-1?include=stack_approval' }
     )
+
+    # Explorer and change requests
+    'Invoke-TfcExplorerQuery' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Type = 'workspaces'; AllPages = $true; Filter = @{ Field = 'workspace_created_at'; Operator = 'is_within'; Value = '2026-01-01', '2026-02-01' }, @{ Field = 'drifted'; Operator = 'is_empty' } }
+            request = 'GET /organizations/my-org/explorer?type=workspaces&filter%5B0%5D%5Bworkspace_created_at%5D%5Bis_within%5D%5B0%5D=2026-01-01&filter%5B0%5D%5Bworkspace_created_at%5D%5Bis_within%5D%5B1%5D=2026-02-01&filter%5B1%5D%5Bdrifted%5D%5Bis_empty%5D%5B0%5D= (all pages)'
+        }
+        @{ arguments = @{ Organization = 'my-org'; Type = 'modules'; Sort = '-name'; Field = 'name', 'version' }; request = 'GET /organizations/my-org/explorer?type=modules&sort=-name&fields=name%2Cversion' }
+    )
+    'Get-TfcExplorerView' = @{ arguments = @{ Organization = 'my-org'; AllPages = $true }; request = 'GET /organizations/my-org/explorer/views (all pages)' }
+    'Get-TfcExplorerViewDetails' = @{ arguments = @{ Organization = 'my-org'; ViewId = 'sq-1' }; request = 'GET /organizations/my-org/explorer/views/sq-1' }
+    'Invoke-TfcExplorerView' = @{ arguments = @{ Organization = 'my-org'; ViewId = 'sq-1'; AllPages = $true }; request = 'GET /organizations/my-org/explorer/views/sq-1/results (all pages)' }
+    'New-TfcExplorerView' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'view'; Type = 'workspaces'; Filter = @{ Field = 'drifted'; Operator = 'is'; Value = 'true' }; Sort = '-workspace_name'; Field = 'workspace_name' }
+            request = 'POST /organizations/my-org/explorer/views'
+            body = '{"data":{"type":"explorer-saved-queries","attributes":{"name":"view","query-type":"workspaces","query":{"type":"workspaces","filter":[{"drifted":{"is":["true"]}}],"sort":["-workspace_name"],"fields":{"workspaces":["workspace_name"]}}}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'view'; Type = 'modules' }; request = 'POST /organizations/my-org/explorer/views'
+            body = '{"data":{"type":"explorer-saved-queries","attributes":{"name":"view","query-type":"modules","query":{"type":"modules"}}}}'
+        }
+    )
+    'Update-TfcExplorerView' = @(
+        @{
+            # Everything that is not given stays. The API returns the names of a filter with hyphens, but takes them with underscores.
+            arguments = @{ Organization = 'my-org'; ViewId = 'sq-1'; Name = 'new' }
+            current = @{ id = 'sq-1'; attributes = @{ name = 'old'; query = @{ type = 'workspaces'; fields = @{ workspaces = @() }; filter = @(@{ 'workspace-name' = @{ 'does-not-contain' = @('a-b', 'c') } }, @{ drifted = @{ is = @('true') } }); sort = @('-workspace_name') } } }
+            request = 'GET /organizations/my-org/explorer/views/sq-1', 'PATCH /organizations/my-org/explorer/views/sq-1'
+            body = '{"data":{"id":"sq-1","type":"explorer-saved-queries","attributes":{"name":"new","query":{"type":"workspaces","fields":{"workspaces":[]},"filter":[{"workspace_name":{"does_not_contain":["a-b","c"]}},{"drifted":{"is":["true"]}}],"sort":["-workspace_name"]}}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; ViewId = 'sq-1'; Filter = @(); Sort = 'drifted'; Field = 'drifted' }
+            current = @{ id = 'sq-1'; attributes = @{ name = 'old'; query = @{ type = 'workspaces'; fields = @{ workspaces = @() }; filter = @(@{ drifted = @{ is = @('true') } }); sort = @('-workspace_name') } } }
+            request = 'GET /organizations/my-org/explorer/views/sq-1', 'PATCH /organizations/my-org/explorer/views/sq-1'
+            body = '{"data":{"id":"sq-1","type":"explorer-saved-queries","attributes":{"name":"old","query":{"type":"workspaces","filter":[],"sort":["drifted"],"fields":{"workspaces":["drifted"]}}}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; ViewId = 'sq-1'; Sort = 'version' }
+            current = @{ id = 'sq-1'; attributes = @{ name = 'old'; query = @{ type = 'tf_versions'; fields = @{ 'tf-versions' = @('version', 'workspace_count') }; filter = @(); sort = @() } } }
+            request = 'GET /organizations/my-org/explorer/views/sq-1', 'PATCH /organizations/my-org/explorer/views/sq-1'
+            body = '{"data":{"id":"sq-1","type":"explorer-saved-queries","attributes":{"name":"old","query":{"type":"tf_versions","fields":{"tf_versions":["version","workspace_count"]},"filter":[],"sort":["version"]}}}}'
+        }
+    )
+    'Remove-TfcExplorerView' = @{ arguments = @{ Organization = 'my-org'; ViewId = 'sq-1' }; result = $true; request = 'DELETE /organizations/my-org/explorer/views/sq-1' }
+    'Get-TfcChangeRequest' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'GET /workspaces/ws-1/change-requests' }
+        @{ arguments = @{ WorkspaceId = 'ws-1'; Archived = $false; AllPages = $true }; request = 'GET /workspaces/ws-1/change-requests?archive=false (all pages)' }
+    )
+    'Close-TfcChangeRequest' = @{ arguments = @{ ChangeRequestId = 'wscr-1' }; request = 'POST /change-requests/wscr-1/actions/archive' }
 }

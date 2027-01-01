@@ -29,6 +29,13 @@
         'POST /no-code-modules/{}/workspaces/{}/upgrade/{}'                                               = 'no-code-provisioning'
         'GET /organizations/{}/entitlement-set'                                                           = 'organizations'
         'GET /organizations/{}/explorer'                                                                  = 'explorer'
+        'GET /organizations/{}/explorer/export/csv'                                                       = 'explorer'
+        'GET /organizations/{}/explorer/views'                                                            = 'explorer'
+        'POST /organizations/{}/explorer/views'                                                           = 'explorer'
+        'GET /organizations/{}/explorer/views/{}'                                                         = 'explorer'
+        'PATCH /organizations/{}/explorer/views/{}'                                                       = 'explorer'
+        'DELETE /organizations/{}/explorer/views/{}'                                                      = 'explorer'
+        'GET /organizations/{}/explorer/views/{}/results'                                                 = 'explorer'
         'POST /organizations/{}/explorer/bulk-actions'                                                    = 'change-requests'
         'GET /organizations/{}/invoices'                                                                  = 'invoices'
         'GET /organizations/{}/invoices/next'                                                             = 'invoices'
@@ -91,6 +98,9 @@
         'PATCH /no-code-modules/{}' = @{ keys = @('data'); data = 'object'; attributes = @('enabled', 'version-pin'); relationships = @('registry-module', 'variable-options') }
         'POST /no-code-modules/{}/workspaces' = @{ keys = @('data'); data = 'object'; attributes = @('agent-pool-id', 'auto_apply', 'description', 'execution-mode', 'message', 'name', 'source-name', 'source-url', 'terraform-version'); relationships = @('project', 'vars') }
         'POST /organizations/{}/explorer/bulk-actions' = @{ keys = @('data'); data = 'object'; attributes = @('action_inputs', 'action_type', 'query', 'target_ids') }
+        # The documentation leaves out 'attributes'; the service refuses the body without it.
+        'POST /organizations/{}/explorer/views' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'query', 'query-type') }
+        'PATCH /organizations/{}/explorer/views/{}' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'query', 'query-type') }
         'POST /organizations/{}/no-code-modules' = @{ keys = @('data'); data = 'object'; attributes = @('enabled', 'version-pin'); relationships = @('registry-module', 'variable-options') }
         'POST /organizations/{}/registry-modules/vcs' = @{ keys = @('data'); data = 'object'; attributes = @('initial-version', 'no-code', 'test-config', 'vcs-repo') }
         'POST /organizations/{}/registry-modules/{}/{}/{}/{}/versions' = @{ keys = @('data'); data = 'object'; attributes = @('commit-sha', 'version') }

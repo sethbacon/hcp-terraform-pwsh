@@ -1,12 +1,12 @@
 # HCP Terraform API coverage
 
-Measured on 1 January 2027, with 346 exported functions.
+Measured on 1 January 2027, with 405 exported functions.
 
 | | Count |
 | --- | ---: |
 | Endpoints in HashiCorp's [API documentation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs) | 494 |
-| Called by the module | 359 (73%) |
-| Not called | 135 |
+| Called by the module | 366 (74%) |
+| Not called | 128 |
 
 Every function ran with generated arguments against a stand-in for the server, and its requests were compared with the documentation. Earlier versions of this page said about 98%. That number did not come from the requests that the functions send.
 
@@ -46,9 +46,13 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 
 ## Endpoints that no function calls
 
-The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 135 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
+The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 128 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
 
-`GET /stack_states/{}` is only in the documentation, HCP Terraform answers 404 (checked on 2027-01-01): `Get-TfcStackStateDetails` calls `/stack-states/{}` in its place.
+Four of them are only in the documentation, HCP Terraform answers 404 (checked on 2027-01-01):
+
+- `GET` and `POST /workspaces/change-requests/{}`: `Get-TfcChangeRequestDetails` and `Close-TfcChangeRequest` call `/change-requests/{}` in their place.
+- `GET /organizations/{}/explorer/views/{}/csv`.
+- `GET /stack_states/{}`: `Get-TfcStackStateDetails` calls `/stack-states/{}` in its place.
 
 | Page | Called | Not called |
 | --- | ---: | --- |
@@ -57,7 +61,7 @@ The names are the pages of the API documentation, and `{}` stands for an ID or a
 | `change-requests` | 2 of 4 | `GET /workspaces/change-requests/{}`<br>`POST /workspaces/change-requests/{}` |
 | `configuration-versions` | 7 of 10 | `POST /configuration-versions/{}/actions/soft_delete_backing_data`<br>`POST /configuration-versions/{}/actions/restore_backing_data`<br>`POST /configuration-versions/{}/actions/permanently_delete_backing_data` |
 | `cost-estimates` | 0 of 1 | `GET /cost-estimates/{}` |
-| `explorer` | 1 of 9 | `GET /organizations/{}/explorer/export/csv`<br>`GET /organizations/{}/explorer/views`<br>`POST /organizations/{}/explorer/views`<br>`GET /organizations/{}/explorer/views/{}`<br>`PATCH /organizations/{}/explorer/views/{}`<br>`DELETE /organizations/{}/explorer/views/{}`<br>`GET /organizations/{}/explorer/views/{}/results`<br>`GET /organizations/{}/explorer/views/{}/csv` |
+| `explorer` | 8 of 9 | `GET /organizations/{}/explorer/views/{}/csv` |
 | `feature-sets` | 1 of 2 | `GET /organizations/{}/feature-sets` |
 | `github-app-installations` | 1 of 2 | `GET /github-app/installations` |
 | `hold-your-own-key/oidc-configurations/aws` | 0 of 2 | `POST /organizations/{}/oidc-configurations`<br>`GET /oidc-configurations/{}` |

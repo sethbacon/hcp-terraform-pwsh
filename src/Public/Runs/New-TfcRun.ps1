@@ -136,12 +136,8 @@ function New-TfcRun {
     if ($ActionAddress) { $attributes['invoke-action-addrs'] = @($ActionAddress) }
 
     if ($Variables) {
-        # The values must be HCL. JSON is valid HCL, except that HCL would evaluate ${...} and %{...} in a text.
         $attributes['variables'] = @(
-            foreach ($name in $Variables.Keys | Sort-Object) {
-                $value = ConvertTo-Json -InputObject $Variables[$name] -Depth 10 -Compress
-                @{ key = $name; value = $value -replace '([$%])(?=\{)', '$1$1' }
-            }
+            foreach ($name in $Variables.Keys | Sort-Object) { @{ key = $name; value = ConvertTo-HclValue $Variables[$name] } }
         )
     }
 

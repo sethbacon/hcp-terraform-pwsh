@@ -84,6 +84,28 @@
         @{ arguments = @{ Organization = 'my-org'; WorkspaceName = 'app' }; request = 'GET /organizations/my-org/workspaces/app' }
         @{ arguments = @{ WorkspaceId = 'ws-1'; Include = 'outputs', 'readme' }; request = 'GET /workspaces/ws-1?include=outputs,readme' }
     )
+    'New-TfcNoCodeWorkspace' = @(
+        @{
+            arguments = @{ NoCodeModuleId = 'nocode-1'; Name = 'app' }; request = 'POST /no-code-modules/nocode-1/workspaces'
+            body = '{"data":{"type":"workspaces","attributes":{"name":"app"}}}'
+        }
+        @{
+            arguments = @{
+                NoCodeModuleId = 'nocode-1'; Name = 'app'; ProjectId = 'prj-1'; Description = 'test'; AutoApply = $true; ExecutionMode = 'agent'; AgentPoolId = 'apool-1'
+                TerraformVersion = '1.14.0'; Message = 'first run'; SourceName = 'my tool'; SourceUrl = 'https://example.com'
+            }
+            request = 'POST /no-code-modules/nocode-1/workspaces'
+            body = '{"data":{"type":"workspaces","attributes":{"name":"app","description":"test","auto_apply":true,"execution-mode":"agent","agent-pool-id":"apool-1","terraform-version":"1.14.0","message":"first run","source-name":"my tool","source-url":"https://example.com"},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}}}}}'
+        }
+        # A text is sent as it is, anything else as HCL
+        @{
+            arguments = @{
+                NoCodeModuleId = 'nocode-1'; Name = 'app'; Variables = @{ a = 'x ${y} "z"'; b = 3; c = $false; d = @('one') }; SensitiveVariables = @{ e = 'secret'; f = @{ k = '${v}' } }
+            }
+            request = 'POST /no-code-modules/nocode-1/workspaces'
+            body = '{"data":{"type":"workspaces","attributes":{"name":"app"},"relationships":{"vars":{"data":[{"type":"vars","attributes":{"key":"a","value":"x ${y} \"z\"","category":"terraform","hcl":false,"sensitive":false}},{"type":"vars","attributes":{"key":"b","value":"3","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"c","value":"false","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"d","value":"[\"one\"]","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"e","value":"secret","category":"terraform","hcl":false,"sensitive":true}},{"type":"vars","attributes":{"key":"f","value":"{\"k\":\"$${v}\"}","category":"terraform","hcl":true,"sensitive":true}}]}}}}'
+        }
+    )
     'New-TfcWorkspace' = @(
         @{
             arguments = @{ Organization = 'my-org'; Name = 'app' }; request = 'POST /organizations/my-org/workspaces'

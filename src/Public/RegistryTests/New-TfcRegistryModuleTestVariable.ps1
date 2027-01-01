@@ -2,7 +2,8 @@
 .SYNOPSIS
     Creates a test variable for a registry module
 .DESCRIPTION
-    Creates a new variable for testing a private registry module
+    Creates a new environment variable for testing a private registry module. To set a Terraform variable of the module, put
+    TF_VAR_ in front of its name
 .PARAMETER Organization
     The organization name
 .PARAMETER ModuleName
@@ -10,17 +11,17 @@
 .PARAMETER ProviderName
     The provider name
 .PARAMETER Key
-    The variable key name
+    The name of the environment variable, such as AWS_REGION, or TF_VAR_region for the Terraform variable "region"
 .PARAMETER Value
     The variable value
 .PARAMETER Category
-    The variable category (terraform or env)
+    The variable category. Only "env" is possible, which is also the default
 .PARAMETER HCL
     Whether the value is HCL
 .PARAMETER Sensitive
     Whether the variable is sensitive
 .EXAMPLE
-    New-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -Key "region" -Value "us-east-1" -Category "terraform"
+    New-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -Key "TF_VAR_region" -Value "us-east-1"
 .OUTPUTS
     PSCustomObject representing the created variable
 #>
@@ -42,9 +43,9 @@ function New-TfcRegistryModuleTestVariable {
         [Parameter(Mandatory = $false)]
         [string]$Value = "",
 
-        [Parameter(Mandatory = $true)]
-        [ValidateSet("terraform", "env")]
-        [string]$Category,
+        [Parameter(Mandatory = $false)]
+        [ValidateSet("env")]
+        [string]$Category = "env",
 
         [Parameter(Mandatory = $false)]
         [bool]$HCL = $false,

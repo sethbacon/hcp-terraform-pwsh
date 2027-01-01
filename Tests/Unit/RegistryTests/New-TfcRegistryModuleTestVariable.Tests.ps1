@@ -25,15 +25,16 @@ Describe 'New-TfcRegistryModuleTestVariable' {
             $command.Parameters['Key'].Attributes.Mandatory | Should -Be $true
         }
 
-        It 'Should have Category parameter as mandatory' {
-            $command = Get-Command New-TfcRegistryModuleTestVariable
-            $command.Parameters['Category'].Attributes.Mandatory | Should -Be $true
+        It 'Should refuse a Terraform variable before the request' {
+            { New-TfcRegistryModuleTestVariable -Organization 'test-org' -ModuleName 'test-module' -ProviderName 'aws' -Key 'test_key' -Category 'terraform' } |
+                Should -Throw -ErrorId 'ParameterArgumentValidationError*'
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
         }
     }
 
     Context 'API Interaction' {
         It 'Should call correct API endpoint with POST' {
-            New-TfcRegistryModuleTestVariable -Organization 'test-org' -ModuleName 'test-module' -ProviderName 'aws' -Key 'test_key' -Category 'terraform'
+            New-TfcRegistryModuleTestVariable -Organization 'test-org' -ModuleName 'test-module' -ProviderName 'aws' -Key 'test_key'
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
                 $Uri -like '*/test-module/aws/vars' -and $Method -eq 'POST'
             }
@@ -42,7 +43,7 @@ Describe 'New-TfcRegistryModuleTestVariable' {
 
     Context 'Verbose Output' {
         It 'Should write verbose message' {
-            $verboseOutput = New-TfcRegistryModuleTestVariable -Organization 'test-org' -ModuleName 'test-module' -ProviderName 'aws' -Key 'test_key' -Category 'terraform' -Verbose 4>&1
+            $verboseOutput = New-TfcRegistryModuleTestVariable -Organization 'test-org' -ModuleName 'test-module' -ProviderName 'aws' -Key 'test_key' -Verbose 4>&1
             $verboseOutput | Should -Not -BeNullOrEmpty
         }
     }

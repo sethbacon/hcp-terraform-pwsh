@@ -96,6 +96,18 @@
             body = '{"data":{"type":"workspaces","relationships":{"vars":{"data":[{"type":"vars","attributes":{"key":"a","value":"x","category":"terraform","hcl":false,"sensitive":false}},{"type":"vars","attributes":{"key":"b","value":"\"y$${\"","category":"terraform","hcl":true,"sensitive":true}}]}}}}'
         }
     )
+    'New-TfcRegistryModuleTestVariable' = @(
+        @{
+            arguments = @{ Organization = 'org'; ModuleName = 'vpc'; ProviderName = 'aws'; Key = 'TF_VAR_region'; Value = 'us-east-1' }
+            request = 'POST /organizations/org/tests/registry-modules/private/org/vpc/aws/vars'
+            body = '{"data":{"type":"vars","attributes":{"key":"TF_VAR_region","value":"us-east-1","category":"env","hcl":false,"sensitive":false}}}'
+        }
+        @{
+            arguments = @{ Organization = 'org'; ModuleName = 'vpc'; ProviderName = 'aws'; Key = 'TF_VAR_region'; Value = 'us-east-1'; Category = 'env' }
+            request = 'POST /organizations/org/tests/registry-modules/private/org/vpc/aws/vars'
+            body = '{"data":{"type":"vars","attributes":{"key":"TF_VAR_region","value":"us-east-1","category":"env","hcl":false,"sensitive":false}}}'
+        }
+    )
     'New-TfcNoCodeWorkspace' = @(
         @{
             arguments = @{ NoCodeModuleId = 'nocode-1'; Name = 'app' }; request = 'POST /no-code-modules/nocode-1/workspaces'

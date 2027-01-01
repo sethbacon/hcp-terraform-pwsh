@@ -85,18 +85,11 @@ Describe 'State Management Integration Test' -Tag 'Integration', 'State' {
                 }
             }
 
-            Mock Invoke-RestMethod -ModuleName TerraformCloud {
-                return @{
-                    version = 4
-                    terraform_version = '1.5.0'
-                    serial = 5
-                    lineage = 'test-lineage-123'
-                    outputs = @{}
-                    resources = @()
-                }
+            Mock Invoke-WebRequest -ModuleName TerraformCloud {
+                return @{ Content = '{"version":4,"terraform_version":"1.5.0","serial":5,"lineage":"test-lineage-123","outputs":{},"resources":[]}' }
             }
 
-            $state = Get-TfcStateFile -StateVersionId 'sv-current-123'
+            $state = Get-TfcStateFile -StateVersionId 'sv-current-123' | ConvertFrom-Json
 
             $state.version | Should -Be 4
             $state.serial | Should -Be 5

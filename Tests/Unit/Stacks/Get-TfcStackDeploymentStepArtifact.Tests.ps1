@@ -31,8 +31,9 @@ Describe 'Get-TfcStackDeploymentStepArtifact' {
     }
 
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'asks for the artifact by its name' {
+            Get-TfcStackDeploymentStepArtifact -StackDeploymentStepId 'sds-1' -Name apply-description
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -ceq '/stack-deployment-steps/sds-1/artifacts?name=apply-description' }
         }
     }
 }

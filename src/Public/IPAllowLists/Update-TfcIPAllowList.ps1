@@ -42,6 +42,12 @@ function Update-TfcIPAllowList {
         throw "At least one attribute must be specified for update"
     }
 
+    # The API refuses an update without the scope, although its documentation says that it keeps the old one then.
+    if (-not $attributes.ContainsKey('enforcement-scope')) {
+        $current = Invoke-TfcApi -Uri "/cidr-range-lists/$IPAllowListId" -Method GET
+        $attributes['enforcement-scope'] = $current.data.attributes.'enforcement-scope'
+    }
+
     $body = @{
         data = @{
             type = 'cidr-range-lists'

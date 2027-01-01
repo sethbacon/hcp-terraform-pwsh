@@ -38,6 +38,11 @@ Describe 'New-TfcGPGKey' {
                 $Uri -like '*/api/registry/private/v2/gpg-keys' -and $Method -eq 'POST'
             }
         }
+
+        It 'sends the key as ascii-armor' {
+            New-TfcGPGKey -RegistryName 'private' -Namespace 'test-namespace' -AsciiArmor 'a key'
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { ($Body | ConvertFrom-Json).data.attributes.'ascii-armor' -eq 'a key' }
+        }
     }
 
     Context 'Verbose Output' {

@@ -2,15 +2,13 @@
 .SYNOPSIS
     Search for registry modules
 .DESCRIPTION
-    Searches the Terraform Registry for modules matching the query
+    Searches the private registry of an organization for modules matching the query
 .PARAMETER OrganizationName
-    The name of the organization (for private registry search)
+    The name of the organization
 .PARAMETER Query
     Search query string
 .PARAMETER Provider
     Filter by provider (e.g., "aws", "azurerm")
-.PARAMETER Verified
-    Filter to verified modules only
 .PARAMETER PageSize
     Number of results per page (default: 20)
 .PARAMETER PageNumber
@@ -18,14 +16,14 @@
 .EXAMPLE
     Find-TfcRegistryModule -OrganizationName "my-org" -Query "vpc"
 .EXAMPLE
-    Find-TfcRegistryModule -Query "vpc" -Provider "aws" -Verified
+    Find-TfcRegistryModule -OrganizationName "my-org" -Query "vpc" -Provider "aws"
 .OUTPUTS
     PSCustomObject representing search results
 #>
 function Find-TfcRegistryModule {
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $true)]
         [string]$OrganizationName,
 
         [Parameter(Mandatory = $true)]
@@ -33,9 +31,6 @@ function Find-TfcRegistryModule {
 
         [Parameter(Mandatory = $false)]
         [string]$Provider,
-
-        [Parameter(Mandatory = $false)]
-        [switch]$Verified,
 
         [Parameter(Mandatory = $false)]
         [int]$PageSize = 20,
@@ -57,18 +52,9 @@ function Find-TfcRegistryModule {
             $queryParams += "filter%5Bprovider%5D=$Provider"
         }
 
-        if ($Verified) {
-            $queryParams += "filter%5Bverified%5D=true"
-        }
-
         $queryString = $queryParams -join "&"
 
-        if ($OrganizationName) {
-            $uri = "/organizations/$OrganizationName/registry-modules?$queryString"
-        }
-        else {
-            $uri = "/registry-modules/search?$queryString"
-        }
+        $uri = "/organizations/$OrganizationName/registry-modules?$queryString"
 
         Write-Verbose "Searching for modules with query: $Query"
         return Invoke-TfcApi -Uri $uri -Method GET

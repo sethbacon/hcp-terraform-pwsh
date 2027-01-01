@@ -37,7 +37,7 @@ BeforeAll {
             ([hashtable]) { @{ name = 'x' }; break }
             ([hashtable[]]) { , @(@{ name = 'x' }); break }
             ([securestring]) { [System.Net.NetworkCredential]::new('', 'x-secret').SecurePassword; break }
-            { $_.IsArray } { , @($text); break }
+            { $_.IsArray } { if ($set) { , @(@($set)[0].ValidValues) } else { , @($text) }; break }
             default { $text }
         }
     }
@@ -83,8 +83,8 @@ BeforeAll {
     }
 
     function Compare-Body($Endpoint, [string]$Body) {
-        $expected = $Endpoint.body
-        if (-not $expected -or -not $Body) { return }
+        $expected = $Endpoint.details
+        if (-not $expected -or -not $expected.ContainsKey('keys') -or -not $Body) { return }
         $sent = $Body | ConvertFrom-Json -AsHashtable -NoEnumerate
         foreach ($key in $sent.Keys | Where-Object { $_ -cnotin $expected.keys }) { "$($Endpoint.name): '$key' is not part of the body" }
         if (-not $expected.data -or -not $sent.ContainsKey('data')) { return }
@@ -98,13 +98,25 @@ BeforeAll {
         }
     }
 
+    function Compare-Query($Endpoint, [string]$Query) {
+        if (-not $spec.endpoints.ContainsKey($Endpoint.name)) { return }
+        $expected = if ($Endpoint.details) { $Endpoint.details } else { @{} }
+        $sent = [System.Web.HttpUtility]::ParseQueryString($Query)
+        foreach ($name in $sent.AllKeys | Where-Object { $_ -cnotin $expected['query'] -and $_ -cnotin $contract.Query[$Endpoint.name] }) { "$($Endpoint.name): '$name' is not one of the query parameters" }
+        foreach ($name in $expected['required'] | Where-Object { $_ -and $_ -cnotin $sent.AllKeys }) { "$($Endpoint.name): the query parameter '$name' is missing" }
+        # The service takes a hyphen for an underscore. 'x-include' is the value that Get-Argument makes up.
+        foreach ($value in "$($sent['include'])".Split(',') | Where-Object { $_ -and $_ -ne 'x-include' -and $_.Replace('-', '_') -cnotin $expected['include'] }) {
+            "$($Endpoint.name): '$value' cannot be included"
+        }
+    }
+
     $script:matched = @{}
     $script:endpoints = @{}
     foreach ($name in @($spec.endpoints.Keys) + @($contract.NotInSpec.Keys)) {
         $verb, $address = $name.Split(' ')
-        $expectedBody = if ($contract.Bodies.ContainsKey($name)) { $contract.Bodies[$name] } else { $spec.endpoints[$name] }
+        $details = if ($contract.Bodies.ContainsKey($name)) { $contract.Bodies[$name] } else { $spec.endpoints[$name] }
         $script:endpoints["$verb $($address.Split('/').Count)"] += @([pscustomobject]@{
-                name = $name; body = $expectedBody; pattern = ConvertTo-Pattern $name; placeholders = $name.Split('{}').Count
+                name = $name; details = $details; pattern = ConvertTo-Pattern $name; placeholders = $name.Split('{}').Count
             })
     }
 
@@ -162,9 +174,9 @@ BeforeAll {
 
     $script:api = 'https://app.terraform.io'
     foreach ($request in $requests | Where-Object { $_.uri.StartsWith($api) }) {
-        $path = ($request.uri.Substring($api.Length) -replace '^/api/v2(?=/)').Split('?')[0]
+        $path, $query = ($request.uri.Substring($api.Length) -replace '^/api/v2(?=/)').Split('?', 2)
         $endpoint = Find-Endpoint $request.method $path
-        $differences = if ($endpoint) { Compare-Body $endpoint $request.body } else { "$($request.method) $path is not an endpoint" }
+        $differences = if ($endpoint) { @(Compare-Query $endpoint $query) + @(Compare-Body $endpoint $request.body) } else { "$($request.method) $path is not an endpoint" }
         foreach ($problem in $differences) {
             if ($problem -cnotin $problems[$request.function]) { $problems[$request.function] += @($problem) }
         }

@@ -9,7 +9,7 @@
 .PARAMETER Name
     The name for the new workspace
 .PARAMETER Variables
-    Optional hashtable of variable values to configure on the workspace
+    Optional hashtable of values for the Terraform variables of the module
 .EXAMPLE
     New-TfcNoCodeWorkspace -NoCodeModuleId "ncm-abc123" -Name "my-s3-bucket"
 .EXAMPLE
@@ -47,12 +47,13 @@ function New-TfcNoCodeWorkspace {
             $variableArray += @{
                 type = "vars"
                 attributes = @{
-                    key   = $key
-                    value = $Variables[$key]
+                    key      = $key
+                    value    = $Variables[$key]
+                    category = 'terraform'
                 }
             }
         }
-        $body.data.attributes.variables = $variableArray
+        $body.data.relationships = @{ vars = @{ data = $variableArray } }
     }
 
     $bodyJson = $body | ConvertTo-Json -Depth 10

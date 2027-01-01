@@ -21,7 +21,7 @@ function Show-TfcRun {
         [string]$RunId,
 
         [Parameter(Mandatory = $false)]
-        [ValidateSet('plan', 'apply', 'configuration-version', 'created-by', 'workspace', 'task-stages', 'policy-checks', 'run-events')]
+        [ValidateSet('plan', 'apply', 'configuration-version', 'created-by', 'workspace', 'task-stages')]
         [string[]]$Include
     )
 

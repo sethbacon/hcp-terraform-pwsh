@@ -7,7 +7,7 @@
     The ID of the policy set to retrieve
 .PARAMETER Include
     Comma-separated list of relationships to include. Options: policies, workspaces, projects,
-    newest-version, current-run, organization
+    workspace_exclusions, project_exclusions, stacks, stack_exclusions, current_version, newest_version
 .EXAMPLE
     Show-TfcPolicySet -PolicySetId "polset-123"
 .EXAMPLE

@@ -312,14 +312,13 @@ Enable-TfcDriftDetection -WorkspaceId "ws-123"
 
 **Synopsis:** Search for registry modules
 
-**Description:** Searches the Terraform Registry for modules matching the query
+**Description:** Searches the private registry of an organization for modules matching the query
 
 **Parameters:**
 
-- **OrganizationName** (string): The name of the organization (for private registry search)
+- **OrganizationName** (string): The name of the organization
 - **Query** (string): Search query string
 - **Provider** (string): Filter by provider (e.g., "aws", "azurerm")
-- **Verified** (switch): Filter to verified modules only
 - **PageSize** (int): Number of results per page (default: 20)
 - **PageNumber** (int): Page number to retrieve (default: 1)
 
@@ -330,7 +329,7 @@ Find-TfcRegistryModule -OrganizationName "my-org" -Query "vpc"
 ```
 
 ```powershell
-Find-TfcRegistryModule -Query "vpc" -Provider "aws" -Verified
+Find-TfcRegistryModule -OrganizationName "my-org" -Query "vpc" -Provider "aws"
 ```
 
 ---
@@ -339,11 +338,11 @@ Find-TfcRegistryModule -Query "vpc" -Provider "aws" -Verified
 
 **Synopsis:** Search for registry providers
 
-**Description:** Searches the Terraform Registry for providers matching the query
+**Description:** Searches the private registry of an organization for providers matching the query
 
 **Parameters:**
 
-- **OrganizationName** (string): The name of the organization (for private registry search)
+- **OrganizationName** (string): The name of the organization
 - **Query** (string): Search query string
 - **PageSize** (int): Number of results per page (default: 20)
 - **PageNumber** (int): Page number to retrieve (default: 1)
@@ -352,10 +351,6 @@ Find-TfcRegistryModule -Query "vpc" -Provider "aws" -Verified
 
 ```powershell
 Find-TfcRegistryProvider -OrganizationName "my-org" -Query "aws"
-```
-
-```powershell
-Find-TfcRegistryProvider -Query "custom-provider"
 ```
 
 ---
@@ -1399,7 +1394,7 @@ Get-TfcOAuthClient -Organization "my-org"
 **Parameters:**
 
 - **OAuthClientId** (string): The ID of the OAuth client to retrieve
-- **Include** (string): Optional comma-separated list of relationships to include (e.g., "organization,oauth-tokens")
+- **Include** (string): Optional comma-separated list of relationships to include (e.g., "oauth_tokens,projects")
 
 **Examples:**
 
@@ -1408,7 +1403,7 @@ Get-TfcOAuthClientDetails -OAuthClientId "oc-123"
 ```
 
 ```powershell
-Get-TfcOAuthClientDetails -OAuthClientId "oc-123" -Include "organization,oauth-tokens"
+Get-TfcOAuthClientDetails -OAuthClientId "oc-123" -Include "oauth_tokens,projects"
 ```
 
 ---
@@ -1818,21 +1813,16 @@ Get-TfcPolicyEvaluation -RunId "run-123" -PolicyEvaluationId "poleval-456"
 
 **Synopsis:** Gets detailed policy evaluation information
 
-**Description:** Retrieves detailed policy evaluation with relationships for a specific policy evaluation
+**Description:** Retrieves a specific policy evaluation. Get-TfcPolicySetOutcome shows its results.
 
 **Parameters:**
 
 - **PolicyEvaluationId** (string): The ID of the policy evaluation to retrieve
-- **Include** (string): Optional comma-separated list of relationships to include (e.g., "policy-set,policy-set-outcomes")
 
 **Examples:**
 
 ```powershell
 Get-TfcPolicyEvaluationDetails -PolicyEvaluationId "poleval-123"
-```
-
-```powershell
-Get-TfcPolicyEvaluationDetails -PolicyEvaluationId "poleval-123" -Include "policy-set,policy-set-outcomes"
 ```
 
 ---
@@ -1864,7 +1854,6 @@ Get-TfcPolicyEvaluationTask -TaskStageId "ts-123"
 **Parameters:**
 
 - **PolicyEvaluationId** (string): The ID of the policy evaluation task to retrieve details for
-- **Include** (string): Optional comma-separated list of relationships to include
 
 **Examples:**
 
@@ -2605,11 +2594,16 @@ Get-TfcRunTaskStage -RunId "run-123"
 
 - **WorkspaceId** (string): The workspace ID to get triggers for
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Type** (string): 'inbound' (default): the triggers that start runs in the workspace. 'outbound': the triggers that start runs in other workspaces.
 
 **Examples:**
 
 ```powershell
 Get-TfcRunTrigger -WorkspaceId "ws-123"
+```
+
+```powershell
+Get-TfcRunTrigger -WorkspaceId "ws-123" -Type outbound
 ```
 
 ---
@@ -3866,7 +3860,7 @@ New-TfcNoCodeModule -OrganizationName my-org -RegistryModuleId rm-abc123 -Name "
 
 - **NoCodeModuleId** (string): The ID of the no-code module (format: ncm-xxxxx)
 - **Name** (string): The name for the new workspace
-- **Variables** (hashtable): Optional hashtable of variable values to configure on the workspace
+- **Variables** (hashtable): Optional hashtable of values for the Terraform variables of the module
 
 **Examples:**
 
@@ -6027,7 +6021,7 @@ Set-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "API_KEY" -Value "secret" -C
 **Parameters:**
 
 - **PolicySetId** (string): The ID of the policy set to retrieve
-- **Include** (string): Comma-separated list of relationships to include. Options: policies, workspaces, projects, newest-version, current-run, organization
+- **Include** (string): Comma-separated list of relationships to include. Options: policies, workspaces, projects, workspace_exclusions, project_exclusions, stacks, stack_exclusions, current_version, newest_version
 
 **Examples:**
 
@@ -6110,7 +6104,7 @@ Show-TfcTeamToken -TeamId "team-123"
 
 - **Organization** (string): The name of the organization
 - **WorkspaceName** (string): The name of the workspace
-- **Include** (string[]): Optional array of relationships to include (current-run, outputs, remote-state-consumers, etc.)
+- **Include** (string[]): Optional array of relationships to include (current-run, outputs, readme, etc.)
 
 **Examples:**
 

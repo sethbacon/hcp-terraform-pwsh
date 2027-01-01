@@ -37,13 +37,16 @@ function Get-TfcStateFile {
     }
 
     # Download the state file
-    $stateContent = Invoke-RestMethod -Uri $downloadUrl -Method GET
+    Initialize-TfcConnection
+    $request = @{ Uri = $downloadUrl; Authentication = 'Bearer'; Token = $script:TfcToken; ErrorAction = 'Stop' }
 
     if ($OutputPath) {
-        $stateContent | Out-File -FilePath $OutputPath -Encoding utf8
+        Invoke-WebRequest @request -OutFile $OutputPath
         Write-Verbose "State file saved to: $OutputPath"
         return $OutputPath
     } else {
-        return $stateContent
+        $content = (Invoke-WebRequest @request).Content
+        if ($content -is [byte[]]) { $content = [System.Text.Encoding]::UTF8.GetString($content) }
+        return $content
     }
 }

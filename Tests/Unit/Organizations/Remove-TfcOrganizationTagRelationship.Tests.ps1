@@ -31,9 +31,13 @@ Describe 'Remove-TfcOrganizationTagRelationship' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'removes the tag from each workspace' {
+            Remove-TfcOrganizationTagRelationship -TagId 'tag-1' -WorkspaceIds 'ws-1', 'ws-2' -Confirm:$false
+            foreach ($id in 'ws-1', 'ws-2') {
+                Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                    $Method -eq 'DELETE' -and $Uri -ceq "/workspaces/$id/relationships/tags" -and ($Body | ConvertFrom-Json).data[0].id -eq 'tag-1'
+                }
+            }
         }
     }
 }

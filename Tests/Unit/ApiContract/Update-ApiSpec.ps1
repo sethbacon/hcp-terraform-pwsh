@@ -3,7 +3,8 @@
     Rebuilds api-spec.json from HashiCorp's OpenAPI specification
 .DESCRIPTION
     Reduces the specification of the HCP Terraform API to what ApiContract.Tests.ps1 compares: every
-    method and path and, where a request has a body, the names of its attributes and relationships.
+    method and path, its query parameters and, where a request has a body, the names of its attributes
+    and relationships.
     Run it when HashiCorp publishes a new specification, then run the tests in this folder.
 .PARAMETER SpecPath
     A local copy of the specification. Without it, the script downloads the current one.
@@ -52,29 +53,36 @@ $endpoints = foreach ($path in $spec.paths.Keys) {
     foreach ($method in 'get', 'post', 'put', 'patch', 'delete') {
         $operation = $spec.paths[$path][$method]
         if (-not $operation) { continue }
-        $body = $null
+        $details = [ordered]@{}
+        $query = @(@($spec.paths[$path]['parameters']) + @($operation['parameters']) | Where-Object { $_ } | ForEach-Object {
+                if ($_['$ref']) { $spec.components.parameters[$_['$ref'].Split('/')[-1]] } else { $_ }
+            } | Where-Object { $_.in -eq 'query' -and $_.name -notlike 'fields`[*' })
+        if ($query) { $details['query'] = @($query.name | Sort-Object) }
+        if ($query | Where-Object { $_['required'] }) { $details['required'] = @(($query | Where-Object { $_['required'] }).name | Sort-Object) }
+        $include = $query | Where-Object name -EQ 'include'
+        if ($include) { $details['include'] = @($include.schema.items.enum | Sort-Object) }
         $request = $operation['requestBody']
         if ($request -and $request['$ref']) { $request = $spec.components.requestBodies[$request['$ref'].Split('/')[-1]] }
         $content = if ($request) { @($request.content.Values)[0] }
         if ($content -and $content['schema']) {
             $schema = Resolve-Schema $content.schema
-            $body = [ordered]@{ keys = Get-WritableName $content.schema }
+            $details['keys'] = Get-WritableName $content.schema
             if ($schema.properties.ContainsKey('data')) {
                 $data = Resolve-Schema $schema.properties.data
-                $body['data'] = if ($data.items) { 'array' } else { 'object' }
+                $details['data'] = if ($data.items) { 'array' } else { 'object' }
                 if ($data.items) { $data = Resolve-Schema $data.items }
                 foreach ($part in 'attributes', 'relationships') {
-                    if ($data.properties.ContainsKey($part)) { $body[$part] = Get-WritableName $data.properties[$part] }
+                    if ($data.properties.ContainsKey($part)) { $details[$part] = Get-WritableName $data.properties[$part] }
                 }
             }
         }
-        [pscustomobject]@{ name = '{0} {1}' -f $method.ToUpper(), ($path -replace '\{[^}]+\}', '{}'); body = $body }
+        [pscustomobject]@{ name = '{0} {1}' -f $method.ToUpper(), ($path -replace '\{[^}]+\}', '{}'); details = if ($details.Count) { $details } }
     }
 }
 
 # One endpoint per line, so that a new specification gives a readable diff.
 $lines = $endpoints | Sort-Object { $_.name.Split(' ')[1] }, name -Culture '' -CaseSensitive |
-    ForEach-Object { '    {0}: {1}' -f (ConvertTo-Json $_.name), (ConvertTo-Json $_.body -Compress -Depth 5) }
+    ForEach-Object { '    {0}: {1}' -f (ConvertTo-Json $_.name), (ConvertTo-Json $_.details -Compress -Depth 5) }
 $header = [ordered]@{ source = $source; version = $spec.info.version } | ConvertTo-Json -Compress
 $text = "{`n  `"about`": $header,`n  `"endpoints`": {`n$($lines -join ",`n")`n  }`n}`n"
 [System.IO.File]::WriteAllText((Join-Path $PSScriptRoot 'api-spec.json'), $text)

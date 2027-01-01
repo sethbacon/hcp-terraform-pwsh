@@ -54,6 +54,9 @@ function Set-TfcWorkspaceVariable {
         throw "Invalid workspace ID format. Expected format: ws-xxxxxxxxxx"
     }
 
+    $existing = (Get-TfcWorkspaceVariable -WorkspaceId $WorkspaceId).data |
+        Where-Object { $_.attributes.key -ceq $Key -and $_.attributes.category -eq $Category }
+
     $body = @{
         data = @{
             type = "vars"
@@ -76,8 +79,12 @@ function Set-TfcWorkspaceVariable {
         }
     } | ConvertTo-Json -Depth 10
 
-    if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Create variable: $Key")) {
+    $action = if ($existing) { 'Update' } else { 'Create' }
+    if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "$action variable: $Key")) {
         Write-Verbose "Setting variable '$Key' in workspace: $WorkspaceId"
+        if ($existing) {
+            return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/vars/$($existing.id)" -Method PATCH -Body $body
+        }
         return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/vars" -Method POST -Body $body
     }
 }

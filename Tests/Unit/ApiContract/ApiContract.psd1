@@ -1,8 +1,8 @@
 # What ApiContract.Tests.ps1 needs to know and cannot read from api-spec.json.
 @{
     # Endpoints that exist but that HashiCorp's specification lacks, with the source: a page of the HCP Terraform
-    # API documentation, a page of the Terraform Enterprise one, HashiCorp's Go client, or the live service
-    # (which answers 401 without a valid token for an endpoint that exists, and 404 for one that does not).
+    # API documentation, a page of the Terraform Enterprise one, or HashiCorp's Go client. Do not add one because
+    # the service answers 401 to a made-up token: it takes /registry-modules/search for a module called 'search'.
     NotInSpec = @{
         'GET /admin/users'                                                                                = 'enterprise: admin/users'
         'POST /admin/users/actions/unimpersonate'                                                         = 'enterprise: admin/users'
@@ -67,18 +67,42 @@
         'PATCH /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}'                         = 'private-registry/modules/tests'
         'GET /projects/{}/tag-bindings'                                                                   = 'go-tfe'
         'PATCH /projects/{}/tag-bindings'                                                                 = 'go-tfe'
-        'GET /registry-modules/search'                                                                    = 'answers on app.terraform.io'
-        'GET /registry-providers/search'                                                                  = 'answers on app.terraform.io'
         'DELETE /reserved-tag-keys/{}'                                                                    = 'go-tfe'
         'PATCH /reserved-tag-keys/{}'                                                                     = 'go-tfe'
         'GET /runs/{}/run-events'                                                                         = 'go-tfe'
         'GET /stack-configurations/{}/source-bundle'                                                      = 'stacks/configurations'
-        'DELETE /tags/{}/relationships/workspaces'                                                        = 'organization-tags'
         'POST /tags/{}/relationships/workspaces'                                                          = 'organization-tags'
     }
 
-    # Bodies that the specification describes incompletely.
+    # Query parameters that only the documentation has.
+    Query = @{
+        'GET /hyok-configurations/{}/hyok-customer-key-versions' = 'refresh'
+        'GET /organizations/{}/cidr-range-lists' = 'q'
+    }
+
+    # Bodies that the specification lacks or describes incompletely.
     Bodies = @{
+        # From the pages that NotInSpec names.
+        'POST /api/registry/{}/v2/gpg-keys' = @{ keys = @('data'); data = 'object'; attributes = @('ascii-armor', 'namespace') }
+        'PATCH /api/registry/{}/v2/gpg-keys/{}/{}' = @{ keys = @('data'); data = 'object'; attributes = @('namespace') }
+        'PATCH /no-code-modules/{}' = @{ keys = @('data'); data = 'object'; attributes = @('enabled', 'version-pin'); relationships = @('registry-module', 'variable-options') }
+        'POST /no-code-modules/{}/workspaces' = @{ keys = @('data'); data = 'object'; attributes = @('agent-pool-id', 'auto_apply', 'description', 'execution-mode', 'message', 'name', 'source-name', 'source-url', 'terraform-version'); relationships = @('project', 'vars') }
+        'POST /organizations/{}/explorer/bulk-actions' = @{ keys = @('data'); data = 'object'; attributes = @('action_inputs', 'action_type', 'query', 'target_ids') }
+        'POST /organizations/{}/no-code-modules' = @{ keys = @('data'); data = 'object'; attributes = @('enabled', 'version-pin'); relationships = @('registry-module', 'variable-options') }
+        'POST /organizations/{}/registry-modules/vcs' = @{ keys = @('data'); data = 'object'; attributes = @('initial-version', 'no-code', 'test-config', 'vcs-repo') }
+        'POST /organizations/{}/registry-modules/{}/{}/{}/{}/versions' = @{ keys = @('data'); data = 'object'; attributes = @('commit-sha', 'version') }
+        'POST /organizations/{}/registry-providers' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'namespace', 'registry-name') }
+        'POST /organizations/{}/registry-providers/{}/{}/{}/versions' = @{ keys = @('data'); data = 'object'; attributes = @('key-id', 'protocols', 'version') }
+        'POST /organizations/{}/registry-providers/{}/{}/{}/versions/{}/platforms' = @{ keys = @('data'); data = 'object'; attributes = @('arch', 'filename', 'os', 'shasum') }
+        'POST /organizations/{}/reserved-tag-keys' = @{ keys = @('data'); data = 'object'; attributes = @('disable-overrides', 'key') }
+        'DELETE /organizations/{}/tags' = @{ keys = @('data'); data = 'array' }
+        'POST /organizations/{}/tests/registry-modules/private/{}/{}/{}/test-runs' = @{ keys = @('data'); data = 'object'; attributes = @('filters', 'test-directory', 'variables', 'verbose'); relationships = @('configuration-version') }
+        'POST /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars' = @{ keys = @('data'); data = 'object'; attributes = @('category', 'description', 'hcl', 'key', 'sensitive', 'value') }
+        'PATCH /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}' = @{ keys = @('data'); data = 'object'; attributes = @('category', 'description', 'hcl', 'key', 'sensitive', 'value') }
+        'PATCH /projects/{}/tag-bindings' = @{ keys = @('data'); data = 'array'; attributes = @('key', 'value') }
+        'PATCH /reserved-tag-keys/{}' = @{ keys = @('data'); data = 'object'; attributes = @('disable-overrides', 'key') }
+        'POST /tags/{}/relationships/workspaces' = @{ keys = @('data'); data = 'array' }
+
         # The documentation and go-tfe send the ID of the key as the attribute 'id' of a workspace.
         'PATCH /workspaces/{}/relationships/ssh-key' = @{ keys = @('data'); data = 'object'; attributes = @('id') }
     }

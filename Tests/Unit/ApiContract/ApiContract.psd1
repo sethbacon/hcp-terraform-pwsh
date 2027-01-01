@@ -102,6 +102,13 @@
         'POST /tag-bindings/bulk-actions/add'                                                             = 'private-registry/bulk-tagging'
         'GET /tag-bindings/bulk-actions/{}'                                                               = 'private-registry/bulk-tagging'
         'POST /tags/{}/relationships/workspaces'                                                          = 'organization-tags'
+        'GET /terraform-actions/{}'                                                                       = 'terraform-actions'
+        'GET /terraform-actions/{}/invocations/filter-options'                                            = 'terraform-actions'
+        'GET /terraform-actions/{}/invocations/run-summary'                                               = 'terraform-actions'
+        'GET /terraform-actions/{}/runs/{}/invocations'                                                   = 'terraform-actions'
+        'GET /terraform-actions/{}/runs/{}/invocations/lifecycle-resource-groups'                         = 'terraform-actions'
+        'GET /workspaces/{}/terraform-actions'                                                            = 'terraform-actions'
+        'GET /workspaces/{}/terraform-actions/filter-options'                                             = 'terraform-actions'
     }
 
     # Query parameters that only the documentation has.

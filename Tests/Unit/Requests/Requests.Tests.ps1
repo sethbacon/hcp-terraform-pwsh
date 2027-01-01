@@ -54,8 +54,8 @@ Describe 'Requests' {
         $confirm = if ((Get-Command $name).Parameters.ContainsKey('Confirm')) { @{ Confirm = $false } } else { @{} }
         $answer = & $name @arguments @confirm
 
-        $sent.request | Should -Be $request
-        Format-Json (-join $sent.body) | Should -Be (Format-Json $body)
+        $sent.request | Should -BeExactly $request
+        Format-Json (-join $sent.body) | Should -BeExactly (Format-Json $body)
         if ($result) { $answer | Should -BeTrue } else { $answer.data.id | Should -Be 'x-answer' }
     }
 
@@ -70,6 +70,7 @@ Describe 'Requests' {
         @{ name = 'Update-TfcProject'; arguments = @{ ProjectId = 'prj-1' } }
         @{ name = 'Update-TfcTeam'; arguments = @{ TeamId = 'team-1' } }
         @{ name = 'Update-TfcStack'; arguments = @{ StackId = 'st-1' } }
+        @{ name = 'Update-TfcToolVersion'; arguments = @{ Tool = 'opa'; ToolVersionId = 'tool-1' } }
     ) {
         { & $name @arguments -Confirm:$false -ErrorAction Stop } | Should -Throw '*At least one*'
 
@@ -112,6 +113,7 @@ Describe 'Requests' {
             'Get-TfcGitHubAppInstallation'  = 'OrganizationName'
             'Get-TfcProject'                = 'Organization Name PageSize PageNumber'
             'Get-TfcSubscription'           = 'OrganizationName'
+            'Get-TfcToolVersion'            = 'Tool ToolVersionId'
             'New-TfcRegistryModule'         = 'Organization VcsRepoIdentifier OAuthTokenId'
             'Remove-TfcTeamMember'          = 'TeamId OrganizationMembershipIds'
             'Remove-TfcWorkspaceVariable'   = 'WorkspaceId Key'

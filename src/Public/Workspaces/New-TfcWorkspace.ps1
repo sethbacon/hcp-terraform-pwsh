@@ -179,6 +179,6 @@ function New-TfcWorkspace {
 
     Write-Verbose "Creating workspace '$Name' in organization '$Organization'"
     if ($PSCmdlet.ShouldProcess("Organization: $Organization", "Create workspace: $Name")) {
-        return Invoke-TfcApi -Uri "/organizations/$Organization/workspaces" -Method Post -Body $body
+        return Invoke-TfcApi -Uri "/organizations/$Organization/workspaces" -Method POST -Body $body
     }
 }

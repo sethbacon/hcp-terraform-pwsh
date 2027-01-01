@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 459 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 463 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -4302,6 +4302,33 @@ Get-TfcTerraformPolicySetOutcomeDetails -OutcomeId "tfpsout-123"
 
 ---
 
+## Get-TfcToolVersion
+
+**Synopsis:** Lists the tool versions of Terraform Enterprise
+
+**Description:** Shows the versions of Terraform, OPA, Sentinel or the Terraform policy plugin that Terraform Enterprise knows, and whether
+they are enabled. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Tool** (string): The tool: terraform, opa, sentinel, or tfpolicy for the Terraform policy plugin
+- **ToolVersionId** (string): The ID of the version (format: tool-xxxxx)
+- **Version** (string): Only the version with exactly this number. -Search has no effect then
+- **Search** (string): Only versions that match this text, such as 1.1
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcToolVersion -Tool terraform -AllPages
+```
+
+```powershell
+Get-TfcToolVersion -Tool opa -Version "0.55.0"
+```
+
+---
+
 ## Get-TfcUser
 
 **Synopsis:** Gets a user by ID
@@ -6408,6 +6435,38 @@ New-TfcTeamToken -TeamId "team-abc123"
 
 ---
 
+## New-TfcToolVersion
+
+**Synopsis:** Adds a tool version to Terraform Enterprise
+
+**Description:** Makes a version of Terraform, OPA, Sentinel or the Terraform policy plugin available. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Tool** (string): The tool: terraform, opa, sentinel, or tfpolicy for the Terraform policy plugin
+- **Version** (string): The version number, such as 1.17.2 or 1.17.2-internal
+- **Archs** (hashtable[]): A hashtable for each build, with url (the download address), sha (the SHA-256 checksum), os and arch. Without os and arch it is linux and amd64
+- **Official** (bool): Whether this is an official release. An official version cannot be removed
+- **Enabled** (bool): Whether workspaces and policy sets may use the version
+- **Beta** (bool): Whether this is a beta version
+- **Deprecated** (bool): Whether the version is deprecated
+- **DeprecatedReason** (string): Why the version is deprecated
+
+**Examples:**
+
+```powershell
+New-TfcToolVersion -Tool terraform -Version "1.17.2" -Archs @{ url = "https://example.com/terraform_1.17.2_linux_amd64.zip"; sha = "63a5a4..." }
+```
+
+```powershell
+New-TfcToolVersion -Tool opa -Version "1.0.0" -Enabled $false -Archs @(
+    @{ url = "https://example.com/opa_linux_amd64_static"; sha = "633829..."; os = "linux"; arch = "amd64" }
+    @{ url = "https://example.com/opa_linux_arm64_static"; sha = "883e22..."; os = "linux"; arch = "arm64" }
+)
+```
+
+---
+
 ## New-TfcUserImpersonation
 
 **Synopsis:** Impersonate a user
@@ -7605,6 +7664,26 @@ Remove-TfcTeamMember -TeamId "team-abc123" -Usernames "octocat", "octodog"
 
 ```powershell
 Remove-TfcTeamToken -TeamId "team-abc123"
+```
+
+---
+
+## Remove-TfcToolVersion
+
+**Synopsis:** Removes a tool version from Terraform Enterprise
+
+**Description:** Removes a version of Terraform, OPA, Sentinel or the Terraform policy plugin. Terraform Enterprise refuses this for official versions
+and for versions in use: disable those with Update-TfcToolVersion. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Tool** (string): The tool: terraform, opa, sentinel, or tfpolicy for the Terraform policy plugin
+- **ToolVersionId** (string): The ID of the version (format: tool-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcToolVersion -Tool terraform -ToolVersionId "tool-123"
 ```
 
 ---
@@ -9645,6 +9724,37 @@ Update-TfcTeam -TeamId "team-abc123" -AllowMemberTokenManagement $false
 
 ```powershell
 Update-TfcTeam -TeamId "team-abc123" -OrganizationAccess @{ "manage-policies" = $true }
+```
+
+---
+
+## Update-TfcToolVersion
+
+**Synopsis:** Updates a tool version of Terraform Enterprise
+
+**Description:** Changes a version of Terraform, OPA, Sentinel or the Terraform policy plugin, for example to disable it. What is not given stays
+as it is. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Tool** (string): The tool: terraform, opa, sentinel, or tfpolicy for the Terraform policy plugin
+- **ToolVersionId** (string): The ID of the version (format: tool-xxxxx)
+- **Version** (string): The new version number
+- **Archs** (hashtable[]): A hashtable for each build, with url (the download address), sha (the SHA-256 checksum), os and arch. Without os and arch it is linux and amd64
+- **Official** (bool): Whether this is an official release. An official version cannot be removed
+- **Enabled** (bool): Whether workspaces and policy sets may use the version
+- **Beta** (bool): Whether this is a beta version
+- **Deprecated** (bool): Whether the version is deprecated
+- **DeprecatedReason** (string): Why the version is deprecated
+
+**Examples:**
+
+```powershell
+Update-TfcToolVersion -Tool terraform -ToolVersionId "tool-123" -Enabled $false
+```
+
+```powershell
+Update-TfcToolVersion -Tool opa -ToolVersionId "tool-123" -Deprecated $true -DeprecatedReason "Use 1.0.0 or newer"
 ```
 
 ---

@@ -37,7 +37,7 @@ Describe 'New-TfcChangeRequest' {
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
                 $attributes = ($Body | ConvertFrom-Json -NoEnumerate).data.attributes
                 $Uri -eq '/organizations/test-org/explorer/bulk-actions' -and $Method -eq 'POST' -and
-                $attributes.action_type -eq 'change_requests' -and $attributes.action_inputs.subject -eq 'Pin' -and
+                $attributes.action_type -eq 'change_request' -and $attributes.action_inputs.subject -eq 'Pin' -and
                 $attributes.target_ids -is [array] -and $attributes.target_ids[0] -eq 'ws-1'
             }
         }

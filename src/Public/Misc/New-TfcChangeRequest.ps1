@@ -37,7 +37,8 @@ function New-TfcChangeRequest {
         data = @{
             type = "bulk_actions"
             attributes = @{
-                action_type = "change_requests"
+                # Not "change_requests", as in the example of the API documentation: the API refuses that.
+                action_type = "change_request"
                 action_inputs = @{
                     subject = $Subject
                     message = $Message

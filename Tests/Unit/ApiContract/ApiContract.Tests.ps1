@@ -59,6 +59,19 @@ BeforeAll {
                 if ($parameters.ContainsKey('Confirm')) { $arguments['Confirm'] = $false }
                 $arguments
             }
+            # A mandatory parameter with a list of values can choose the address, so each value gets a call.
+            foreach ($parameter in $mandatory | Where-Object ParameterType -EQ ([string])) {
+                $values = @(($parameter.Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] }).ValidValues)
+                foreach ($value in $values | Select-Object -Skip 1) {
+                    foreach ($others in $mandatory, $own) {
+                        $arguments = @{}
+                        foreach ($other in $others) { $arguments[$other.Name] = Get-Argument $parameters[$other.Name] }
+                        $arguments[$parameter.Name] = $value
+                        if ($parameters.ContainsKey('Confirm')) { $arguments['Confirm'] = $false }
+                        $arguments
+                    }
+                }
+            }
         }
     }
 

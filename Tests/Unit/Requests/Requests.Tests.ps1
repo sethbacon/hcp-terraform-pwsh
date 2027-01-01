@@ -69,6 +69,7 @@ Describe 'Requests' {
         @{ name = 'Update-TfcProject'; arguments = @{ ProjectId = 'prj-1' } }
         @{ name = 'Update-TfcTeam'; arguments = @{ TeamId = 'team-1' } }
         @{ name = 'Update-TfcStack'; arguments = @{ StackId = 'st-1' } }
+        @{ name = 'Update-TfcToolVersion'; arguments = @{ Tool = 'opa'; ToolVersionId = 'tool-1' } }
     ) {
         { & $name @arguments -Confirm:$false -ErrorAction Stop } | Should -Throw '*At least one*'
 
@@ -83,6 +84,7 @@ Describe 'Requests' {
             'Get-TfcGitHubAppInstallation'  = 'OrganizationName'
             'Get-TfcProject'                = 'Organization Name PageSize PageNumber'
             'Get-TfcSubscription'           = 'OrganizationName'
+            'Get-TfcToolVersion'            = 'Tool ToolVersionId'
             'New-TfcRegistryModule'         = 'Organization VcsRepoIdentifier OAuthTokenId'
             'Remove-TfcTeamMember'          = 'TeamId OrganizationMembershipIds'
             'Remove-TfcWorkspaceVariable'   = 'WorkspaceId Key'

@@ -937,6 +937,36 @@
     )
     'Remove-TfcProviderSet' = @{ arguments = @{ ProviderSetId = 'provset-1' }; result = $true; request = 'DELETE /provider-sets/provset-1' }
 
+    # Terraform Enterprise
+    'Get-TfcToolVersion' = @(
+        @{ arguments = @{ Tool = 'terraform' }; request = 'GET /admin/terraform-versions' }
+        @{ arguments = @{ Tool = 'OPA'; AllPages = $true }; request = 'GET /admin/opa-versions (all pages)' }
+        @{ arguments = @{ Tool = 'sentinel'; Version = '0.22.1' }; request = 'GET /admin/sentinel-versions?filter%5Bversion%5D=0.22.1' }
+        @{ arguments = @{ Tool = 'terraform'; Search = '1.1' }; request = 'GET /admin/terraform-versions?search%5Bversion%5D=1.1' }
+        @{ arguments = @{ Tool = 'tfpolicy'; ToolVersionId = 'tool-1' }; request = 'GET /admin/tfpolicy-versions/tool-1' }
+    )
+    'New-TfcToolVersion' = @(
+        @{
+            arguments = @{ Tool = 'Terraform'; Version = '1.17.2'; Archs = @{ url = 'https://example.com/a.zip'; sha = 'abc'; os = 'linux'; arch = 'arm64' } }; request = 'POST /admin/terraform-versions'
+            body = '{"data":{"type":"terraform-versions","attributes":{"version":"1.17.2","archs":[{"url":"https://example.com/a.zip","sha":"abc","os":"linux","arch":"arm64"}]}}}'
+        }
+        @{
+            arguments = @{ Tool = 'opa'; Version = '1.0.0'; Archs = @{ url = 'https://example.com/a.zip'; sha = 'abc'; os = 'linux'; arch = 'arm64' }; Official = $true; Enabled = $false; Beta = $true; Deprecated = $true; DeprecatedReason = 'old' }; request = 'POST /admin/opa-versions'
+            body = '{"data":{"type":"opa-versions","attributes":{"version":"1.0.0","archs":[{"url":"https://example.com/a.zip","sha":"abc","os":"linux","arch":"arm64"}],"official":true,"enabled":false,"beta":true,"deprecated":true,"deprecated-reason":"old"}}}'
+        }
+    )
+    'Update-TfcToolVersion' = @(
+        @{
+            arguments = @{ Tool = 'sentinel'; ToolVersionId = 'tool-1'; Enabled = $false }; request = 'PATCH /admin/sentinel-versions/tool-1'
+            body = '{"data":{"type":"sentinel-versions","attributes":{"enabled":false}}}'
+        }
+        @{
+            arguments = @{ Tool = 'tfpolicy'; ToolVersionId = 'tool-1'; Version = '0.3.1'; Archs = @{ url = 'https://example.com/a.zip'; sha = 'abc'; os = 'linux'; arch = 'arm64' }; Official = $false; Beta = $false; Deprecated = $false; DeprecatedReason = '' }; request = 'PATCH /admin/tfpolicy-versions/tool-1'
+            body = '{"data":{"type":"tfpolicy-versions","attributes":{"version":"0.3.1","archs":[{"url":"https://example.com/a.zip","sha":"abc","os":"linux","arch":"arm64"}],"official":false,"beta":false,"deprecated":false,"deprecated-reason":""}}}'
+        }
+    )
+    'Remove-TfcToolVersion' = @{ arguments = @{ Tool = 'opa'; ToolVersionId = 'tool-1' }; result = $true; request = 'DELETE /admin/opa-versions/tool-1' }
+
     # SCIM
     'Get-TfcSCIMConfiguration' = @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/scim-configuration' }
     'New-TfcSCIMConfiguration' = @(

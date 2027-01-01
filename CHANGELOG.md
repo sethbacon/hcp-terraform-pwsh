@@ -5,6 +5,42 @@ All notable changes to the TerraformCloud PowerShell module will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0](https://github.com/sethbacon/hcp-terraform-pwsh/compare/v1.5.2...v2.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* Update-TfcWorkspaceVariable and Set-TfcWorkspaceVariable keep the HCL setting and the description of a variable when they are not given. Use -HCL:$false to turn HCL off.
+* 50 functions are gone. API-COVERAGE-GAP-ANALYSIS.md lists them with what to use instead.
+
+### Features
+
+* add -WhatIf to 13 more functions ([#100](https://github.com/sethbacon/hcp-terraform-pwsh/issues/100)) ([46a67a0](https://github.com/sethbacon/hcp-terraform-pwsh/commit/46a67a0d9954250502f1db9fc65bf3b5ef748d5d))
+* add 10 functions for SCIM and OIDC ([#93](https://github.com/sethbacon/hcp-terraform-pwsh/issues/93)) ([394b957](https://github.com/sethbacon/hcp-terraform-pwsh/commit/394b9570ce75100819f7392681706deb1750a132))
+* add 11 functions for actions and provider sets ([#92](https://github.com/sethbacon/hcp-terraform-pwsh/issues/92)) ([37e4c37](https://github.com/sethbacon/hcp-terraform-pwsh/commit/37e4c37cd905b930905ed77c07542a6256761d64))
+* add 12 functions for Stacks ([#87](https://github.com/sethbacon/hcp-terraform-pwsh/issues/87)) ([7dbc22b](https://github.com/sethbacon/hcp-terraform-pwsh/commit/7dbc22b0e51313d0bb4fb0b18be1c2ce840ec5eb))
+* add 17 functions for workspaces and run tasks ([#84](https://github.com/sethbacon/hcp-terraform-pwsh/issues/84)) ([e237cad](https://github.com/sethbacon/hcp-terraform-pwsh/commit/e237cad4d3540c640c7251836fd89f47f3789451))
+* add 22 functions for policies ([#85](https://github.com/sethbacon/hcp-terraform-pwsh/issues/85)) ([1228e01](https://github.com/sethbacon/hcp-terraform-pwsh/commit/1228e0108e9c45ea0068c18f41c1abf071ef160b))
+* add 24 functions for the registry ([#90](https://github.com/sethbacon/hcp-terraform-pwsh/issues/90)) ([bb07810](https://github.com/sethbacon/hcp-terraform-pwsh/commit/bb0781078f376974845505fb21da19be29f15829))
+* add 8 functions for the explorer and change requests ([#88](https://github.com/sethbacon/hcp-terraform-pwsh/issues/88)) ([50d21b5](https://github.com/sethbacon/hcp-terraform-pwsh/commit/50d21b5030cf9c63fc9ce64009fddf370b939b51))
+* add 9 functions for users, tokens and Git access ([#91](https://github.com/sethbacon/hcp-terraform-pwsh/issues/91)) ([7e9e41c](https://github.com/sethbacon/hcp-terraform-pwsh/commit/7e9e41c4350d5b5ff200ac17da2dedc85d5fca82))
+* add options for projects, teams and Stacks ([#101](https://github.com/sethbacon/hcp-terraform-pwsh/issues/101)) ([2a9316d](https://github.com/sethbacon/hcp-terraform-pwsh/commit/2a9316df69375e5eeec3ea97608ebab3d662872d))
+* add project and execution mode to workspaces ([#95](https://github.com/sethbacon/hcp-terraform-pwsh/issues/95)) ([417253c](https://github.com/sethbacon/hcp-terraform-pwsh/commit/417253c9bc4644ff80e986e6e9ff2ba56b4f5077))
+* add project and more to no-code workspaces ([#96](https://github.com/sethbacon/hcp-terraform-pwsh/issues/96)) ([af7eb4f](https://github.com/sethbacon/hcp-terraform-pwsh/commit/af7eb4fa62f41e1d182213e50e6b9999ddc4c402))
+* remove 50 functions that could not work ([#83](https://github.com/sethbacon/hcp-terraform-pwsh/issues/83)) ([66efd79](https://github.com/sethbacon/hcp-terraform-pwsh/commit/66efd7973dcf26be198c76486de528560f538193))
+* set variables in a no-code workspace upgrade ([#97](https://github.com/sethbacon/hcp-terraform-pwsh/issues/97)) ([ccf0a57](https://github.com/sethbacon/hcp-terraform-pwsh/commit/ccf0a57bad60bade1cd875b1c10f7b41d08bda51))
+* warn about variables that make runs fail ([#98](https://github.com/sethbacon/hcp-terraform-pwsh/issues/98)) ([1c3d4c2](https://github.com/sethbacon/hcp-terraform-pwsh/commit/1c3d4c256e4b159eb081d67787946b2fd6f065a0))
+
+
+### Bug Fixes
+
+* accept workspace and project tags without a value ([bb07810](https://github.com/sethbacon/hcp-terraform-pwsh/commit/bb0781078f376974845505fb21da19be29f15829))
+* allow only env variables for module tests ([#99](https://github.com/sethbacon/hcp-terraform-pwsh/issues/99)) ([445e36b](https://github.com/sethbacon/hcp-terraform-pwsh/commit/445e36bfbefb53aa2191521e29b949fc7562b60d))
+* change nothing when -WhatIf is given ([#89](https://github.com/sethbacon/hcp-terraform-pwsh/issues/89)) ([e5de8e5](https://github.com/sethbacon/hcp-terraform-pwsh/commit/e5de8e5e5b8b620a86ef790209056846d9113d57))
+* connect Azure DevOps in New-TfcOAuthClient ([7e9e41c](https://github.com/sethbacon/hcp-terraform-pwsh/commit/7e9e41c4350d5b5ff200ac17da2dedc85d5fca82))
+* create change requests, update no-code modules ([#81](https://github.com/sethbacon/hcp-terraform-pwsh/issues/81)) ([bacd990](https://github.com/sethbacon/hcp-terraform-pwsh/commit/bacd990baca206b874440e3faf015decc3b13a74))
+* say why HCP Terraform refused a request ([#94](https://github.com/sethbacon/hcp-terraform-pwsh/issues/94)) ([54050a6](https://github.com/sethbacon/hcp-terraform-pwsh/commit/54050a6c62099dc7c48340fac46f22b705e01f67))
+
 ## [1.5.2](https://github.com/sethbacon/hcp-terraform-pwsh/compare/v1.5.1...v1.5.2) (2027-01-01)
 
 

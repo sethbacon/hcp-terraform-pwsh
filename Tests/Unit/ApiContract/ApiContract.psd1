@@ -137,10 +137,15 @@
 
     # Query parameters that only the documentation has. The table for member-roles has group_id, its example member_id.
     Query = @{
+        'GET /admin/opa-versions' = 'filter[version]', 'search[version]'
+        'GET /admin/sentinel-versions' = 'filter[version]', 'search[version]'
+        'GET /admin/terraform-versions' = 'filter[version]', 'search[version]'
         'GET /admin/users' = 'filter[admin]', 'filter[suspended]', 'page[number]', 'page[size]', 'q'
         'GET /api/registry/{}/v2/gpg-keys' = 'filter[namespace]', 'page[number]', 'page[size]'
         'GET /hyok-configurations/{}/hyok-customer-key-versions' = 'refresh'
-        'GET /member-roles/{}/{}' = 'filter[group_id]', 'filter[member_id]', 'filter[member_type]', 'q', 'sort', 'page[number]', 'page[size]'
+        'GET /member-roles/organizations/{}' = 'filter[group_id]', 'filter[member_id]', 'filter[member_type]', 'q', 'sort', 'page[number]', 'page[size]'
+        'GET /member-roles/projects/{}' = 'filter[group_id]', 'filter[member_id]', 'filter[member_type]', 'q', 'sort', 'page[number]', 'page[size]'
+        'GET /member-roles/workspaces/{}' = 'filter[group_id]', 'filter[member_id]', 'filter[member_type]', 'q', 'sort', 'page[number]', 'page[size]'
         'GET /no-code-modules/{}' = 'include'
         'GET /organizations/{}/agent-pools' = 'filter[allowed_projects][name]', 'filter[allowed_stacks][name]', 'filter[allowed_workspaces][name]'
         'GET /organizations/{}/cidr-range-lists' = 'q'

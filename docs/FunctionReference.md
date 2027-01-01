@@ -5334,18 +5334,32 @@ Optionally allows setting variable values for the workspace.
 
 **Parameters:**
 
-- **NoCodeModuleId** (string): The ID of the no-code module (format: ncm-xxxxx)
+- **NoCodeModuleId** (string): The ID of the no-code module (format: nocode-xxxxx)
 - **Name** (string): The name for the new workspace
-- **Variables** (hashtable): Optional hashtable of values for the Terraform variables of the module
+- **Variables** (hashtable): Values for the Terraform variables of the module, as a hashtable with the names of the variables. Numbers, booleans, lists and hashtables are converted to HCL
+- **SensitiveVariables** (hashtable): The same for values that nobody can read in HCP Terraform afterwards, such as passwords
+- **ProjectId** (string): The ID of the project for the workspace. Without it, the workspace is created in the default project of the organization
+- **Description** (string): Optional description for the workspace
+- **AutoApply** (switch): Whether to automatically apply successful plans
+- **ExecutionMode** (string): Where Terraform runs: 'remote' or 'agent'
+- **AgentPoolId** (string): The ID of the agent pool, for the execution mode 'agent'
+- **TerraformVersion** (string): The Terraform version to use. Without it, the workspace uses the latest version
+- **Message** (string): The message of the first run
+- **SourceName** (string): The name of the program that creates the workspace, which HCP Terraform shows with it
+- **SourceUrl** (string): The address of the program that creates the workspace
 
 **Examples:**
 
 ```powershell
-New-TfcNoCodeWorkspace -NoCodeModuleId "ncm-abc123" -Name "my-s3-bucket"
+New-TfcNoCodeWorkspace -NoCodeModuleId "nocode-abc123" -Name "my-s3-bucket"
 ```
 
 ```powershell
-New-TfcNoCodeWorkspace -NoCodeModuleId "ncm-abc123" -Name "my-s3-bucket" -Variables @{bucket_name="my-bucket"; region="us-east-1"}
+New-TfcNoCodeWorkspace -NoCodeModuleId "nocode-abc123" -Name "my-s3-bucket" -Variables @{bucket_name="my-bucket"; region="us-east-1"}
+```
+
+```powershell
+New-TfcNoCodeWorkspace -NoCodeModuleId "nocode-abc123" -Name "my-database" -ProjectId "prj-123" -Variables @{ zones = "a", "b" } -SensitiveVariables @{ password = $password }
 ```
 
 ---

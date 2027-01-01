@@ -16,8 +16,15 @@
     Updated default agent pool ID (pass empty string to clear)
 .PARAMETER AutoDestroyActivityDuration
     Updated auto-destroy inactivity duration (e.g., "14d")
+.PARAMETER TagBindings
+    The tags of the project, each a hashtable with key and value. They replace all tags that it has, and an empty list removes
+    them all. Set-TfcProjectTagBinding adds tags and keeps the others
 .EXAMPLE
     Update-TfcProject -ProjectId "prj-123" -Name "new-name"
+.EXAMPLE
+    Update-TfcProject -ProjectId "prj-123" -TagBindings @{ key = "env"; value = "test" }, @{ key = "team"; value = "web" }
+
+    Gives the project these two tags and removes its other tags
 .EXAMPLE
     Update-TfcProject -ProjectId "prj-123" -DefaultExecutionMode "agent" -DefaultAgentPoolId "apool-abc123"
 .OUTPUTS
@@ -43,7 +50,11 @@ function Update-TfcProject {
         [string]$DefaultAgentPoolId,
 
         [Parameter(Mandatory = $false)]
-        [string]$AutoDestroyActivityDuration
+        [string]$AutoDestroyActivityDuration,
+
+        [Parameter(Mandatory = $false)]
+        [AllowEmptyCollection()]
+        [hashtable[]]$TagBindings
     )
 
     $attributes = @{}
@@ -63,6 +74,12 @@ function Update-TfcProject {
         }
     }
 
+    $action = 'Update project'
+    if ($PSBoundParameters.ContainsKey('TagBindings')) {
+        $relationships['tag-bindings'] = @{ data = @(ConvertTo-TagBinding $TagBindings) }
+        $action = 'Update project and replace all its tags'
+    }
+
     if ($attributes.Count -eq 0 -and $relationships.Count -eq 0) {
         throw "At least one attribute must be provided for update"
     }
@@ -74,7 +91,7 @@ function Update-TfcProject {
     $body = @{ data = $data } | ConvertTo-Json -Depth 10
 
     Write-Verbose "Updating project: $ProjectId"
-    if ($PSCmdlet.ShouldProcess("Project: $ProjectId", "Update project")) {
+    if ($PSCmdlet.ShouldProcess("Project: $ProjectId", $action)) {
         return Invoke-TfcApi -Uri "/projects/$ProjectId" -Method PATCH -Body $body
     }
 }

@@ -11,8 +11,15 @@
     New visibility setting (optional): 'secret', 'organization'
 .PARAMETER OrganizationAccess
     Updated organization-level permissions (optional)
+.PARAMETER SsoTeamId
+    The ID of the group in your identity provider that belongs to the team. With single sign-on, HCP Terraform adds the people of this
+    group to the team
+.PARAMETER AllowMemberTokenManagement
+    Whether the members of the team can manage its tokens
 .EXAMPLE
     Update-TfcTeam -TeamId "team-abc123" -Name "new-name"
+.EXAMPLE
+    Update-TfcTeam -TeamId "team-abc123" -AllowMemberTokenManagement $false
 .EXAMPLE
     Update-TfcTeam -TeamId "team-abc123" -OrganizationAccess @{ "manage-policies" = $true }
 .OUTPUTS
@@ -32,7 +39,13 @@ function Update-TfcTeam {
         [string]$Visibility,
 
         [Parameter()]
-        [hashtable]$OrganizationAccess
+        [hashtable]$OrganizationAccess,
+
+        [Parameter()]
+        [string]$SsoTeamId,
+
+        [Parameter()]
+        [bool]$AllowMemberTokenManagement
     )
 
     $attributes = @{}
@@ -47,6 +60,14 @@ function Update-TfcTeam {
 
     if ($OrganizationAccess) {
         $attributes['organization-access'] = $OrganizationAccess
+    }
+
+    if ($PSBoundParameters.ContainsKey('SsoTeamId')) {
+        $attributes['sso-team-id'] = $SsoTeamId
+    }
+
+    if ($PSBoundParameters.ContainsKey('AllowMemberTokenManagement')) {
+        $attributes['allow-member-token-management'] = $AllowMemberTokenManagement
     }
 
     if ($attributes.Count -eq 0) {

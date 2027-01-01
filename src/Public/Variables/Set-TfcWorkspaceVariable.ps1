@@ -2,7 +2,8 @@
 .SYNOPSIS
     Sets a variable in a workspace
 .DESCRIPTION
-    Creates or updates a variable in a Terraform Cloud workspace
+    Creates a variable in a Terraform Cloud workspace, or updates the one with the same key and category. An update keeps the HCL and
+    sensitive settings and the description unless they are given
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER Key
@@ -47,7 +48,7 @@ function Set-TfcWorkspaceVariable {
         [switch]$Sensitive,
 
         [Parameter(Mandatory = $false)]
-        [string]$Description = ""
+        [string]$Description
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
@@ -59,17 +60,19 @@ function Set-TfcWorkspaceVariable {
     $existing = (Get-TfcWorkspaceVariable -WorkspaceId $WorkspaceId).data |
         Where-Object { $_.attributes.key -ceq $Key -and $_.attributes.category -eq $Category }
 
+    $attributes = @{
+        key = $Key
+        value = $Value
+        category = $Category
+    }
+    if ($PSBoundParameters.ContainsKey('HCL')) { $attributes['hcl'] = $HCL.IsPresent }
+    if ($PSBoundParameters.ContainsKey('Sensitive')) { $attributes['sensitive'] = $Sensitive.IsPresent }
+    if ($PSBoundParameters.ContainsKey('Description')) { $attributes['description'] = $Description }
+
     $body = @{
         data = @{
             type = "vars"
-            attributes = @{
-                key = $Key
-                value = $Value
-                category = $Category
-                hcl = $HCL.IsPresent
-                sensitive = $Sensitive.IsPresent
-                description = $Description
-            }
+            attributes = $attributes
             relationships = @{
                 workspace = @{
                     data = @{

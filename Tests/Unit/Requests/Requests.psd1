@@ -5,7 +5,111 @@
 #   current     what the API answers to a GET, for a function that reads before it writes
 #   result      $true when the function returns $true and not the answer, because the API answers without content
 @{
+    # Variables of a workspace: what is not given is not sent, so that it stays as it is
+    'Set-TfcWorkspaceVariable' = @(
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Key = 'size'; Value = '1'; Category = 'terraform' }; current = @(@{ id = 'var-1'; attributes = @{ key = 'size'; category = 'env' } })
+            request = 'GET /workspaces/ws-abcdefghijklmnop/vars', 'POST /workspaces/ws-abcdefghijklmnop/vars'
+            body = '{"data":{"type":"vars","attributes":{"key":"size","value":"1","category":"terraform"},"relationships":{"workspace":{"data":{"id":"ws-abcdefghijklmnop","type":"workspaces"}}}}}'
+        }
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Key = 'size'; Value = '1'; Category = 'terraform' }; current = @(@{ id = 'var-1'; attributes = @{ key = 'size'; category = 'terraform' } })
+            request = 'GET /workspaces/ws-abcdefghijklmnop/vars', 'PATCH /workspaces/ws-abcdefghijklmnop/vars/var-1'
+            body = '{"data":{"type":"vars","attributes":{"key":"size","value":"1","category":"terraform"},"relationships":{"workspace":{"data":{"id":"ws-abcdefghijklmnop","type":"workspaces"}}}}}'
+        }
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Key = 'size'; Value = '[1]'; Category = 'terraform'; HCL = $true; Sensitive = $false; Description = 'd' }; current = @(@{ id = 'var-1'; attributes = @{ key = 'size'; category = 'terraform' } })
+            request = 'GET /workspaces/ws-abcdefghijklmnop/vars', 'PATCH /workspaces/ws-abcdefghijklmnop/vars/var-1'
+            body = '{"data":{"type":"vars","attributes":{"key":"size","value":"[1]","category":"terraform","hcl":true,"sensitive":false,"description":"d"},"relationships":{"workspace":{"data":{"id":"ws-abcdefghijklmnop","type":"workspaces"}}}}}'
+        }
+    )
+    'Update-TfcWorkspaceVariable' = @(
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Key = 'size'; Value = '1'; Category = 'terraform' }; current = @(@{ id = 'var-0'; attributes = @{ key = 'SIZE'; category = 'terraform' } }, @{ id = 'var-1'; attributes = @{ key = 'size'; category = 'terraform' } })
+            request = 'GET /workspaces/ws-abcdefghijklmnop/vars', 'PATCH /workspaces/ws-abcdefghijklmnop/vars/var-1'
+            body = '{"data":{"id":"var-1","type":"vars","attributes":{"value":"1","category":"terraform"}}}'
+        }
+        @{
+            # the category chooses between two variables with the same name
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Key = 'size'; Value = '1'; Category = 'env' }; current = @(@{ id = 'var-1'; attributes = @{ key = 'size'; category = 'terraform' } }, @{ id = 'var-2'; attributes = @{ key = 'size'; category = 'env' } })
+            request = 'GET /workspaces/ws-abcdefghijklmnop/vars', 'PATCH /workspaces/ws-abcdefghijklmnop/vars/var-2'
+            body = '{"data":{"id":"var-2","type":"vars","attributes":{"value":"1","category":"env"}}}'
+        }
+        @{
+            # and changes the category of the only one
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Key = 'size'; Category = 'env' }; current = @(@{ id = 'var-1'; attributes = @{ key = 'size'; category = 'terraform' } })
+            request = 'GET /workspaces/ws-abcdefghijklmnop/vars', 'PATCH /workspaces/ws-abcdefghijklmnop/vars/var-1'
+            body = '{"data":{"id":"var-1","type":"vars","attributes":{"category":"env"}}}'
+        }
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; VariableId = 'var-9'; Value = '' }; request = 'PATCH /workspaces/ws-abcdefghijklmnop/vars/var-9'
+            body = '{"data":{"id":"var-9","type":"vars","attributes":{"value":""}}}'
+        }
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; VariableId = 'var-9'; Key = 'new'; Value = '[1]'; Category = 'terraform'; HCL = $true; Sensitive = $true; Description = '' }; request = 'PATCH /workspaces/ws-abcdefghijklmnop/vars/var-9'
+            body = '{"data":{"id":"var-9","type":"vars","attributes":{"key":"new","value":"[1]","category":"terraform","hcl":true,"sensitive":true,"description":""}}}'
+        }
+    )
+    'Remove-TfcWorkspaceVariable' = @(
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Key = 'size' }; result = $true; current = @(@{ id = 'var-0'; attributes = @{ key = 'SIZE'; category = 'terraform' } }, @{ id = 'var-1'; attributes = @{ key = 'size'; category = 'terraform' } })
+            request = 'GET /workspaces/ws-abcdefghijklmnop/vars', 'DELETE /workspaces/ws-abcdefghijklmnop/vars/var-1'
+        }
+        @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; VariableId = 'var-9' }; result = $true; request = 'DELETE /workspaces/ws-abcdefghijklmnop/vars/var-9' }
+    )
+
     # Workspaces and projects
+    'New-TfcProject' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 'p' }; request = 'POST /organizations/my-org/projects'; body = '{"data":{"type":"projects","attributes":{"name":"p"}}}' }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'p'; DefaultExecutionMode = 'agent'; DefaultAgentPoolId = 'apool-1'; TagBindings = @(@{ key = 'env'; value = 'test' }, @{ key = 'x' }) }; request = 'POST /organizations/my-org/projects'
+            body = '{"data":{"type":"projects","attributes":{"name":"p","default-execution-mode":"agent"},"relationships":{"default-agent-pool":{"data":{"type":"agent-pools","id":"apool-1"}},"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"x","value":""}}]}}}}'
+        }
+    )
+    'Update-TfcProject' = @(
+        @{ arguments = @{ ProjectId = 'prj-1'; Name = 'p' }; request = 'PATCH /projects/prj-1'; body = '{"data":{"type":"projects","attributes":{"name":"p"}}}' }
+        @{
+            arguments = @{ ProjectId = 'prj-1'; TagBindings = @(@{ key = 'env'; value = 'test' }) }; request = 'PATCH /projects/prj-1'
+            body = '{"data":{"type":"projects","relationships":{"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}}]}}}}'
+        }
+        @{ arguments = @{ ProjectId = 'prj-1'; TagBindings = @() }; request = 'PATCH /projects/prj-1'; body = '{"data":{"type":"projects","relationships":{"tag-bindings":{"data":[]}}}}' }
+    )
+    'New-TfcTeam' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 't' }; request = 'POST /organizations/my-org/teams'; body = '{"data":{"type":"teams","attributes":{"name":"t","visibility":"secret"}}}' }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 't'; SsoTeamId = 'group-1'; AllowMemberTokenManagement = $false }; request = 'POST /organizations/my-org/teams'
+            body = '{"data":{"type":"teams","attributes":{"name":"t","visibility":"secret","sso-team-id":"group-1","allow-member-token-management":false}}}'
+        }
+    )
+    'Update-TfcTeam' = @(
+        @{ arguments = @{ TeamId = 'team-1'; SsoTeamId = 'group-1' }; request = 'PATCH /teams/team-1'; body = '{"data":{"type":"teams","id":"team-1","attributes":{"sso-team-id":"group-1"}}}' }
+        @{ arguments = @{ TeamId = 'team-1'; AllowMemberTokenManagement = $false }; request = 'PATCH /teams/team-1'; body = '{"data":{"type":"teams","id":"team-1","attributes":{"allow-member-token-management":false}}}' }
+    )
+    'New-TfcStack' = @(
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 's'; ProjectId = 'prj-1'; VcsRepoIdentifier = 'o/r'; OAuthTokenId = 'ot-1' }; request = 'POST /stacks'
+            body = '{"data":{"type":"stacks","attributes":{"name":"s","vcs-repo":{"identifier":"o/r","oauth-token-id":"ot-1"}},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 's'; ProjectId = 'prj-1'; Description = 'd'; WorkingDirectory = 'envs'; TriggerPatterns = 'a/*', 'b/*'; SpeculativeEnabled = $true; DebuggingMode = $true; ExecutionMode = 'agent'; AgentPoolId = 'apool-1' }; request = 'POST /stacks'
+            body = '{"data":{"type":"stacks","attributes":{"name":"s","description":"d","working-directory":"envs","trigger-patterns":["a/*","b/*"],"speculative-enabled":true,"debugging-mode":true,"execution-mode":"agent"},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}},"agent-pool":{"data":{"type":"agent-pools","id":"apool-1"}}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 's'; ExecutionMode = 'inherit' }; current = @{ relationships = @{ 'default-project' = @{ data = @{ id = 'prj-0' } } } }
+            request = 'GET /organizations/my-org', 'POST /stacks'
+            body = '{"data":{"type":"stacks","attributes":{"name":"s","setting-overwrites":{"execution-mode":false,"agent-pool":false}},"relationships":{"project":{"data":{"type":"projects","id":"prj-0"}}}}}'
+        }
+    )
+    'Update-TfcStack' = @(
+        @{ arguments = @{ StackId = 'st-1'; Description = '' }; request = 'PATCH /stacks/st-1'; body = '{"data":{"type":"stacks","attributes":{"description":""}}}' }
+        @{ arguments = @{ StackId = 'st-1'; SpeculativeEnabled = $false }; request = 'PATCH /stacks/st-1'; body = '{"data":{"type":"stacks","attributes":{"speculative-enabled":false}}}' }
+        @{ arguments = @{ StackId = 'st-1'; ProjectId = 'prj-2' }; request = 'PATCH /stacks/st-1'; body = '{"data":{"type":"stacks","attributes":{},"relationships":{"project":{"data":{"type":"projects","id":"prj-2"}}}}}' }
+        @{
+            arguments = @{ StackId = 'st-1'; Name = 'n'; WorkingDirectory = ''; TriggerPatterns = @('a/*'); DebuggingMode = $false; ExecutionMode = 'agent'; AgentPoolId = 'apool-1'; VcsRepo = @{ identifier = 'o/r'; branch = 'main' } }; request = 'PATCH /stacks/st-1'
+            body = '{"data":{"type":"stacks","attributes":{"name":"n","working-directory":"","trigger-patterns":["a/*"],"debugging-mode":false,"execution-mode":"agent","vcs-repo":{"identifier":"o/r","branch":"main"}},"relationships":{"agent-pool":{"data":{"type":"agent-pools","id":"apool-1"}}}}}'
+        }
+        @{ arguments = @{ StackId = 'st-1'; ExecutionMode = 'inherit' }; request = 'PATCH /stacks/st-1'; body = '{"data":{"type":"stacks","attributes":{"setting-overwrites":{"execution-mode":false,"agent-pool":false}}}}' }
+    )
     'Lock-TfcWorkspace' = @(
         @{
             arguments = @{ Organization = 'my-org'; Name = 'my-ws' }; current = @{ id = 'ws-1' }

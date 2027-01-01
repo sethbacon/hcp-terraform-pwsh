@@ -139,6 +139,9 @@
         'POST /organizations/{}/explorer/views' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'query', 'query-type') }
         'PATCH /organizations/{}/explorer/views/{}' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'query', 'query-type') }
         'POST /organizations/{}/no-code-modules' = @{ keys = @('data'); data = 'object'; attributes = @('enabled', 'version-pin'); relationships = @('registry-module', 'variable-options') }
+        # The specification lacks debugging-mode and trigger-patterns.
+        'POST /stacks' = @{ keys = @('data'); data = 'object'; attributes = @('debugging-mode', 'description', 'execution-mode', 'name', 'setting-overwrites', 'speculative-enabled', 'trigger-patterns', 'vcs-repo', 'working-directory'); relationships = @('agent-pool', 'project') }
+        'PATCH /stacks/{}' = @{ keys = @('data'); data = 'object'; attributes = @('debugging-mode', 'description', 'execution-mode', 'name', 'setting-overwrites', 'speculative-enabled', 'trigger-patterns', 'vcs-repo', 'working-directory'); relationships = @('agent-pool', 'project') }
         'POST /organizations/{}/registry-components' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'vcs-repo') }
         'POST /organizations/{}/registry-modules' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'namespace', 'no-code', 'provider', 'registry-name') }
         'POST /organizations/{}/registry-modules/vcs' = @{ keys = @('data'); data = 'object'; attributes = @('initial-version', 'no-code', 'test-config', 'vcs-repo') }

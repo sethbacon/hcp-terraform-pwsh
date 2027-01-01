@@ -356,8 +356,11 @@ Set-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "pattern" -Value 'logs-$${na
 # Set a sensitive environment variable
 Set-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "API_KEY" -Value "secret" -Category "env" -Sensitive
 
-# Update a variable
-Update-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "region" -Value "us-west-2" -Category "terraform"
+# Update a variable. What you leave out, such as the description, stays as it is
+Update-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "region" -Value "us-west-2"
+
+# Rename a variable
+Update-TfcWorkspaceVariable -WorkspaceId "ws-123" -VariableId "var-123" -Key "aws_region"
 
 # Remove a variable
 Remove-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "old_variable"

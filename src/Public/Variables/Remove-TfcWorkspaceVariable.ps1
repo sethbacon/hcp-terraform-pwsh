@@ -2,42 +2,46 @@
 .SYNOPSIS
     Removes a variable from a workspace
 .DESCRIPTION
-    Deletes a variable from a Terraform Cloud workspace
+    Deletes a variable from a Terraform Cloud workspace, which is found by its key or its ID
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER Key
-    The variable name/key to remove
+    The key of the variable to remove, which is case-sensitive
+.PARAMETER VariableId
+    The ID of the variable to remove
 .EXAMPLE
     Remove-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "old_variable"
+.EXAMPLE
+    Remove-TfcWorkspaceVariable -WorkspaceId "ws-123" -VariableId "var-123"
 .OUTPUTS
     None
 #>
 function Remove-TfcWorkspaceVariable {
-    [CmdletBinding(SupportsShouldProcess)]
+    [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Key')]
     [OutputType([bool])]
     param(
         [Parameter(Mandatory = $true)]
         [string]$WorkspaceId,
 
-        [Parameter(Mandatory = $true)]
-        [string]$Key
+        [Parameter(Mandatory = $true, ParameterSetName = 'Key')]
+        [string]$Key,
+
+        [Parameter(Mandatory = $true, ParameterSetName = 'Id')]
+        [string]$VariableId
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
         throw "Invalid workspace ID format. Expected format: ws-xxxxxxxxxx"
     }
 
-    # First, get the variable ID
-    $vars = Get-TfcWorkspaceVariable -WorkspaceId $WorkspaceId
-    $variable = $vars.data | Where-Object { $_.attributes.key -eq $Key }
-
-    if (-not $variable) {
-        throw "Variable '$Key' not found in workspace $WorkspaceId"
+    $label = if ($VariableId) { $VariableId } else { $Key }
+    if (-not $VariableId) {
+        $VariableId = (Find-WorkspaceVariable -WorkspaceId $WorkspaceId -Key $Key).id
     }
 
-    if ($PSCmdlet.ShouldProcess("Variable '$Key' in workspace $WorkspaceId", "Remove")) {
-        Write-Verbose "Removing variable '$Key' from workspace: $WorkspaceId"
-        Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/vars/$($variable.id)" -Method DELETE | Out-Null
+    if ($PSCmdlet.ShouldProcess("Variable '$label' in workspace $WorkspaceId", "Remove")) {
+        Write-Verbose "Removing variable '$label' from workspace: $WorkspaceId"
+        Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/vars/$VariableId" -Method DELETE | Out-Null
         return $true
     }
 }

@@ -67,6 +67,18 @@ Describe 'Warning about a text that HCP Terraform evaluates' {
         Get-SentWarning $name ($changed + @{ Value = '${HOME} %{x' }) | Should -BeNullOrEmpty
     }
 
+    It 'Update-TfcWorkspaceVariable takes what it is not told from the variable: <category>, HCL <hcl>' -ForEach @(
+        @{ category = 'terraform'; hcl = $false; warnings = 1 }
+        @{ category = 'terraform'; hcl = $true; warnings = 0 }
+        @{ category = 'env'; hcl = $false; warnings = 0 }
+    ) {
+        Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
+            @{ data = @([pscustomobject]@{ id = 'var-1'; attributes = [pscustomobject]@{ key = 'k'; category = $category; hcl = $hcl } }) }
+        }
+
+        @(Get-SentWarning 'Update-TfcWorkspaceVariable' @{ WorkspaceId = 'ws-abc1234567890123'; Key = 'k'; Value = 'a ${b}' }).Count | Should -Be $warnings
+    }
+
     It '<name> does not warn about other texts' -ForEach $functions {
         foreach ($value in 'plain', '$${b} and %%{c}', '$5 50% {d} $x') {
             Get-SentWarning $name ($arguments + @{ Value = $value }) | Should -BeNullOrEmpty -Because $value

@@ -64,6 +64,27 @@ Describe 'Requests' {
         $sent | Where-Object request -notlike 'GET *' | Should -BeNullOrEmpty
     }
 
+    It '<name> needs something to change' -ForEach @(
+        @{ name = 'Update-TfcWorkspaceVariable'; arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; VariableId = 'var-1' } }
+        @{ name = 'Update-TfcProject'; arguments = @{ ProjectId = 'prj-1' } }
+        @{ name = 'Update-TfcTeam'; arguments = @{ TeamId = 'team-1' } }
+        @{ name = 'Update-TfcStack'; arguments = @{ StackId = 'st-1' } }
+    ) {
+        { & $name @arguments -Confirm:$false -ErrorAction Stop } | Should -Throw '*At least one*'
+
+        $sent | Should -BeNullOrEmpty
+    }
+
+    It '<_> changes nothing when the key does not say which variable is meant' -ForEach 'Update-TfcWorkspaceVariable', 'Remove-TfcWorkspaceVariable' {
+        $value = if ($_ -like 'Update*') { @{ Value = '1' } } else { @{} }
+        $current = @(@{ id = 'var-1'; attributes = @{ key = 'size'; category = 'terraform' } }, @{ id = 'var-2'; attributes = @{ key = 'size'; category = 'env' } })
+
+        { & $_ -WorkspaceId 'ws-abcdefghijklmnop' -Key 'size' @value -Confirm:$false } | Should -Throw '*var-1 (terraform), var-2 (env)*-VariableId*'
+        { & $_ -WorkspaceId 'ws-abcdefghijklmnop' -Key 'Size' @value -Confirm:$false } | Should -Throw "Variable 'Size' not found*"
+
+        $sent | Where-Object request -notlike 'GET *' | Should -BeNullOrEmpty
+    }
+
     It '<_> does not take an empty list for a request to remove all tags' -ForEach 'Set-TfcWorkspaceTagBinding', 'Set-TfcProjectTagBinding' {
         $id = if ($_ -like '*Workspace*') { @{ WorkspaceId = 'ws-1' } } else { @{ ProjectId = 'prj-1' } }
         { & $_ @id -TagBindings @() -Confirm:$false } | Should -Throw '*-Replace*'

@@ -53,10 +53,12 @@ Releases are fully automated via [release-please](https://github.com/googleapis/
 |------|------|---------|
 | `NUGET_API_KEY` | Secret | PowerShell Gallery API key |
 | `RELEASE_DISPATCH_APP_ID` | Variable | GitHub App client ID for release-please |
-| `RELEASE_DISPATCH_APP_KEY` | Secret | GitHub App private key for release-please |
+| `RELEASE_DISPATCH_APP_KEY` | Secret in the `release-automation` environment | GitHub App private key for release-please |
 | `TFE_TOKEN` | Secret | HCP Terraform token (integration tests only — optional) |
 
 The `gallery` environment (Settings → Environments) should have at least one required reviewer so every PSGallery publish gets human approval.
+
+The `release-automation` environment must allow the branch `main` and nothing else, and the repository must not have a repository secret named `RELEASE_DISPATCH_APP_KEY`: any workflow on any branch can read one of those.
 
 ## Testing
 

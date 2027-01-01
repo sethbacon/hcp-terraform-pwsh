@@ -49,13 +49,40 @@ Describe 'New-TfcOAuthClient' {
             $validateSet.ValidValues | Should -Contain 'github'
             $validateSet.ValidValues | Should -Contain 'gitlab_hosted'
             $validateSet.ValidValues | Should -Contain 'bitbucket_hosted'
-            $validateSet.ValidValues | Should -Contain 'azure_devops_services'
+            $validateSet.ValidValues | Should -Contain 'ado_services'
         }
 
         It 'Should support ShouldProcess' {
             $command = Get-Command New-TfcOAuthClient
             $command.Parameters.ContainsKey('WhatIf') | Should -Be $true
             $command.Parameters.ContainsKey('Confirm') | Should -Be $true
+        }
+    }
+
+    Context 'Limiting the client to projects' {
+        BeforeAll {
+            $client = @{ Organization = 'my-org'; ServiceProvider = 'github'; HttpUrl = 'https://github.com'; ApiUrl = 'https://api.github.com'; Confirm = $false }
+        }
+
+        It 'adds the projects after it created the client, because the API ignores them before' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud { @{ data = @{ id = "oc-1"; by = $Method } } }
+
+            (New-TfcOAuthClient @client -ProjectIds 'prj-1', 'prj-2').data.by | Should -Be 'PATCH'
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 2 -Exactly
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Method -eq 'POST' -and $Uri -eq '/organizations/my-org/oauth-clients' -and ($Body | ConvertFrom-Json).data.attributes.'organization-scoped' -eq $false
+            }
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Method -eq 'PATCH' -and $Uri -eq '/oauth-clients/oc-1' -and
+                (($Body | ConvertFrom-Json).data.relationships.projects.data | ForEach-Object { "$($_.type) $($_.id)" }) -join ',' -eq 'projects prj-1,projects prj-2'
+            }
+        }
+
+        It 'names the client when adding the projects fails' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud { if ($Method -eq 'PATCH') { throw 'project not found' } else { @{ data = @{ id = 'oc-1' } } } }
+
+            { New-TfcOAuthClient @client -ProjectIds 'prj-1' } | Should -Throw '*oc-1 was created*project not found*'
         }
     }
 
@@ -167,11 +194,11 @@ Describe 'New-TfcOAuthClient' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
                 param($Uri, $Method, $Body)
                 $bodyObj = $Body | ConvertFrom-Json
-                $bodyObj.data.attributes.'service-provider' | Should -Be 'azure_devops_services'
-                return @{ data = Get-MockOAuthClient -ServiceProvider 'azure_devops_services' }
+                $bodyObj.data.attributes.'service-provider' | Should -Be 'ado_services'
+                return @{ data = Get-MockOAuthClient -ServiceProvider 'ado_services' }
             }
 
-            New-TfcOAuthClient -Organization 'test-org' -ServiceProvider 'azure_devops_services' `
+            New-TfcOAuthClient -Organization 'test-org' -ServiceProvider 'ado_services' `
                 -HttpUrl 'https://dev.azure.com' -ApiUrl 'https://dev.azure.com' -Confirm:$false
         }
     }

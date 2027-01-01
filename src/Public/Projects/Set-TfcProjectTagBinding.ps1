@@ -42,17 +42,11 @@ function Set-TfcProjectTagBinding {
         data = @(ConvertTo-TagBinding $TagBindings)
     } | ConvertTo-Json -Depth 10
 
-    if ($Replace) {
-        if ($PSCmdlet.ShouldProcess("Project: $ProjectId", "Replace all tag bindings")) {
-            Invoke-TfcApi -Uri "/projects/$ProjectId/relationships/tag-bindings" -Method PATCH -Body $body | Out-Null
-            return Get-TfcProjectTagBinding -ProjectId $ProjectId
-        }
-        return
-    }
-
-    # This address keeps the other tags, while a PATCH to the one above removes them.
-    if ($PSCmdlet.ShouldProcess("Project: $ProjectId", "Set tag bindings")) {
+    # POST keeps the other tags, PATCH removes them.
+    $method, $action = if ($Replace) { 'PATCH', 'Replace all tag bindings' } else { 'POST', 'Set tag bindings' }
+    if ($PSCmdlet.ShouldProcess("Project: $ProjectId", $action)) {
         Write-Verbose "Setting tag bindings for project: $ProjectId"
-        return Invoke-TfcApi -Uri "/projects/$ProjectId/tag-bindings" -Method PATCH -Body $body
+        Invoke-TfcApi -Uri "/projects/$ProjectId/relationships/tag-bindings" -Method $method -Body $body | Out-Null
+        return Get-TfcProjectTagBinding -ProjectId $ProjectId
     }
 }

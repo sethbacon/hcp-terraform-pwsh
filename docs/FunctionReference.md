@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 429 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 438 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -44,6 +44,26 @@ Add-TfcIPAllowListRange -IPAllowListId "crl-abc123" -CidrRange "192.168.1.0/24" 
 
 ```powershell
 Add-TfcIPAllowListRange -IPAllowListId "crl-abc123" -CidrRange @("192.168.1.0/24", "10.0.0.0/8")
+```
+
+---
+
+## Add-TfcOAuthClientProject
+
+**Synopsis:** Makes an OAuth client available to projects
+
+**Description:** Adds projects to an OAuth client that is not available to the whole organization. The other projects stay.
+Update-TfcOAuthClient -OrganizationScoped $false limits a client to its projects.
+
+**Parameters:**
+
+- **OAuthClientId** (string): The ID of the OAuth client (format: oc-xxxxx)
+- **ProjectIds** (string[]): The IDs of the projects (format: prj-xxxxx)
+
+**Examples:**
+
+```powershell
+Add-TfcOAuthClientProject -OAuthClientId "oc-123" -ProjectIds "prj-123", "prj-456"
 ```
 
 ---
@@ -261,17 +281,22 @@ Add-TfcTagWorkspace -TagId "tag-abc123" -WorkspaceIds @("ws-abc123", "ws-def456"
 
 **Synopsis:** Adds members to a team
 
-**Description:** Adds one or more organization members to a team using their organization membership IDs
+**Description:** Adds one or more organization members to a team, by their organization membership IDs or their user names
 
 **Parameters:**
 
 - **TeamId** (string): The team ID
 - **OrganizationMembershipIds** (string[]): Array of organization membership IDs to add to the team
+- **Usernames** (string[]): The user names to add to the team. The users must have accepted the invitation to the organization
 
 **Examples:**
 
 ```powershell
 Add-TfcTeamMember -TeamId "team-abc123" -OrganizationMembershipIds @("ou-123", "ou-456")
+```
+
+```powershell
+Add-TfcTeamMember -TeamId "team-abc123" -Usernames "octocat", "octodog"
 ```
 
 ---
@@ -1023,18 +1048,23 @@ Get-TfcConfigurationVersionList -WorkspaceId "ws-abc123"
 
 ## Get-TfcCostEstimate
 
-**Synopsis:** Gets cost estimate for a run
+**Synopsis:** Gets a cost estimate
 
-**Description:** Retrieves cost estimate information for a Terraform run
+**Description:** Retrieves the cost estimate of a Terraform run, or a cost estimate by its ID
 
 **Parameters:**
 
 - **RunId** (string): The run ID
+- **CostEstimateId** (string): The ID of the cost estimate (format: ce-xxxxx)
 
 **Examples:**
 
 ```powershell
 Get-TfcCostEstimate -RunId "run-abc123"
+```
+
+```powershell
+Get-TfcCostEstimate -CostEstimateId "ce-abc123"
 ```
 
 ---
@@ -1188,12 +1218,20 @@ Get-TfcExplorerViewDetails -Organization "my-org" -ViewId "sq-abc123"
 
 **Synopsis:** List feature sets
 
-**Description:** Retrieves available feature sets for Terraform Cloud
+**Description:** Retrieves the feature sets (plans) of HCP Terraform, or only those that an organization can choose
+
+**Parameters:**
+
+- **OrganizationName** (string): Only the feature sets that this organization can choose. Get-TfcSubscription shows the one that it has
 
 **Examples:**
 
 ```powershell
 Get-TfcFeatureSet
+```
+
+```powershell
+Get-TfcFeatureSet -OrganizationName my-org
 ```
 
 ---
@@ -1202,16 +1240,23 @@ Get-TfcFeatureSet
 
 **Synopsis:** List GitHub App installations
 
-**Description:** Retrieves all GitHub App installations for an organization
+**Description:** Retrieves the GitHub App installations of an organization. Without an organization it retrieves those that you can
+use in GitHub, for which HCP Terraform needs a user token.
 
 **Parameters:**
 
 - **OrganizationName** (string): The name of the organization
+- **Name** (string): Only the installation of this GitHub organization or user
+- **GitHubInstallationId** (long): Only the installation with this number in GitHub. This is not the ID that HCP Terraform uses (ghain-xxxxx)
 
 **Examples:**
 
 ```powershell
 Get-TfcGitHubAppInstallation -OrganizationName my-org
+```
+
+```powershell
+Get-TfcGitHubAppInstallation -Name "octouser"
 ```
 
 ---
@@ -1543,6 +1588,24 @@ Get-TfcIPRange
 
 ---
 
+## Get-TfcMetricsToken
+
+**Synopsis:** Lists the metrics tokens of an organization
+
+**Description:** Retrieves the tokens with which monitoring tools read from the Metrics Service. HCP Terraform does not return the tokens themselves.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+
+**Examples:**
+
+```powershell
+Get-TfcMetricsToken -Organization "my-org"
+```
+
+---
+
 ## Get-TfcNextInvoice
 
 **Synopsis:** Gets the next invoice for an organization
@@ -1613,6 +1676,24 @@ Get-TfcNoCodeWorkspaceUpgrade -NoCodeModuleId "ncm-abc123" -WorkspaceId "ws-xyz7
 
 ```powershell
 Get-TfcNotificationConfiguration -WorkspaceId "ws-123"
+```
+
+---
+
+## Get-TfcNotificationConfigurationDetails
+
+**Synopsis:** Gets a notification configuration by ID
+
+**Description:** Retrieves a notification configuration of a workspace, project or team, with the answers to its last deliveries.
+
+**Parameters:**
+
+- **NotificationConfigurationId** (string): The ID of the notification configuration (format: nc-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcNotificationConfigurationDetails -NotificationConfigurationId "nc-123"
 ```
 
 ---
@@ -1875,6 +1956,30 @@ Get-TfcOrganizationTag -OrganizationName "my-org"
 
 ```powershell
 Get-TfcOrganizationTeamToken -Organization "my-org"
+```
+
+---
+
+## Get-TfcOrganizationToken
+
+**Synopsis:** Gets information about the token of an organization
+
+**Description:** Shows when the API token of an organization was created and last used, and when it expires. HCP Terraform never returns the token itself.
+Without a token the answer is 404.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **AuditTrails** (switch): Get the audit trails token in place of the API token
+
+**Examples:**
+
+```powershell
+Get-TfcOrganizationToken -Organization "my-org"
+```
+
+```powershell
+Get-TfcOrganizationToken -Organization "my-org" -AuditTrails
 ```
 
 ---
@@ -2282,12 +2387,13 @@ Get-TfcPrewrittenPolicyFilterOption -OrganizationName "my-org"
 
 **Synopsis:** Gets projects for an organization
 
-**Description:** Retrieves projects from a Terraform Cloud organization
+**Description:** Retrieves projects from a Terraform Cloud organization, or one project by its ID
 
 **Parameters:**
 
 - **Organization** (string): The organization name
 - **Name** (string): Optional project name to get a specific project
+- **ProjectId** (string): The ID of a project (format: prj-xxxxx)
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
@@ -2300,6 +2406,10 @@ Get-TfcProject -Organization "my-org"
 
 ```powershell
 Get-TfcProject -Organization "my-org" -Name "production"
+```
+
+```powershell
+Get-TfcProject -ProjectId "prj-abc123"
 ```
 
 ---
@@ -3140,6 +3250,24 @@ Get-TfcSSHKey -Organization "my-org"
 
 ---
 
+## Get-TfcSSHKeyDetails
+
+**Synopsis:** Gets an SSH key by ID
+
+**Description:** Retrieves the name of an SSH key. HCP Terraform never returns the key itself.
+
+**Parameters:**
+
+- **SSHKeyId** (string): The ID of the SSH key (format: sshkey-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcSSHKeyDetails -SSHKeyId "sshkey-123"
+```
+
+---
+
 ## Get-TfcStack
 
 **Synopsis:** List stacks in an organization
@@ -3694,18 +3822,23 @@ Get-TfcStateVersionOutputDetails -StateVersionOutputId "wsout-abc123"
 
 ## Get-TfcSubscription
 
-**Synopsis:** List subscriptions
+**Synopsis:** Gets a subscription
 
-**Description:** Retrieves billing subscription information (requires admin access)
+**Description:** Retrieves the subscription of an organization, or a subscription by its ID
 
 **Parameters:**
 
 - **OrganizationName** (string): The name of the organization
+- **SubscriptionId** (string): The ID of the subscription (format: sub-xxxxx)
 
 **Examples:**
 
 ```powershell
 Get-TfcSubscription -OrganizationName my-org
+```
+
+```powershell
+Get-TfcSubscription -SubscriptionId "sub-123"
 ```
 
 ---
@@ -3878,6 +4011,24 @@ Get-TfcTerraformPolicySetOutcome -EvaluationId "tfpeval-123" -Status failed -Enf
 
 ```powershell
 Get-TfcTerraformPolicySetOutcomeDetails -OutcomeId "tfpsout-123"
+```
+
+---
+
+## Get-TfcUser
+
+**Synopsis:** Gets a user by ID
+
+**Description:** Retrieves the name and the picture of a user. The ID comes from other answers, for example the members of a team or the creator of a run.
+
+**Parameters:**
+
+- **UserId** (string): The ID of the user (format: user-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcUser -UserId "user-123"
 ```
 
 ---
@@ -4844,6 +4995,28 @@ New-TfcIPAllowList -Organization "my-org" -Name "office-network" -EnforcementSco
 
 ---
 
+## New-TfcMetricsToken
+
+**Synopsis:** Creates a metrics token
+
+**Description:** Creates a token with which a monitoring tool can read from the Metrics Service.
+Only the answer to this request contains the token (data.attributes.token).
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Name** (string): The name of the token
+- **ExpiresAt** (datetime): When the token expires
+
+**Examples:**
+
+```powershell
+$token = New-TfcMetricsToken -Organization "my-org" -Name "grafana"
+$token.data.attributes.token
+```
+
+---
+
 ## New-TfcNoCodeModule
 
 **Synopsis:** Create a no-code module
@@ -4919,22 +5092,33 @@ New-TfcNotificationConfiguration -WorkspaceId "ws-123" -DestinationType "slack" 
 
 **Synopsis:** Creates a new OAuth client
 
-**Description:** Creates a new OAuth client for VCS integration in Terraform Cloud
+**Description:** Connects an organization to a Git provider, with an access token (OAuthTokenString) or with the key and secret of an OAuth
+application.
 
 **Parameters:**
 
 - **Organization** (string): The organization name to create the OAuth client in
-- **ServiceProvider** (string): The VCS service provider (e.g., 'github', 'gitlab', 'bitbucket', 'azure_devops')
+- **ServiceProvider** (string): The Git provider. Use ado_services for Azure DevOps Services and ado_server for Azure DevOps Server, and github for every organization on github.com
 - **HttpUrl** (string): The HTTP URL of the VCS provider
 - **ApiUrl** (string): The API URL of the VCS provider
 - **Key** (string): OAuth application key/client ID
 - **Secret** (string): OAuth application secret
 - **Name** (string): Optional display name for the OAuth client
+- **OAuthTokenString** (string): The access token of the Git provider (a personal access token). With it, no OAuth application is needed
+- **PrivateKey** (string): The SSH private key of the account in Azure DevOps Server, which needs one
+- **RsaPublicKey** (string): The SSH public key of the application link in Bitbucket Data Center. The private key goes into Secret
+- **AdoOrganizationName** (string): The name of the Azure DevOps organization, for a token that is limited to one organization
+- **ProjectIds** (string[]): Make the client available to these projects only. Without it, the whole organization can use the client
+- **AgentPoolId** (string): The agent pool that connects to a Git provider in a private network
 
 **Examples:**
 
 ```powershell
 New-TfcOAuthClient -Organization "my-org" -ServiceProvider "github" -HttpUrl "https://github.com" -ApiUrl "https://api.github.com" -Key "clientid" -Secret "secret"
+```
+
+```powershell
+New-TfcOAuthClient -Organization "my-org" -ServiceProvider "ado_services" -HttpUrl "https://dev.azure.com" -ApiUrl "https://dev.azure.com" -OAuthTokenString $token -ProjectIds "prj-123"
 ```
 
 ---
@@ -4965,17 +5149,23 @@ New-TfcOrganization -Name "my-new-org" -Email "admin@example.com"
 
 **Synopsis:** Creates an organization token
 
-**Description:** Generates an API token for an organization
+**Description:** Creates the API token of an organization, or its audit trails token. An organization has one of each: a new one replaces
+the old one, which stops working at once. Get-TfcOrganizationToken shows whether there is one.
 
 **Parameters:**
 
 - **Organization** (string): The organization name
 - **ExpiredAt** (string): Optional expiration date (RFC3339 format)
+- **AuditTrails** (switch): Create the audit trails token, which can only read the audit trails, in place of the API token
 
 **Examples:**
 
 ```powershell
 New-TfcOrganizationToken -Organization "my-org"
+```
+
+```powershell
+New-TfcOrganizationToken -Organization "my-org" -AuditTrails -ExpiredAt "2027-12-31T00:00:00Z"
 ```
 
 ---
@@ -6033,6 +6223,25 @@ Remove-TfcIPAllowListRange -CidrRangeId "cidr-abc123"
 
 ---
 
+## Remove-TfcMetricsToken
+
+**Synopsis:** Deletes a metrics token
+
+**Description:** Deletes a metrics token. A tool that still uses it can no longer read from the Metrics Service.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **TokenId** (string): The ID of the token
+
+**Examples:**
+
+```powershell
+Remove-TfcMetricsToken -Organization "my-org" -TokenId "abc123"
+```
+
+---
+
 ## Remove-TfcNoCodeModule
 
 **Synopsis:** Remove a no-code module
@@ -6083,6 +6292,25 @@ Remove-TfcNotificationConfiguration -NotificationConfigurationId "nc-abc123"
 
 ```powershell
 Remove-TfcOAuthClient -OAuthClientId "oc-123"
+```
+
+---
+
+## Remove-TfcOAuthClientProject
+
+**Synopsis:** Takes an OAuth client away from projects
+
+**Description:** Removes projects from an OAuth client. The client and the projects themselves stay.
+
+**Parameters:**
+
+- **OAuthClientId** (string): The ID of the OAuth client (format: oc-xxxxx)
+- **ProjectIds** (string[]): The IDs of the projects (format: prj-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcOAuthClientProject -OAuthClientId "oc-123" -ProjectIds "prj-123"
 ```
 
 ---
@@ -6183,16 +6411,21 @@ Remove-TfcOrganizationTagRelationship -TagId "tag-abc123" -WorkspaceIds @("ws-12
 
 **Synopsis:** Removes an organization token
 
-**Description:** Deletes the API token for an organization
+**Description:** Deletes the API token of an organization, or its audit trails token
 
 **Parameters:**
 
 - **Organization** (string): The organization name
+- **AuditTrails** (switch): Delete the audit trails token in place of the API token
 
 **Examples:**
 
 ```powershell
 Remove-TfcOrganizationToken -Organization "my-org"
+```
+
+```powershell
+Remove-TfcOrganizationToken -Organization "my-org" -AuditTrails
 ```
 
 ---
@@ -6784,17 +7017,22 @@ Remove-TfcTeam -TeamId "team-abc123"
 
 **Synopsis:** Removes members from a team
 
-**Description:** Removes one or more organization members from a team
+**Description:** Removes one or more organization members from a team, by their organization membership IDs or their user names
 
 **Parameters:**
 
 - **TeamId** (string): The team ID
 - **OrganizationMembershipIds** (string[]): Array of organization membership IDs to remove from the team
+- **Usernames** (string[]): The user names to remove from the team
 
 **Examples:**
 
 ```powershell
 Remove-TfcTeamMember -TeamId "team-abc123" -OrganizationMembershipIds @("ou-123", "ou-456")
+```
+
+```powershell
+Remove-TfcTeamMember -TeamId "team-abc123" -Usernames "octocat", "octodog"
 ```
 
 ---
@@ -8377,6 +8615,10 @@ Update-TfcNotificationConfiguration -NotificationConfigurationId "nc-abc123" -En
 - **Name** (string): New display name for the OAuth client
 - **Key** (string): New OAuth application key/client ID
 - **Secret** (string): New OAuth application secret
+- **OAuthTokenString** (string): New access token of the Git provider. HCP Terraform uses it from the next run on
+- **RsaPublicKey** (string): The SSH public key of the application link in Bitbucket Data Center. The private key goes into Secret
+- **AdoOrganizationName** (string): The name of the Azure DevOps organization, for a token that is limited to one organization
+- **OrganizationScoped** (bool): $true makes the client available to the whole organization, $false only to the projects of Add-TfcOAuthClientProject
 
 **Examples:**
 
@@ -8386,6 +8628,10 @@ Update-TfcOAuthClient -OAuthClientId "oc-123" -Name "Updated GitHub Connection"
 
 ```powershell
 Update-TfcOAuthClient -OAuthClientId "oc-123" -Key "new-key" -Secret "new-secret"
+```
+
+```powershell
+Update-TfcOAuthClient -OAuthClientId "oc-123" -OAuthTokenString $newToken
 ```
 
 ---

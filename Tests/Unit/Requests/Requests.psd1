@@ -64,14 +64,13 @@
     )
     'Set-TfcProjectTagBinding' = @(
         @{
-            # not the documented address: that one removes the other tags
             arguments = @{ ProjectId = 'prj-1'; TagBindings = @{ key = 'env'; value = 'test' } }
-            request = 'PATCH /projects/prj-1/tag-bindings'
+            request = 'POST /projects/prj-1/relationships/tag-bindings', 'GET /projects/prj-1/relationships/tag-bindings'
             body = '{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}}]}'
         }
         @{
             arguments = @{ ProjectId = 'prj-1'; TagBindings = @{ key = 'env' } }
-            request = 'PATCH /projects/prj-1/tag-bindings'
+            request = 'POST /projects/prj-1/relationships/tag-bindings', 'GET /projects/prj-1/relationships/tag-bindings'
             body = '{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":""}}]}'
         }
         @{
@@ -496,6 +495,114 @@
         @{
             arguments = @{ ComponentId = 'comp-1'; Version = '1.0.0'; TagBindings = @() }; request = 'PATCH /registry-components/comp-1/versions/1.0.0'
             body = '{"data":{"type":"registry-component-versions","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+    )
+
+    # Users, tokens and Git access
+    'Get-TfcUser' = @{ arguments = @{ UserId = 'user-1' }; request = 'GET /users/user-1' }
+    'Get-TfcSSHKeyDetails' = @{ arguments = @{ SSHKeyId = 'sshkey-1' }; request = 'GET /ssh-keys/sshkey-1' }
+    'Get-TfcNotificationConfigurationDetails' = @{ arguments = @{ NotificationConfigurationId = 'nc-1' }; request = 'GET /notification-configurations/nc-1' }
+    'Get-TfcProject' = @{ arguments = @{ ProjectId = 'prj-1' }; request = 'GET /projects/prj-1' }
+    'Get-TfcCostEstimate' = @{ arguments = @{ CostEstimateId = 'ce-1' }; request = 'GET /cost-estimates/ce-1' }
+    'Get-TfcFeatureSet' = @(
+        @{ arguments = @{}; request = 'GET /feature-sets' }
+        @{ arguments = @{ OrganizationName = 'my-org' }; request = 'GET /organizations/my-org/feature-sets' }
+    )
+    'Get-TfcSubscription' = @(
+        @{ arguments = @{ OrganizationName = 'my-org' }; request = 'GET /organizations/my-org/subscription' }
+        @{ arguments = @{ SubscriptionId = 'sub-1' }; request = 'GET /subscriptions/sub-1' }
+    )
+    'Get-TfcGitHubAppInstallation' = @(
+        @{ arguments = @{ OrganizationName = 'my-org' }; request = 'GET /organizations/my-org/github-app-installations' }
+        @{ arguments = @{}; request = 'GET /github-app/installations' }
+        @{ arguments = @{ Name = 'a&b'; GitHubInstallationId = 54810170 }; request = 'GET /github-app/installations?filter%5Bname%5D=a%26b&filter%5Binstallation_id%5D=54810170' }
+    )
+    'Add-TfcTeamMember' = @(
+        @{
+            arguments = @{ TeamId = 'team-1'; OrganizationMembershipIds = 'ou-1' }; result = $true
+            request = 'POST /teams/team-1/relationships/organization-memberships'; body = '{"data":[{"type":"organization-memberships","id":"ou-1"}]}'
+        }
+        @{
+            arguments = @{ TeamId = 'team-1'; Usernames = 'ann', 'bob' }; result = $true
+            request = 'POST /teams/team-1/relationships/users'; body = '{"data":[{"type":"users","id":"ann"},{"type":"users","id":"bob"}]}'
+        }
+    )
+    'Remove-TfcTeamMember' = @(
+        @{
+            arguments = @{ TeamId = 'team-1'; OrganizationMembershipIds = 'ou-1' }; result = $true
+            request = 'DELETE /teams/team-1/relationships/organization-memberships'; body = '{"data":[{"type":"organization-memberships","id":"ou-1"}]}'
+        }
+        @{
+            arguments = @{ TeamId = 'team-1'; Usernames = 'ann' }; result = $true
+            request = 'DELETE /teams/team-1/relationships/users'; body = '{"data":[{"type":"users","id":"ann"}]}'
+        }
+    )
+    'Get-TfcOrganizationToken' = @(
+        @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/authentication-token' }
+        @{ arguments = @{ Organization = 'my-org'; AuditTrails = $true }; request = 'GET /organizations/my-org/authentication-token?token=audit-trails' }
+    )
+    'New-TfcOrganizationToken' = @(
+        @{
+            arguments = @{ Organization = 'my-org' }; request = 'POST /organizations/my-org/authentication-token'
+            body = '{"data":{"type":"authentication-tokens","attributes":{}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; AuditTrails = $true; ExpiredAt = '2027-12-31T00:00:00Z' }; request = 'POST /organizations/my-org/authentication-token?token=audit-trails'
+            body = '{"data":{"type":"authentication-tokens","attributes":{"expired-at":"2027-12-31T00:00:00Z"}}}'
+        }
+    )
+    'Remove-TfcOrganizationToken' = @(
+        @{ arguments = @{ Organization = 'my-org' }; result = $true; request = 'DELETE /organizations/my-org/authentication-token' }
+        @{ arguments = @{ Organization = 'my-org'; AuditTrails = $true }; result = $true; request = 'DELETE /organizations/my-org/authentication-token?token=audit-trails' }
+    )
+    'Get-TfcMetricsToken' = @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/metrics-tokens' }
+    'New-TfcMetricsToken' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'grafana' }; request = 'POST /organizations/my-org/metrics-tokens'
+            body = '{"data":{"type":"metrics-tokens","attributes":{"name":"grafana"}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'grafana'; ExpiresAt = '2027-12-31T01:00:00+01:00' }; request = 'POST /organizations/my-org/metrics-tokens'
+            body = '{"data":{"type":"metrics-tokens","attributes":{"name":"grafana","expires-at":"2027-12-31T00:00:00Z"}}}'
+        }
+    )
+    'Remove-TfcMetricsToken' = @{ arguments = @{ Organization = 'my-org'; TokenId = 'abc' }; result = $true; request = 'DELETE /organizations/my-org/metrics-tokens/abc' }
+    'Add-TfcOAuthClientProject' = @{
+        arguments = @{ OAuthClientId = 'oc-1'; ProjectIds = 'prj-1', 'prj-2' }; result = $true; request = 'POST /oauth-clients/oc-1/relationships/projects'
+        body = '{"data":[{"type":"projects","id":"prj-1"},{"type":"projects","id":"prj-2"}]}'
+    }
+    'Remove-TfcOAuthClientProject' = @{
+        arguments = @{ OAuthClientId = 'oc-1'; ProjectIds = 'prj-1' }; result = $true; request = 'DELETE /oauth-clients/oc-1/relationships/projects'
+        body = '{"data":[{"type":"projects","id":"prj-1"}]}'
+    }
+    'New-TfcOAuthClient' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; ServiceProvider = 'github'; HttpUrl = 'https://github.com'; ApiUrl = 'https://api.github.com'; Key = 'k'; Secret = 's' }
+            request = 'POST /organizations/my-org/oauth-clients'
+            body = '{"data":{"type":"oauth-clients","attributes":{"service-provider":"github","http-url":"https://github.com","api-url":"https://api.github.com","key":"k","secret":"s"}}}'
+        }
+        @{
+            arguments = @{
+                Organization = 'my-org'; ServiceProvider = 'ado_services'; HttpUrl = 'https://dev.azure.com'; ApiUrl = 'https://dev.azure.com'; Name = 'ado'
+                OAuthTokenString = 't'; AdoOrganizationName = 'my-company'; AgentPoolId = 'apool-1'
+            }
+            request = 'POST /organizations/my-org/oauth-clients'
+            body = '{"data":{"type":"oauth-clients","attributes":{"service-provider":"ado_services","http-url":"https://dev.azure.com","api-url":"https://dev.azure.com","name":"ado","oauth-token-string":"t","ado-org-name":"my-company"},"relationships":{"agent-pool":{"data":{"type":"agent-pools","id":"apool-1"}}}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; ServiceProvider = 'ado_server'; HttpUrl = 'https://ado.example'; ApiUrl = 'https://ado.example'; OAuthTokenString = 't'; PrivateKey = 'p'; RsaPublicKey = 'r' }
+            request = 'POST /organizations/my-org/oauth-clients'
+            body = '{"data":{"type":"oauth-clients","attributes":{"service-provider":"ado_server","http-url":"https://ado.example","api-url":"https://ado.example","oauth-token-string":"t","private-key":"p","rsa-public-key":"r"}}}'
+        }
+    )
+    'Update-TfcOAuthClient' = @(
+        @{
+            arguments = @{ OAuthClientId = 'oc-1'; OAuthTokenString = 't'; RsaPublicKey = 'r'; AdoOrganizationName = 'my-company' }; request = 'PATCH /oauth-clients/oc-1'
+            body = '{"data":{"type":"oauth-clients","id":"oc-1","attributes":{"oauth-token-string":"t","rsa-public-key":"r","ado-org-name":"my-company"}}}'
+        }
+        @{
+            arguments = @{ OAuthClientId = 'oc-1'; OrganizationScoped = $false }; request = 'PATCH /oauth-clients/oc-1'
+            body = '{"data":{"type":"oauth-clients","id":"oc-1","attributes":{"organization-scoped":false}}}'
         }
     )
 }

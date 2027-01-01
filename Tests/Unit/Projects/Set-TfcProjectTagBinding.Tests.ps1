@@ -25,16 +25,16 @@ Describe 'Set-TfcProjectTagBinding' {
     }
 
     Context 'API Interaction' {
-        It 'Should call correct API endpoint with PATCH' {
+        It 'adds the tags with POST, which keeps the others' {
             Set-TfcProjectTagBinding -ProjectId 'prj-abc123' -TagBindings @(@{key='env'; value='prod'}) -Confirm:$false
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/projects/prj-abc123/tag-bindings' -and $Method -eq 'PATCH'
+                $Uri -eq '/projects/prj-abc123/relationships/tag-bindings' -and $Method -eq 'POST'
             }
         }
 
         It 'sends a single tag as a list' {
             Set-TfcProjectTagBinding -ProjectId 'prj-abc123' -TagBindings @{ key = 'env'; value = 'prod' } -Confirm:$false
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { ($Body | ConvertFrom-Json -NoEnumerate).data -is [array] }
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Method -eq 'POST' -and ($Body | ConvertFrom-Json -NoEnumerate).data -is [array] }
         }
     }
 

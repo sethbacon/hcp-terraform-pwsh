@@ -6464,6 +6464,23 @@ New-TfcVariableSetVariable -VariableSetId "varset-abc123" -Key "region" -Value "
 - **Description** (string): Optional description for the workspace
 - **AutoApply** (switch): Whether to automatically apply successful plans
 - **VcsRepo** (hashtable): VCS repository configuration (hashtable with repo-identifier, branch, etc.)
+- **ProjectId** (string): The ID of the project for the workspace. Without it, the workspace is created in the default project of the organization
+- **ExecutionMode** (string): Where Terraform runs: 'remote', 'local' or 'agent'. Without it, the workspace uses the mode of its project
+- **AgentPoolId** (string): The ID of the agent pool, for the execution mode 'agent'
+- **AutoApplyRunTrigger** (bool): Whether to automatically apply the runs that a run trigger starts
+- **QueueAllRuns** (bool): Whether a change in the repository starts a run before the first run was started by hand
+- **SpeculativeEnabled** (bool): Whether pull requests start a plan (default: $true)
+- **FileTriggersEnabled** (bool): Whether only changes of certain files start a run. With $false every push starts one (default: $true)
+- **TriggerPatterns** (string[]): The files whose changes start a run, as glob patterns such as "modules/**/*.tf"
+- **GlobalRemoteState** (bool): Whether all workspaces of the organization can read the state of this one
+- **AllowDestroyPlan** (bool): Whether destroy plans are allowed (default: $true)
+- **AssessmentsEnabled** (bool): Whether health assessments, such as drift detection, run. HCP Terraform ignores this without an error when the plan of the organization does not have them
+- **AutoDestroyAt** (datetime): When to destroy the resources of the workspace. HCP Terraform ignores this without an error when the plan of the organization does not have it
+- **AutoDestroyActivityDuration** (string): Destroy the resources after this time without activity, in days or hours, such as "14d" or "24h". HCP Terraform ignores this without an error when the plan of the organization does not have it
+- **TagBindings** (hashtable[]): The tags of the workspace, each a hashtable with key and value
+- **SourceName** (string): The name of the program that creates the workspace, which HCP Terraform shows with it
+- **SourceUrl** (string): The address of the program that creates the workspace
+- **HyokEnabled** (bool): Whether to encrypt the artifacts of the workspace with your own key. HCP Terraform ignores this without an error when the organization does not have it
 
 **Examples:**
 
@@ -6473,6 +6490,16 @@ New-TfcWorkspace -Organization "my-org" -Name "new-workspace"
 
 ```powershell
 New-TfcWorkspace -Organization "my-org" -Name "new-workspace" -AutoApply -TerraformVersion "1.5.0"
+```
+
+```powershell
+New-TfcWorkspace -Organization "my-org" -Name "new-workspace" -ProjectId "prj-123" -ExecutionMode agent -AgentPoolId "apool-123"
+
+Creates the workspace in a project and runs Terraform on your own agents
+```
+
+```powershell
+New-TfcWorkspace -Organization "my-org" -Name "new-workspace" -TagBindings @{ key = "env"; value = "test" }
 ```
 
 ---
@@ -9604,11 +9631,35 @@ Update-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xy
 - **WorkingDirectory** (string): The working directory for Terraform operations
 - **Description** (string): Description for the workspace
 - **AutoApply** (bool): Whether to automatically apply successful plans
+- **VcsRepo** (hashtable): VCS repository configuration (hashtable with identifier, branch, etc.). What it leaves out stays as it is. Use Remove-TfcWorkspaceVCS to disconnect the repository
+- **ProjectId** (string): The ID of the project to move the workspace to
+- **ExecutionMode** (string): Where Terraform runs: 'remote', 'local' or 'agent'. With 'inherit' the workspace uses the mode and the agent pool of its project again
+- **AgentPoolId** (string): The ID of the agent pool, for the execution mode 'agent'
+- **AutoApplyRunTrigger** (bool): Whether to automatically apply the runs that a run trigger starts
+- **QueueAllRuns** (bool): Whether a change in the repository starts a run before the first run was started by hand
+- **SpeculativeEnabled** (bool): Whether pull requests start a plan
+- **FileTriggersEnabled** (bool): Whether only changes of certain files start a run. With $false every push starts one
+- **TriggerPatterns** (string[]): The files whose changes start a run, as glob patterns such as "modules/**/*.tf". An empty list removes all patterns
+- **GlobalRemoteState** (bool): Whether all workspaces of the organization can read the state of this one
+- **AllowDestroyPlan** (bool): Whether destroy plans are allowed
+- **AssessmentsEnabled** (bool): Whether health assessments, such as drift detection, run. HCP Terraform ignores this without an error when the plan of the organization does not have them
+- **AutoDestroyAt** (Nullable[datetime]): When to destroy the resources of the workspace. $null removes the time. HCP Terraform ignores this without an error when the plan of the organization does not have it
+- **AutoDestroyActivityDuration** (string): Destroy the resources after this time without activity, in days or hours, such as "14d" or "24h". An empty text removes it. HCP Terraform ignores this without an error when the plan of the organization does not have it
 
 **Examples:**
 
 ```powershell
 Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -TerraformVersion "1.5.0"
+```
+
+```powershell
+Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -ProjectId "prj-123" -ExecutionMode inherit
+
+Moves the workspace to another project and uses the execution mode of that project
+```
+
+```powershell
+Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -VcsRepo @{ branch = "main" } -TriggerPatterns "modules/**/*.tf"
 ```
 
 ---

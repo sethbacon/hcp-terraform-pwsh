@@ -167,11 +167,14 @@
         'PATCH /oauth-clients/{}' = @{ keys = @('data'); data = 'object'; attributes = @('ado-org-name', 'key', 'name', 'oauth-token-string', 'organization-scoped', 'rsa-public-key', 'secret'); relationships = @('projects') }
         # Only the documentation has the tags.
         'PATCH /organizations/{}/registry-modules/{}/{}/{}/{}' = @{ keys = @('data'); data = 'object'; attributes = @('no-code', 'test-config', 'vcs-repo'); relationships = @('tag-bindings') }
+        # The specification describes the answer instead. Only the documentation has the agent pool and the tags.
+        'POST /organizations/{}/workspaces' = @{ keys = @('data'); data = 'object'; attributes = @('agent-pool-id', 'allow-destroy-plan', 'assessments-enabled', 'auto-apply', 'auto-apply-run-trigger', 'auto-destroy-activity-duration', 'auto-destroy-at', 'description', 'execution-mode', 'file-triggers-enabled', 'global-remote-state', 'hyok-enabled', 'name', 'operations', 'project-remote-state', 'queue-all-runs', 'setting-overwrites', 'source-name', 'source-url', 'speculative-enabled', 'terraform-version', 'trigger-patterns', 'trigger-prefixes', 'vcs-repo', 'working-directory'); relationships = @('project', 'tag-bindings') }
+        'PATCH /organizations/{}/workspaces/{}' = @{ keys = @('data'); data = 'object'; attributes = @('agent-pool-id', 'allow-destroy-plan', 'assessments-enabled', 'auto-apply', 'auto-apply-run-trigger', 'auto-destroy-activity-duration', 'auto-destroy-at', 'description', 'execution-mode', 'file-triggers-enabled', 'global-remote-state', 'name', 'operations', 'project-remote-state', 'queue-all-runs', 'setting-overwrites', 'speculative-enabled', 'terraform-version', 'trigger-patterns', 'trigger-prefixes', 'vcs-repo', 'working-directory'); relationships = @('project', 'tag-bindings') }
         # The specification has one body for each key management service.
         'POST /organizations/{}/oidc-configurations' = @{ keys = @('data'); data = 'object'; attributes = @('address', 'auth-path', 'client-id', 'encoded-cacert', 'namespace', 'project-number', 'role', 'role-arn', 'service-account-email', 'subscription-id', 'tenant-id', 'workload-provider-name') }
-        # The documentation and go-tfe send the ID of the key as the attribute 'id' of a workspace.
         # The service also takes the name of a tag in place of its ID, as the documentation says.
         'DELETE /workspaces/{}/relationships/tags' = @{ keys = @('data'); data = 'array'; attributes = @('name') }
+        # The documentation and go-tfe send the ID of the key as the attribute 'id' of a workspace.
         'PATCH /workspaces/{}/relationships/ssh-key' = @{ keys = @('data'); data = 'object'; attributes = @('id') }
     }
 

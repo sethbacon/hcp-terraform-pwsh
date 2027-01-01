@@ -292,6 +292,12 @@ New-TfcWorkspace -Organization "my-org" -Name "new-workspace" -TerraformVersion 
 # Create workspace with auto-apply
 New-TfcWorkspace -Organization "my-org" -Name "auto-workspace" -AutoApply -Description "Automated deployment"
 
+# Create a workspace in a project that runs on your own agents
+New-TfcWorkspace -Organization "my-org" -Name "agent-workspace" -ProjectId "prj-123" -ExecutionMode agent -AgentPoolId "apool-123"
+
+# Use the execution mode of the project again
+Update-TfcWorkspace -Organization "my-org" -Name "agent-workspace" -ExecutionMode inherit
+
 # Lock / unlock a workspace
 Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -Reason "Maintenance"
 Unlock-TfcWorkspace -Organization "my-org" -Name "my-workspace"

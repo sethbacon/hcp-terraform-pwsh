@@ -84,6 +84,41 @@
         @{ arguments = @{ Organization = 'my-org'; WorkspaceName = 'app' }; request = 'GET /organizations/my-org/workspaces/app' }
         @{ arguments = @{ WorkspaceId = 'ws-1'; Include = 'outputs', 'readme' }; request = 'GET /workspaces/ws-1?include=outputs,readme' }
     )
+    'New-TfcWorkspace' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'app' }; request = 'POST /organizations/my-org/workspaces'
+            body = '{"data":{"type":"workspaces","attributes":{"name":"app","terraform-version":"latest","auto-apply":false}}}'
+        }
+        @{
+            arguments = @{
+                Organization = 'my-org'; Name = 'app'; ProjectId = 'prj-1'; ExecutionMode = 'agent'; AgentPoolId = 'apool-1'; AutoApplyRunTrigger = $true; QueueAllRuns = $true
+                SpeculativeEnabled = $false; FileTriggersEnabled = $true; TriggerPatterns = 'modules/**'; GlobalRemoteState = $true; AllowDestroyPlan = $false; AssessmentsEnabled = $true
+                AutoDestroyAt = '2027-03-01T10:00:00Z'; AutoDestroyActivityDuration = '14d'; TagBindings = @{ key = 'env'; value = 'test' }, @{ key = 'team' }
+                SourceName = 'my tool'; SourceUrl = 'https://example.com'; HyokEnabled = $true
+            }
+            request = 'POST /organizations/my-org/workspaces'
+            body = '{"data":{"type":"workspaces","attributes":{"name":"app","terraform-version":"latest","auto-apply":false,"execution-mode":"agent","agent-pool-id":"apool-1","auto-apply-run-trigger":true,"queue-all-runs":true,"speculative-enabled":false,"file-triggers-enabled":true,"trigger-patterns":["modules/**"],"global-remote-state":true,"allow-destroy-plan":false,"assessments-enabled":true,"auto-destroy-at":"2027-03-01T10:00:00Z","auto-destroy-activity-duration":"14d","source-name":"my tool","source-url":"https://example.com","hyok-enabled":true},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}},"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"team","value":""}}]}}}}'
+        }
+    )
+    'Update-TfcWorkspace' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'app'; ProjectId = 'prj-1' }; request = 'PATCH /organizations/my-org/workspaces/app'
+            body = '{"data":{"type":"workspaces","attributes":{},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}}}}}'
+        }
+        @{
+            arguments = @{
+                Organization = 'my-org'; Name = 'app'; ExecutionMode = 'local'; VcsRepo = @{ branch = 'main' }; GlobalRemoteState = $false; AllowDestroyPlan = $true; AutoDestroyAt = '2027-03-01T10:00:00Z'
+            }
+            request = 'PATCH /organizations/my-org/workspaces/app'
+            body = '{"data":{"type":"workspaces","attributes":{"execution-mode":"local","vcs-repo":{"branch":"main"},"global-remote-state":false,"allow-destroy-plan":true,"auto-destroy-at":"2027-03-01T10:00:00Z"}}}'
+        }
+        # What goes back to the setting of the project, or is removed
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'app'; ExecutionMode = 'inherit'; TriggerPatterns = @(); AutoDestroyAt = $null; AutoDestroyActivityDuration = '' }
+            request = 'PATCH /organizations/my-org/workspaces/app'
+            body = '{"data":{"type":"workspaces","attributes":{"setting-overwrites":{"execution-mode":false,"agent-pool":false},"trigger-patterns":[],"auto-destroy-at":null,"auto-destroy-activity-duration":null}}}'
+        }
+    )
     'Remove-TfcWorkspaceSafely' = @(
         @{
             arguments = @{ Organization = 'my-org'; WorkspaceName = 'app' }; result = $true

@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 438 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 449 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -2529,6 +2529,50 @@ Get-TfcProjectVariableSet -ProjectId "prj-abc123" -AllPages
 
 ---
 
+## Get-TfcProviderSet
+
+**Synopsis:** Lists the provider sets of an organization
+
+**Description:** Retrieves the provider configurations that HCP Terraform adds to no-code workspaces.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Query** (string): Only list provider sets with this text in their name
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcProviderSet -Organization "my-org"
+```
+
+```powershell
+(Get-TfcProviderSet -Organization "my-org" -Query "aws" -AllPages).data.attributes.name
+```
+
+---
+
+## Get-TfcProviderSetDetails
+
+**Synopsis:** Gets a provider set by ID
+
+**Description:** Retrieves a provider set with its configuration, projects and workspaces.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **ProviderSetId** (string): The ID of the provider set (format: provset-xxxxx)
+
+**Examples:**
+
+```powershell
+(Get-TfcProviderSetDetails -ProviderSetId "provset-123").data.attributes.'configuration-hcl'
+```
+
+---
+
 ## Get-TfcQuery
 
 **Synopsis:** Lists query runs for a workspace
@@ -3930,6 +3974,155 @@ Get-TfcTeamMember -TeamId "team-abc123"
 
 ```powershell
 Get-TfcTeamNotificationConfiguration -TeamId "team-abc123"
+```
+
+---
+
+## Get-TfcTerraformAction
+
+**Synopsis:** Lists the Terraform actions of a workspace
+
+**Description:** Retrieves the actions in the configuration of a workspace, with their last invocation. Terraform actions are operations of a provider
+that Terraform runs next to creating and changing resources. New-TfcRun -ActionAddress runs one on its own.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+- **Provider** (string): Only list actions of this provider, such as aws
+- **ModuleAddress** (string): Only list actions of this module, such as module.app. system:root_module stands for the root module
+- **InvokedSince** (datetime): Only list actions whose last invocation was at this time or later
+- **InvokedUntil** (datetime): Only list actions whose last invocation was at this time or earlier
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformAction -WorkspaceId "ws-123"
+```
+
+```powershell
+(Get-TfcTerraformAction -WorkspaceId "ws-123" -Provider "aws" -AllPages).data.attributes.address
+```
+
+---
+
+## Get-TfcTerraformActionDetails
+
+**Synopsis:** Gets a Terraform action by ID
+
+**Description:** Retrieves a Terraform action, with the number of its invocations.
+
+**Parameters:**
+
+- **ActionId** (string): The ID of the action (format: action-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformActionDetails -ActionId "action-123"
+```
+
+---
+
+## Get-TfcTerraformActionFilterOption
+
+**Synopsis:** Lists the values for the filters of Terraform actions
+
+**Description:** With a workspace, lists the providers for Get-TfcTerraformAction.
+With an action, lists the users for Get-TfcTerraformActionRunSummary. system:not_a_user stands for invocations without a user.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+- **ActionId** (string): The ID of the action (format: action-xxxxx)
+
+**Examples:**
+
+```powershell
+(Get-TfcTerraformActionFilterOption -WorkspaceId "ws-123").data.attributes.providers
+```
+
+```powershell
+(Get-TfcTerraformActionFilterOption -ActionId "action-123").data.attributes.'invoked-by'
+```
+
+---
+
+## Get-TfcTerraformActionInvocation
+
+**Synopsis:** Lists the invocations of a Terraform action in a run
+
+**Description:** Retrieves the invocations in the order in which they ran, with their result and the resource that triggered them.
+
+**Parameters:**
+
+- **ActionId** (string): The ID of the action (format: action-xxxxx)
+- **RunId** (string): The ID of the run (format: run-xxxxx)
+- **Status** (string[]): Only list invocations with this result
+- **Query** (string): Only list invocations with this text in their key, status, event or resource address
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformActionInvocation -ActionId "action-123" -RunId "run-123"
+```
+
+```powershell
+Get-TfcTerraformActionInvocation -ActionId "action-123" -RunId "run-123" -Status failed, not_invoked
+```
+
+---
+
+## Get-TfcTerraformActionResourceGroup
+
+**Synopsis:** Lists the resources that triggered a Terraform action in a run
+
+**Description:** Retrieves one entry for each resource, with the invocations that it triggered. Invocations of an action on its own are not part of it.
+
+**Parameters:**
+
+- **ActionId** (string): The ID of the action (format: action-xxxxx)
+- **RunId** (string): The ID of the run (format: run-xxxxx)
+- **Status** (string[]): Only list resources whose invocations had this result
+- **Query** (string): Only list resources with this text in their address, or in the key, status or event of an invocation
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformActionResourceGroup -ActionId "action-123" -RunId "run-123"
+```
+
+---
+
+## Get-TfcTerraformActionRunSummary
+
+**Synopsis:** Lists the runs that invoked a Terraform action
+
+**Description:** Retrieves one entry for each run, with the number of successful and failed invocations.
+Get-TfcTerraformActionInvocation lists the invocations of one run.
+
+**Parameters:**
+
+- **ActionId** (string): The ID of the action (format: action-xxxxx)
+- **RunId** (string): Only return the entry of this run (format: run-xxxxx)
+- **InvocationMethod** (string[]): Only list runs that invoked the action on its own (direct) or with a resource (lifecycle)
+- **Status** (string[]): Only list runs in which the invocations had this result
+- **InvokedBy** (string[]): Only list runs of these users. Get-TfcTerraformActionFilterOption lists the names
+- **Source** (string[]): Only list runs that were started in this way
+- **InvokedSince** (datetime): Only list runs whose last invocation was at this time or later
+- **InvokedUntil** (datetime): Only list runs whose last invocation was at this time or earlier
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcTerraformActionRunSummary -ActionId "action-123"
+```
+
+```powershell
+Get-TfcTerraformActionRunSummary -ActionId "action-123" -Status not_successful -InvokedSince (Get-Date).AddDays(-7) -AllPages
 ```
 
 ---
@@ -5348,6 +5541,39 @@ New-TfcProjectNotificationConfiguration -ProjectId "prj-abc123" -DestinationType
 
 ---
 
+## New-TfcProviderSet
+
+**Synopsis:** Creates a provider set
+
+**Description:** Creates a provider configuration that HCP Terraform adds to the no-code workspaces of the chosen projects, or of the whole organization.
+A module without a provider block can then be a no-code module.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Name** (string): The name of the provider set
+- **ProviderSource** (string): The full address of the provider, such as registry.terraform.io/hashicorp/aws
+- **Configuration** (string): The provider block in HCL
+- **Description** (string): A description of the provider set
+- **Global** (switch): Use the provider set for every no-code workspace of the organization
+- **Priority** (switch): Use this configuration in place of one that is set for a project or workspace
+- **ProjectIds** (string[]): The IDs of the projects that use the provider set. Not together with -Global
+- **WorkspaceIds** (string[]): The IDs of the workspaces that use the provider set. Not together with -Global
+
+**Examples:**
+
+```powershell
+$configuration = @'
+provider "aws" {
+  region = "us-east-2"
+}
+'@
+New-TfcProviderSet -Organization "my-org" -Name "aws-east" -ProviderSource "registry.terraform.io/hashicorp/aws" -Configuration $configuration -ProjectIds "prj-123"
+```
+
+---
+
 ## New-TfcQuery
 
 **Synopsis:** Creates a new query run
@@ -5647,9 +5873,20 @@ New-TfcReservedTagKey -Organization "my-org" -Key "production"
 - **WorkspaceId** (string): The workspace ID
 - **Message** (string): Optional message for the run
 - **IsDestroy** (switch): Whether this is a destroy run
-- **AutoApply** (switch): Whether to auto-apply this run
+- **AutoApply** (switch): Whether to auto-apply this run. Without it the run waits for a confirmation, also in a workspace that applies runs by itself
 - **ConfigurationVersionId** (string): Optional configuration version ID
 - **TargetAddrs** (string[]): Optional resource addresses to limit the run to
+- **ReplaceAddrs** (string[]): Optional resource addresses to replace, even when they have no changes
+- **Variables** (hashtable): Values of Terraform variables for this run only, as a hashtable with the names of the variables. Texts, numbers, booleans, lists and hashtables are converted to HCL
+- **PlanOnly** (switch): Only plan: the run cannot be applied
+- **TerraformVersion** (string): The Terraform version for this run, such as 1.14.0. Only together with -PlanOnly
+- **RefreshOnly** (switch): Only update the state, without changing any resource. Not together with -IsDestroy
+- **NoRefresh** (switch): Do not refresh the state before the plan
+- **SavePlan** (switch): Save the plan: the run only becomes the current run of the workspace when it is confirmed
+- **AllowEmptyApply** (switch): Allow applying a plan without changes, for example to upgrade the state to a new Terraform version
+- **AllowConfigGeneration** (switch): Let Terraform write the configuration of resources that import blocks name and that have none
+- **DebuggingMode** (switch): Write detailed logs, as TF_LOG=TRACE does
+- **ActionAddress** (string): The address of a Terraform action to run on its own, such as action.aws_lambda_invoke.example. Get-TfcTerraformAction lists the addresses. Not together with -TargetAddrs or -IsDestroy
 
 **Examples:**
 
@@ -5659,6 +5896,18 @@ New-TfcRun -WorkspaceId "ws-123" -Message "Deploy new infrastructure"
 
 ```powershell
 New-TfcRun -WorkspaceId "ws-123" -IsDestroy -Message "Destroy test environment"
+```
+
+```powershell
+New-TfcRun -WorkspaceId "ws-123" -PlanOnly -TerraformVersion "1.14.0" -Message "Try the new Terraform version"
+```
+
+```powershell
+New-TfcRun -WorkspaceId "ws-123" -Variables @{ region = "us-east-2"; replicas = 3; zones = "a", "b" }
+```
+
+```powershell
+New-TfcRun -WorkspaceId "ws-123" -ActionAddress "action.aws_lambda_invoke.example"
 ```
 
 ---
@@ -6689,6 +6938,25 @@ Remove-TfcProject -ProjectId "prj-123"
 
 ```powershell
 Remove-TfcProjectTeamAccess -TeamProjectId "tprj-abc123"
+```
+
+---
+
+## Remove-TfcProviderSet
+
+**Synopsis:** Deletes a provider set
+
+**Description:** Deletes a provider set. The no-code workspaces that use it lose this provider configuration.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **ProviderSetId** (string): The ID of the provider set (format: provset-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcProviderSet -ProviderSetId "provset-123"
 ```
 
 ---
@@ -8800,6 +9068,37 @@ Update-TfcProject -ProjectId "prj-123" -DefaultExecutionMode "agent" -DefaultAge
 
 ```powershell
 Update-TfcProjectTeamAccess -TeamProjectId "tprj-abc123" -Access "write"
+```
+
+---
+
+## Update-TfcProviderSet
+
+**Synopsis:** Updates a provider set
+
+**Description:** Changes only what is given. -ProjectIds and -WorkspaceIds replace the whole list.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **ProviderSetId** (string): The ID of the provider set (format: provset-xxxxx)
+- **Name** (string): The new name of the provider set
+- **ProviderSource** (string): The full address of the provider, such as registry.terraform.io/hashicorp/aws
+- **Configuration** (string): The provider block in HCL
+- **Description** (string): A description of the provider set
+- **Global** (bool): Whether every no-code workspace of the organization uses the provider set
+- **Priority** (bool): Whether this configuration is used in place of one that is set for a project or workspace
+- **ProjectIds** (string[]): The IDs of all projects that use the provider set. An empty list removes all
+- **WorkspaceIds** (string[]): The IDs of all workspaces that use the provider set. An empty list removes all
+
+**Examples:**
+
+```powershell
+Update-TfcProviderSet -ProviderSetId "provset-123" -Priority $true
+```
+
+```powershell
+Update-TfcProviderSet -ProviderSetId "provset-123" -ProjectIds "prj-123", "prj-456"
 ```
 
 ---

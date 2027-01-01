@@ -605,4 +605,89 @@
             body = '{"data":{"type":"oauth-clients","id":"oc-1","attributes":{"organization-scoped":false}}}'
         }
     )
+
+    # Runs
+    'New-TfcRun' = @(
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop' }; request = 'POST /runs'
+            body = '{"data":{"type":"runs","attributes":{"is-destroy":false,"auto-apply":false},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}}}}}'
+        }
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; PlanOnly = $true; TerraformVersion = '1.14.0'; ReplaceAddrs = 'a.b'; NoRefresh = $true; AllowConfigGeneration = $true; DebuggingMode = $true }
+            request = 'POST /runs'
+            body = '{"data":{"type":"runs","attributes":{"is-destroy":false,"auto-apply":false,"plan-only":true,"terraform-version":"1.14.0","replace-addrs":["a.b"],"refresh":false,"allow-config-generation":true,"debugging-mode":true},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}}}}}'
+        }
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; RefreshOnly = $true; SavePlan = $true; AllowEmptyApply = $true }; request = 'POST /runs'
+            body = '{"data":{"type":"runs","attributes":{"is-destroy":false,"auto-apply":false,"refresh-only":true,"save-plan":true,"allow-empty-apply":true},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}}}}}'
+        }
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; ActionAddress = 'action.a.b' }; request = 'POST /runs'
+            body = '{"data":{"type":"runs","attributes":{"is-destroy":false,"auto-apply":false,"invoke-action-addrs":["action.a.b"]},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}}}}}'
+        }
+        # A value for a variable is HCL, in which a text needs quotes and ${ and %{ must be doubled.
+        @{
+            arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Variables = @{ a = 'x "y"'; b = 3; c = $true; d = @('one'); e = @{ k = 'v' }; f = '${a} %{b} $c' } }; request = 'POST /runs'
+            body = '{"data":{"type":"runs","attributes":{"is-destroy":false,"auto-apply":false,"variables":[{"key":"a","value":"\"x \\\"y\\\"\""},{"key":"b","value":"3"},{"key":"c","value":"true"},{"key":"d","value":"[\"one\"]"},{"key":"e","value":"{\"k\":\"v\"}"},{"key":"f","value":"\"$${a} %%{b} $c\""}]},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}}}}}'
+        }
+    )
+
+    # Terraform actions
+    'Get-TfcTerraformAction' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'GET /workspaces/ws-1/terraform-actions' }
+        @{
+            arguments = @{ WorkspaceId = 'ws-1'; Provider = 'aws'; ModuleAddress = 'system:root_module'; InvokedSince = '2027-01-01T00:00:00Z'; InvokedUntil = '2027-01-02T00:00:00Z'; AllPages = $true }
+            request = 'GET /workspaces/ws-1/terraform-actions?filter[provider]=aws&filter[module_address]=system%3Aroot_module&filter[last_invocation][invoked_at][gte]=2027-01-01T00%3A00%3A00Z&filter[last_invocation][invoked_at][lte]=2027-01-02T00%3A00%3A00Z (all pages)'
+        }
+    )
+    'Get-TfcTerraformActionDetails' = @{ arguments = @{ ActionId = 'action-1' }; request = 'GET /terraform-actions/action-1' }
+    'Get-TfcTerraformActionFilterOption' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'GET /workspaces/ws-1/terraform-actions/filter-options' }
+        @{ arguments = @{ ActionId = 'action-1' }; request = 'GET /terraform-actions/action-1/invocations/filter-options' }
+    )
+    'Get-TfcTerraformActionRunSummary' = @(
+        @{ arguments = @{ ActionId = 'action-1' }; request = 'GET /terraform-actions/action-1/invocations/run-summary' }
+        @{
+            arguments = @{ ActionId = 'action-1'; RunId = 'run-1'; InvocationMethod = 'direct', 'lifecycle'; Status = 'not_successful'; InvokedBy = 'a', 'system:not_a_user'; Source = 'terraform+cloud'; InvokedSince = '2027-01-01T00:00:00Z'; InvokedUntil = '2027-01-02T00:00:00Z'; AllPages = $true }
+            request = 'GET /terraform-actions/action-1/invocations/run-summary?filter[run][id]=run-1&filter[invocation_method]=direct%2Clifecycle&filter[aggregate_invocation_status]=not_successful&filter[invoked_by]=a%2Csystem%3Anot_a_user&filter[source]=terraform%2Bcloud&filter[invoked_at][gte]=2027-01-01T00%3A00%3A00Z&filter[invoked_at][lte]=2027-01-02T00%3A00%3A00Z (all pages)'
+        }
+    )
+    'Get-TfcTerraformActionInvocation' = @(
+        @{ arguments = @{ ActionId = 'action-1'; RunId = 'run-1' }; request = 'GET /terraform-actions/action-1/runs/run-1/invocations' }
+        @{ arguments = @{ ActionId = 'action-1'; RunId = 'run-1'; Status = 'failed', 'not_invoked'; Query = 'a b'; AllPages = $true }; request = 'GET /terraform-actions/action-1/runs/run-1/invocations?filter[status]=failed%2Cnot_invoked&q=a%20b (all pages)' }
+    )
+    'Get-TfcTerraformActionResourceGroup' = @(
+        @{ arguments = @{ ActionId = 'action-1'; RunId = 'run-1' }; request = 'GET /terraform-actions/action-1/runs/run-1/invocations/lifecycle-resource-groups' }
+        @{ arguments = @{ ActionId = 'action-1'; RunId = 'run-1'; Status = 'successful'; Query = 'web'; AllPages = $true }; request = 'GET /terraform-actions/action-1/runs/run-1/invocations/lifecycle-resource-groups?filter[aggregate_status]=successful&q=web (all pages)' }
+    )
+
+    # Provider sets
+    'Get-TfcProviderSet' = @(
+        @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/provider-sets' }
+        @{ arguments = @{ Organization = 'my-org'; Query = 'aws'; AllPages = $true }; request = 'GET /organizations/my-org/provider-sets?q=aws (all pages)' }
+    )
+    'Get-TfcProviderSetDetails' = @{ arguments = @{ ProviderSetId = 'provset-1' }; request = 'GET /provider-sets/provset-1' }
+    'New-TfcProviderSet' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'aws'; ProviderSource = 'registry.terraform.io/hashicorp/aws'; Configuration = 'provider "aws" {}'; Global = $true; Priority = $true; Description = 'd' }
+            request = 'POST /organizations/my-org/provider-sets'
+            body = '{"data":{"type":"provider-sets","attributes":{"name":"aws","provider-source":"registry.terraform.io/hashicorp/aws","configuration-hcl":"provider \"aws\" {}","global":true,"priority":true,"description":"d"}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'aws'; ProviderSource = 'registry.terraform.io/hashicorp/aws'; Configuration = 'provider "aws" {}'; ProjectIds = 'prj-1', 'prj-2'; WorkspaceIds = 'ws-1' }
+            request = 'POST /organizations/my-org/provider-sets'
+            body = '{"data":{"type":"provider-sets","attributes":{"name":"aws","provider-source":"registry.terraform.io/hashicorp/aws","configuration-hcl":"provider \"aws\" {}","global":false,"priority":false},"relationships":{"projects":{"data":[{"type":"projects","id":"prj-1"},{"type":"projects","id":"prj-2"}]},"workspaces":{"data":[{"type":"workspaces","id":"ws-1"}]}}}}'
+        }
+    )
+    'Update-TfcProviderSet' = @(
+        @{
+            arguments = @{ ProviderSetId = 'provset-1'; Name = 'n'; ProviderSource = 's'; Configuration = 'c'; Description = ''; Global = $false; Priority = $false }; request = 'PATCH /provider-sets/provset-1'
+            body = '{"data":{"type":"provider-sets","attributes":{"name":"n","provider-source":"s","configuration-hcl":"c","description":"","global":false,"priority":false}}}'
+        }
+        @{
+            arguments = @{ ProviderSetId = 'provset-1'; ProjectIds = @(); WorkspaceIds = 'ws-1' }; request = 'PATCH /provider-sets/provset-1'
+            body = '{"data":{"type":"provider-sets","attributes":{},"relationships":{"projects":{"data":[]},"workspaces":{"data":[{"type":"workspaces","id":"ws-1"}]}}}}'
+        }
+    )
+    'Remove-TfcProviderSet' = @{ arguments = @{ ProviderSetId = 'provset-1' }; result = $true; request = 'DELETE /provider-sets/provset-1' }
 }

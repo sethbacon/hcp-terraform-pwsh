@@ -102,12 +102,20 @@
         'POST /tag-bindings/bulk-actions/add'                                                             = 'private-registry/bulk-tagging'
         'GET /tag-bindings/bulk-actions/{}'                                                               = 'private-registry/bulk-tagging'
         'POST /tags/{}/relationships/workspaces'                                                          = 'organization-tags'
+        'GET /terraform-actions/{}'                                                                       = 'terraform-actions'
+        'GET /terraform-actions/{}/invocations/filter-options'                                            = 'terraform-actions'
+        'GET /terraform-actions/{}/invocations/run-summary'                                               = 'terraform-actions'
+        'GET /terraform-actions/{}/runs/{}/invocations'                                                   = 'terraform-actions'
+        'GET /terraform-actions/{}/runs/{}/invocations/lifecycle-resource-groups'                         = 'terraform-actions'
+        'GET /workspaces/{}/terraform-actions'                                                            = 'terraform-actions'
+        'GET /workspaces/{}/terraform-actions/filter-options'                                             = 'terraform-actions'
     }
 
     # Query parameters that only the documentation has.
     Query = @{
         'GET /hyok-configurations/{}/hyok-customer-key-versions' = 'refresh'
         'GET /organizations/{}/cidr-range-lists' = 'q'
+        'GET /organizations/{}/provider-sets' = 'q'
         'GET /stack-policy-evaluations/{}/stack-policy-set-outcomes' = 'filter[0][status]', 'filter[0][enforcement_level]'
         'GET /tf-policy-evaluations/{}/tf-policy-set-outcomes' = 'filter[0][status]', 'filter[0][enforcement_level]'
     }

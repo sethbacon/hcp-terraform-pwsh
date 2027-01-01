@@ -146,17 +146,21 @@ BeforeAll {
     $env:TFE_TOKEN = 'test-token-12345'
     $env:TFE_HOSTNAME = $null
 
+    $script:problems = @{}
     foreach ($command in Get-Command -Module TerraformCloud -CommandType Function) {
         $first = $requests.Count
         foreach ($arguments in Get-Call $command) {
-            # Some combinations are refused by the function itself; the last test checks that each function sent something.
-            try { & $command @arguments -ErrorAction Stop -WarningAction SilentlyContinue 6>$null | Out-Null } catch { Write-Debug "$_" }
+            # Some combinations are refused by the function itself; a later test checks that each function sent something.
+            try { & $command @arguments -ErrorAction Stop -WarningAction SilentlyContinue 6>$null | Out-Null }
+            catch {
+                # A function that calls another one with a parameter it does not have, or calls one that does not exist.
+                if ("$_" -match 'parameter cannot be found|is not recognized as') { $problems[$command.Name] = @("$_") }
+            }
         }
         for ($i = $first; $i -lt $requests.Count; $i++) { $requests[$i].function = $command.Name }
     }
 
     $script:api = 'https://app.terraform.io'
-    $script:problems = @{}
     foreach ($request in $requests | Where-Object { $_.uri.StartsWith($api) }) {
         $path = ($request.uri.Substring($api.Length) -replace '^/api/v2(?=/)').Split('?')[0]
         $endpoint = Find-Endpoint $request.method $path

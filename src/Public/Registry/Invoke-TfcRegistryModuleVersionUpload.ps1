@@ -28,12 +28,11 @@ function Invoke-TfcRegistryModuleVersionUpload {
     $tarballPath = Resolve-Path $TarballPath
     if ($PSCmdlet.ShouldProcess("$tarballPath", "Upload module version")) {
         Write-Verbose "Uploading module version from: $tarballPath"
-        Write-Verbose "Upload URL: $UploadUrl"
 
         try {
             $fileBytes = [System.IO.File]::ReadAllBytes($tarballPath)
             Initialize-TfcServer
-            $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
+            $null = Invoke-RestMethod -Verbose:$false -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
             Write-Verbose "Module version uploaded successfully"
             return $true
         }

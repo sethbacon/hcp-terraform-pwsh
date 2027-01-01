@@ -33,10 +33,8 @@ function Initialize-TfcServer {
         $script:TfcToken = $null
     }
 
-    # These defaults are only for the web requests of this module.
-    $script:PSDefaultParameterValues = @{}
     foreach ($command in 'Invoke-RestMethod', 'Invoke-WebRequest') {
-        if (-not $encrypted) { $script:PSDefaultParameterValues["${command}:AllowUnencryptedAuthentication"] = $true }
-        if ($env:TFE_SSL_SKIP_VERIFY -in '1', 't', 'true') { $script:PSDefaultParameterValues["${command}:SkipCertificateCheck"] = $true }
+        $script:PSDefaultParameterValues["${command}:AllowUnencryptedAuthentication"] = -not $encrypted
+        $script:PSDefaultParameterValues["${command}:SkipCertificateCheck"] = $env:TFE_SSL_SKIP_VERIFY -in '1', 't', 'true'
     }
 }

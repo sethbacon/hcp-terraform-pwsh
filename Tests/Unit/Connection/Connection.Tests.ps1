@@ -83,6 +83,23 @@ Describe 'Connection' {
             (Get-Sent).token | Should -Be $token
         }
 
+        It 'is the new one when TFE_TOKEN changes' {
+            (Get-Sent).token | Should -Be 'token-of-the-environment'
+            $env:TFE_TOKEN = 'another-token'
+            (Get-Sent).token | Should -Be 'another-token'
+            $env:TFE_TOKEN = $null
+            (Get-Sent).token | Should -Be 'token-of-hcp'
+            $env:TFE_TOKEN = 'another-token'
+            (Get-Sent).token | Should -Be 'another-token'
+        }
+
+        It 'is read from the file once' {
+            $env:TFE_TOKEN = $null
+            $null = Get-Sent
+            $null = Get-Sent
+            Should -Invoke -ModuleName TerraformCloud Get-Content -Times 1 -Exactly
+        }
+
         It 'of another server is never used' {
             $env:TFE_TOKEN, $env:TFE_ADDRESS = $null, 'https://other.example.com'
             { Get-TfcAccount } | Should -Throw '*other.example.com*'

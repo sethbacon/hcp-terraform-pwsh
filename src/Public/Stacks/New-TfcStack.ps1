@@ -27,6 +27,9 @@
     The ID of the agent pool, for the execution mode 'agent'
 .PARAMETER DebuggingMode
     Whether plans and applies write debug logs
+.PARAMETER VcsRepo
+    Version control repository as a hashtable with the keys of the API, for example for a GitHub App:
+    @{ identifier = "my-org/my-repo"; "github-app-installation-id" = "ghain-123" }
 .EXAMPLE
     New-TfcStack -OrganizationName "my-org" -Name "production-stack" -Description "Production infrastructure"
 .EXAMPLE
@@ -74,7 +77,10 @@ function New-TfcStack {
         [string]$AgentPoolId,
 
         [Parameter(Mandatory = $false)]
-        [bool]$DebuggingMode
+        [bool]$DebuggingMode,
+
+        [Parameter(Mandatory = $false)]
+        [hashtable]$VcsRepo
     )
 
     try {
@@ -82,6 +88,9 @@ function New-TfcStack {
 
         $data = ConvertTo-StackData -Parameters $PSBoundParameters
 
+        if ([bool]$VcsRepoIdentifier -ne [bool]$OAuthTokenId) {
+            throw "VcsRepoIdentifier and OAuthTokenId belong together. For a GitHub App, use VcsRepo"
+        }
         if ($VcsRepoIdentifier -and $OAuthTokenId) {
             $data.attributes['vcs-repo'] = @{
                 identifier = $VcsRepoIdentifier

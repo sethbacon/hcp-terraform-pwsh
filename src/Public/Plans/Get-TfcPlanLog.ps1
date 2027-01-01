@@ -27,7 +27,7 @@ function Get-TfcPlanLog {
         Initialize-TfcConnection
 
         try {
-            $response = Invoke-WebRequest -Uri $logUrl -Headers $script:TfcHeaders
+            $response = Invoke-WebRequest -Verbose:$false -Uri $logUrl -Headers $script:TfcHeaders
             return $response.Content
         }
         catch {

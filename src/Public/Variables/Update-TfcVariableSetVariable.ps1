@@ -56,9 +56,9 @@ function Update-TfcVariableSetVariable {
         }
     }
 
-    if ($Key) { $body.data.attributes.key = $Key }
-    if ($Value) { $body.data.attributes.value = $Value }
-    if ($Description) { $body.data.attributes.description = $Description }
+    if ($PSBoundParameters.ContainsKey('Key')) { $body.data.attributes.key = $Key }
+    if ($PSBoundParameters.ContainsKey('Value')) { $body.data.attributes.value = $Value }
+    if ($PSBoundParameters.ContainsKey('Description')) { $body.data.attributes.description = $Description }
     if ($Category) { $body.data.attributes.category = $Category }
     if ($PSBoundParameters.ContainsKey('Sensitive')) { $body.data.attributes.sensitive = $Sensitive }
     if ($PSBoundParameters.ContainsKey('HCL')) { $body.data.attributes.hcl = $HCL }

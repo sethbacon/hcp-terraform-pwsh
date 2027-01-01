@@ -324,6 +324,9 @@ New-TfcWorkspace -Organization "my-org" -Name "agent-workspace" -ProjectId "prj-
 # Use the execution mode of the project again
 Update-TfcWorkspace -Organization "my-org" -Name "agent-workspace" -ExecutionMode inherit
 
+# Clear a value with an empty text
+Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -Description ""
+
 # Lock / unlock a workspace
 Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -Reason "Maintenance"
 Unlock-TfcWorkspace -Organization "my-org" -Name "my-workspace"
@@ -589,6 +592,8 @@ Get-TfcWorkspace -Organization "my-org" -PageNumber 2 -PageSize 50
 ```powershell
 Get-TfcWorkspace -Organization "my-org" -Verbose
 ```
+
+`-Verbose` and `-Debug` never show your token, or the signed addresses of uploads and downloads.
 
 ## Error Handling
 

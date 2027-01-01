@@ -45,10 +45,10 @@ function Update-TfcPolicy {
         }
     }
 
-    if ($Name) { $body.data.attributes.name = $Name }
-    if ($Description) { $body.data.attributes.description = $Description }
+    if ($PSBoundParameters.ContainsKey('Name')) { $body.data.attributes.name = $Name }
+    if ($PSBoundParameters.ContainsKey('Description')) { $body.data.attributes.description = $Description }
     if ($EnforcementLevel) { $body.data.attributes."enforcement-level" = $EnforcementLevel }
-    if ($Query) { $body.data.attributes.query = $Query }
+    if ($PSBoundParameters.ContainsKey('Query')) { $body.data.attributes.query = $Query }
 
     $jsonBody = $body | ConvertTo-Json -Depth 10
 

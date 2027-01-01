@@ -42,8 +42,8 @@ function Update-TfcPolicySetParameter {
     if ($PSCmdlet.ShouldProcess("Parameter $ParameterId", "Update policy set parameter")) {
         $attributes = @{}
 
-        if ($Key) { $attributes['key'] = $Key }
-        if ($Value) { $attributes['value'] = $Value }
+        if ($PSBoundParameters.ContainsKey('Key')) { $attributes['key'] = $Key }
+        if ($PSBoundParameters.ContainsKey('Value')) { $attributes['value'] = $Value }
         if ($PSBoundParameters.ContainsKey('Sensitive')) {
             $attributes['sensitive'] = $Sensitive.IsPresent
         }

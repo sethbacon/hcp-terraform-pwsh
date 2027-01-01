@@ -28,12 +28,11 @@ function Invoke-TfcConfigurationUpload {
     $tarballPath = Resolve-Path $TarballPath
     if ($PSCmdlet.ShouldProcess("$tarballPath", "Upload configuration")) {
         Write-Verbose "Uploading configuration from: $tarballPath"
-        Write-Verbose "Upload URL: $UploadUrl"
 
         try {
             $fileBytes = [System.IO.File]::ReadAllBytes($tarballPath)
             Initialize-TfcServer
-            $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
+            $null = Invoke-RestMethod -Verbose:$false -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
             Write-Verbose "Configuration uploaded successfully"
             return $true
         }

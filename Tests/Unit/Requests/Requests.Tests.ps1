@@ -8,6 +8,7 @@ BeforeDiscovery {
             @{ name = $name; arguments = $case.arguments; request = @($case.request); body = $case.body; current = $case.current; result = $case.result }
         }
     }
+    $updates = (Get-ChildItem (Join-Path $PSScriptRoot '..' '..' '..' 'src' 'Public' '*' 'Update-Tfc*.ps1')).BaseName
 }
 
 BeforeAll {
@@ -73,6 +74,33 @@ Describe 'Requests' {
         { & $name @arguments -Confirm:$false -ErrorAction Stop } | Should -Throw '*At least one*'
 
         $sent | Should -BeNullOrEmpty
+    }
+
+    It 'New-TfcStack does not ignore <_> on its own' -ForEach 'VcsRepoIdentifier', 'OAuthTokenId' {
+        $one = @{ $_ = 'x' }
+        { New-TfcStack -OrganizationName 'my-org' -Name 's' -ProjectId 'prj-1' @one -Confirm:$false } | Should -Throw '*belong together*'
+
+        $sent | Should -BeNullOrEmpty
+    }
+
+    # An empty text clears a value. 'if ($Description)' would leave it as it was and say nothing.
+    It '<_> does not ignore an empty text' -ForEach $updates {
+        $command = Get-Command $_
+        $ignored = foreach ($parameter in $command.Parameters.Values | Where-Object { $_.ParameterType -eq [string] -and -not ($_.Attributes | Where-Object { $_ -is [ValidateSet] }) }) {
+            $set = $command.ParameterSets | Where-Object { $_.Parameters.Name -contains $parameter.Name } | Select-Object -First 1
+            if (($set.Parameters | Where-Object Name -EQ $parameter.Name).IsMandatory) { continue }
+            $values = @{ $parameter.Name = ''; Confirm = $false }
+            foreach ($other in $set.Parameters | Where-Object IsMandatory) {
+                $choice = $other.Attributes | Where-Object { $_ -is [ValidateSet] }
+                $values[$other.Name] = if ($choice) { $choice.ValidValues[0] } elseif ($other.ParameterType -eq [hashtable]) { @{ a = 'b' } } elseif ($other.ParameterType -eq [bool]) { $true } else { 'x-1' }
+            }
+            $sent.Clear()
+            $problem = ''
+            try { $null = & $command @values -ErrorAction Stop } catch { $problem = "$_" }
+            if ($problem -like '*At least one*' -or (-not $problem -and -join $sent.body -notmatch '""|null')) { $parameter.Name }
+        }
+
+        $ignored | Should -BeNullOrEmpty
     }
 
     # A function with parameter sets has no positions of its own, so scripts that leave out the names would stop working.

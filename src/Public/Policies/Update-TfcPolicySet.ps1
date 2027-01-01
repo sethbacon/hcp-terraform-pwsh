@@ -68,15 +68,15 @@ function Update-TfcPolicySet {
         }
     }
 
-    if ($Name) { $body.data.attributes.name = $Name }
-    if ($Description) { $body.data.attributes.description = $Description }
+    if ($PSBoundParameters.ContainsKey('Name')) { $body.data.attributes.name = $Name }
+    if ($PSBoundParameters.ContainsKey('Description')) { $body.data.attributes.description = $Description }
     if ($PSBoundParameters.ContainsKey('Global')) { $body.data.attributes.global = $Global }
     if ($PSBoundParameters.ContainsKey('Overridable')) { $body.data.attributes.overridable = $Overridable }
 
     if ($PSBoundParameters.ContainsKey('AgentEnabled')) { $body.data.attributes.'agent-enabled' = $AgentEnabled }
-    if ($PolicyToolVersion) { $body.data.attributes.'policy-tool-version' = $PolicyToolVersion }
+    if ($PSBoundParameters.ContainsKey('PolicyToolVersion')) { $body.data.attributes.'policy-tool-version' = $PolicyToolVersion }
     if ($VcsRepo) { $body.data.attributes.'vcs-repo' = $VcsRepo }
-    if ($PoliciesPath) { $body.data.attributes.'policies-path' = $PoliciesPath }
+    if ($PSBoundParameters.ContainsKey('PoliciesPath')) { $body.data.attributes.'policies-path' = $PoliciesPath }
     if ($TagMatchingLogic) { $body.data.attributes.'tag-selector-matching-logic' = $TagMatchingLogic }
 
     $jsonBody = $body | ConvertTo-Json -Depth 10

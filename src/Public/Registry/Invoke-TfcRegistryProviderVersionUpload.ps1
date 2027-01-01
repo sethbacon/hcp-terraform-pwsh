@@ -28,12 +28,11 @@ function Invoke-TfcRegistryProviderVersionUpload {
     $filePath = Resolve-Path $FilePath
     if ($PSCmdlet.ShouldProcess("$filePath", "Upload provider version file")) {
         Write-Verbose "Uploading provider version file from: $filePath"
-        Write-Verbose "Upload URL: $UploadUrl"
 
         try {
             $fileBytes = [System.IO.File]::ReadAllBytes($filePath)
             Initialize-TfcServer
-            $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
+            $null = Invoke-RestMethod -Verbose:$false -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
             Write-Verbose "Provider version file uploaded successfully"
             return $true
         }

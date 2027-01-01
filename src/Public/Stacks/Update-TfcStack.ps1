@@ -52,6 +52,7 @@ function Update-TfcStack {
         [string]$Description,
 
         [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
         [string]$ProjectId,
 
         [Parameter(Mandatory = $false)]
@@ -71,6 +72,7 @@ function Update-TfcStack {
         [string]$ExecutionMode,
 
         [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
         [string]$AgentPoolId,
 
         [Parameter(Mandatory = $false)]

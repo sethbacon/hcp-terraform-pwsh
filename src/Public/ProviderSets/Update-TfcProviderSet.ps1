@@ -61,10 +61,10 @@ function Update-TfcProviderSet {
     )
 
     $attributes = @{}
-    if ($Name) { $attributes['name'] = $Name }
+    if ($PSBoundParameters.ContainsKey('Name')) { $attributes['name'] = $Name }
     if ($PSBoundParameters.ContainsKey('Description')) { $attributes['description'] = $Description }
-    if ($ProviderSource) { $attributes['provider-source'] = $ProviderSource }
-    if ($Configuration) { $attributes['configuration-hcl'] = $Configuration }
+    if ($PSBoundParameters.ContainsKey('ProviderSource')) { $attributes['provider-source'] = $ProviderSource }
+    if ($PSBoundParameters.ContainsKey('Configuration')) { $attributes['configuration-hcl'] = $Configuration }
     if ($PSBoundParameters.ContainsKey('Global')) { $attributes['global'] = $Global }
     if ($PSBoundParameters.ContainsKey('Priority')) { $attributes['priority'] = $Priority }
 

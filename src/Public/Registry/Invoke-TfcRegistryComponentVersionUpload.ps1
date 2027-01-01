@@ -25,7 +25,7 @@ function Invoke-TfcRegistryComponentVersionUpload {
 
     if ($PSCmdlet.ShouldProcess("$path", "Upload component configuration version")) {
         Initialize-TfcServer
-        $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body ([System.IO.File]::ReadAllBytes($path)) -ContentType 'application/octet-stream'
+        $null = Invoke-RestMethod -Verbose:$false -Uri $UploadUrl -Method PUT -Body ([System.IO.File]::ReadAllBytes($path)) -ContentType 'application/octet-stream'
         return $true
     }
 }

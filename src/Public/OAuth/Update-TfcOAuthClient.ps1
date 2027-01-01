@@ -59,12 +59,12 @@ function Update-TfcOAuthClient {
     if ($PSCmdlet.ShouldProcess("OAuth Client $OAuthClientId", "Update OAuth client")) {
         $attributes = @{}
 
-        if ($Name) { $attributes['name'] = $Name }
-        if ($Key) { $attributes['key'] = $Key }
-        if ($Secret) { $attributes['secret'] = $Secret }
-        if ($OAuthTokenString) { $attributes['oauth-token-string'] = $OAuthTokenString }
-        if ($RsaPublicKey) { $attributes['rsa-public-key'] = $RsaPublicKey }
-        if ($AdoOrganizationName) { $attributes['ado-org-name'] = $AdoOrganizationName }
+        if ($PSBoundParameters.ContainsKey('Name')) { $attributes['name'] = $Name }
+        if ($PSBoundParameters.ContainsKey('Key')) { $attributes['key'] = $Key }
+        if ($PSBoundParameters.ContainsKey('Secret')) { $attributes['secret'] = $Secret }
+        if ($PSBoundParameters.ContainsKey('OAuthTokenString')) { $attributes['oauth-token-string'] = $OAuthTokenString }
+        if ($PSBoundParameters.ContainsKey('RsaPublicKey')) { $attributes['rsa-public-key'] = $RsaPublicKey }
+        if ($PSBoundParameters.ContainsKey('AdoOrganizationName')) { $attributes['ado-org-name'] = $AdoOrganizationName }
         if ($PSBoundParameters.ContainsKey('OrganizationScoped')) { $attributes['organization-scoped'] = $OrganizationScoped }
 
         $body = @{

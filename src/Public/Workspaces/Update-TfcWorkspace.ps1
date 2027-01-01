@@ -90,6 +90,7 @@ function Update-TfcWorkspace {
         [hashtable]$VcsRepo,
 
         [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
         [string]$ProjectId,
 
         [Parameter(Mandatory = $false)]
@@ -133,10 +134,10 @@ function Update-TfcWorkspace {
 
     $attributes = ConvertTo-WorkspaceAttribute -Parameters $PSBoundParameters
 
-    if ($NewName) { $attributes['name'] = $NewName }
-    if ($TerraformVersion) { $attributes['terraform-version'] = $TerraformVersion }
-    if ($WorkingDirectory) { $attributes['working-directory'] = $WorkingDirectory }
-    if ($Description) { $attributes['description'] = $Description }
+    if ($PSBoundParameters.ContainsKey('NewName')) { $attributes['name'] = $NewName }
+    if ($PSBoundParameters.ContainsKey('TerraformVersion')) { $attributes['terraform-version'] = $TerraformVersion }
+    if ($PSBoundParameters.ContainsKey('WorkingDirectory')) { $attributes['working-directory'] = $WorkingDirectory }
+    if ($PSBoundParameters.ContainsKey('Description')) { $attributes['description'] = $Description }
     if ($PSBoundParameters.ContainsKey('AutoApply')) { $attributes['auto-apply'] = $AutoApply }
 
     if ($VcsRepo) { $attributes['vcs-repo'] = $VcsRepo }

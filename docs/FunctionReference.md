@@ -6455,6 +6455,7 @@ New-TfcSSHKey -Organization "my-org" -Name "GitHub Key" -Value $sshKey
 - **ExecutionMode** (string): Where Terraform runs: 'remote' or 'agent'. With 'inherit' the Stack uses the mode and the agent pool of its project
 - **AgentPoolId** (string): The ID of the agent pool, for the execution mode 'agent'
 - **DebuggingMode** (bool): Whether plans and applies write debug logs
+- **VcsRepo** (hashtable): Version control repository as a hashtable with the keys of the API, for example for a GitHub App: @{ identifier = "my-org/my-repo"; "github-app-installation-id" = "ghain-123" }
 
 **Examples:**
 

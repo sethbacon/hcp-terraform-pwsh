@@ -38,7 +38,7 @@ function Get-TfcStateFile {
 
     # Download the state file
     Initialize-TfcConnection
-    $request = @{ Uri = $downloadUrl; Authentication = 'Bearer'; Token = $script:TfcToken; ErrorAction = 'Stop' }
+    $request = @{ Uri = $downloadUrl; Authentication = 'Bearer'; Token = $script:TfcToken; ErrorAction = 'Stop'; Verbose = $false }
 
     if ($OutputPath) {
         Invoke-WebRequest @request -OutFile $OutputPath

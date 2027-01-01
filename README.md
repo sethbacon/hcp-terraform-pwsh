@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **397 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **405 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -91,7 +91,7 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 ## Available Functions
 
-**397 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**405 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 ### Account & User Management (19)
 
@@ -195,9 +195,9 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `Get-TfcAssessmentResult`, `Get-TfcAssessmentResultDetails`, `Get-TfcAssessmentResultJsonOutput`, `Get-TfcAssessmentResultJsonSchema`, `Get-TfcAssessmentResultLog`
 
-### Change Requests (3)
+### Change Requests (4)
 
-`Get-TfcChangeRequest`, `Get-TfcChangeRequestDetails`, `New-TfcChangeRequest`
+`Get-TfcChangeRequest`, `Get-TfcChangeRequestDetails`, `New-TfcChangeRequest`, `Close-TfcChangeRequest`
 
 ### No-Code Provisioning (8)
 
@@ -231,9 +231,13 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `New-TfcQuery`, `Get-TfcQuery`, `Get-TfcQueryDetails`, `Stop-TfcQuery`
 
-### Additional (6)
+### Explorer (8)
 
-`Get-TfcVCSEvent`, `Get-TfcGitHubAppInstallation`, `Get-TfcGitHubAppInstallationDetails`, `Get-TfcGroupMemberRole`, `Get-TfcGroupMemberRoleDetails`, `Invoke-TfcExplorerQuery`
+`Invoke-TfcExplorerQuery`, `Export-TfcExplorerQuery`, `Get-TfcExplorerView`, `Get-TfcExplorerViewDetails`, `New-TfcExplorerView`, `Update-TfcExplorerView`, `Remove-TfcExplorerView`, `Invoke-TfcExplorerView`
+
+### Additional (5)
+
+`Get-TfcVCSEvent`, `Get-TfcGitHubAppInstallation`, `Get-TfcGitHubAppInstallationDetails`, `Get-TfcGroupMemberRole`, `Get-TfcGroupMemberRoleDetails`
 
 ## Examples
 
@@ -457,6 +461,15 @@ Stop-TfcQuery -QueryId $query.data.id
 # Workspaces whose name contains "prod"
 Invoke-TfcExplorerQuery -Organization "my-org" -Type "workspaces" `
     -Filter @{ Field = "workspace_name"; Operator = "contains"; Value = "prod" }
+
+# The same as a CSV file, with two of the columns
+Export-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -OutputPath "./prod.csv" `
+    -Filter @{ Field = "workspace_name"; Operator = "contains"; Value = "prod" } -Field "workspace_name", "drifted"
+
+# Save a query under a name and run it again later
+$view = New-TfcExplorerView -Organization "my-org" -Name "Drifted workspaces" -Type "workspaces" `
+    -Filter @{ Field = "drifted"; Operator = "is"; Value = "true" }
+Invoke-TfcExplorerView -Organization "my-org" -ViewId $view.data.id -AllPages
 ```
 
 ### Pagination

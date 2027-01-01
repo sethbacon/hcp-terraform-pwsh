@@ -11,6 +11,7 @@
     The view to query: 'workspaces', 'tf_versions', 'providers' or 'modules'
 .PARAMETER Filter
     Optional filters, each a hashtable with the keys Field, Operator and Value. A row must match all of them.
+    The operator is_within needs two values.
 .PARAMETER Sort
     Optional field to sort by; a leading hyphen reverses the order
 .PARAMETER Field
@@ -19,6 +20,8 @@
     Switch to retrieve all pages of results
 .EXAMPLE
     Invoke-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -Filter @{ Field = "workspace_name"; Operator = "contains"; Value = "prod" }
+.EXAMPLE
+    Invoke-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -Filter @{ Field = "workspace_created_at"; Operator = "is_within"; Value = "2026-01-01", "2026-02-01" }
 .EXAMPLE
     Invoke-TfcExplorerQuery -Organization "my-org" -Type "providers" -Sort "-workspace_count" -AllPages
 .OUTPUTS
@@ -46,13 +49,7 @@ function Invoke-TfcExplorerQuery {
         [switch]$AllPages
     )
 
-    $uri = "/organizations/$Organization/explorer?type=$Type"
-    if ($Sort) { $uri += "&sort=$([uri]::EscapeDataString($Sort))" }
-    if ($Field) { $uri += "&fields=$([uri]::EscapeDataString($Field -join ','))" }
-    for ($i = 0; $i -lt $Filter.Count; $i++) {
-        $name = "filter[$i][$($Filter[$i].Field)][$($Filter[$i].Operator)][0]"
-        $uri += "&$([uri]::EscapeDataString($name))=$([uri]::EscapeDataString("$($Filter[$i].Value)"))"
-    }
+    $uri = "/organizations/$Organization/explorer?$(Get-ExplorerQueryString -Type $Type -Filter $Filter -Sort $Sort -Field $Field)"
 
     Write-Verbose "Querying the explorer of organization '$Organization' for $Type"
     return Invoke-TfcApi -Uri $uri -AllPages:$AllPages

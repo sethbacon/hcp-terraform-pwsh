@@ -344,6 +344,9 @@ Get-TfcWorkspaceVariable -WorkspaceId "ws-1234567890abcdef"
 # Set a Terraform variable
 Set-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "region" -Value "us-east-1" -Category "terraform"
 
+# HCP Terraform evaluates ${ and %{ in a Terraform variable. Write $${ and %%{ to keep them as text
+Set-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "pattern" -Value 'logs-$${name}' -Category "terraform"
+
 # Set a sensitive environment variable
 Set-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "API_KEY" -Value "secret" -Category "env" -Sensitive
 

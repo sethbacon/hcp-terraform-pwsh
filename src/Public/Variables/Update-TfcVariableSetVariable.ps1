@@ -46,6 +46,8 @@ function Update-TfcVariableSetVariable {
 
     Initialize-TfcConnection
 
+    Write-VariableTextWarning -Name $(if ($Key) { $Key } else { $VariableId }) -Value $Value -Category $Category -Hcl $HCL
+
     $body = @{
         data = @{
             type = "vars"

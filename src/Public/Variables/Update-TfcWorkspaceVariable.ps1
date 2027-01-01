@@ -52,6 +52,8 @@ function Update-TfcWorkspaceVariable {
         throw "Invalid workspace ID format. Expected format: ws-xxxxxxxxxx"
     }
 
+    Write-VariableTextWarning -Name $Key -Value $Value -Category $Category -Hcl $HCL.IsPresent
+
     # First, get the variable ID
     $vars = Get-TfcWorkspaceVariable -WorkspaceId $WorkspaceId
     $variable = $vars.data | Where-Object { $_.attributes.key -eq $Key }

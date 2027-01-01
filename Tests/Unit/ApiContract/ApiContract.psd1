@@ -65,10 +65,11 @@
         'POST /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars'                             = 'private-registry/modules/tests'
         'DELETE /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}'                        = 'private-registry/modules/tests'
         'PATCH /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}'                         = 'private-registry/modules/tests'
-        'GET /projects/{}/tag-bindings'                                                                   = 'go-tfe'
+        'GET /plans/{}/sanitized-plan'                                                                    = 'plans'
         'PATCH /projects/{}/tag-bindings'                                                                 = 'go-tfe'
         'DELETE /reserved-tag-keys/{}'                                                                    = 'go-tfe'
         'PATCH /reserved-tag-keys/{}'                                                                     = 'go-tfe'
+        'GET /runs/{}/plan/sanitized-plan'                                                                = 'plans'
         'GET /runs/{}/run-events'                                                                         = 'go-tfe'
         'GET /stack-configurations/{}/source-bundle'                                                      = 'stacks/configurations'
         'POST /tags/{}/relationships/workspaces'                                                          = 'organization-tags'
@@ -104,6 +105,8 @@
         'POST /tags/{}/relationships/workspaces' = @{ keys = @('data'); data = 'array' }
 
         # The documentation and go-tfe send the ID of the key as the attribute 'id' of a workspace.
+        # The service also takes the name of a tag in place of its ID, as the documentation says.
+        'DELETE /workspaces/{}/relationships/tags' = @{ keys = @('data'); data = 'array'; attributes = @('name') }
         'PATCH /workspaces/{}/relationships/ssh-key' = @{ keys = @('data'); data = 'object'; attributes = @('id') }
     }
 

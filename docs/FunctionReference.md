@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 346 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 363 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -107,6 +107,26 @@ Add-TfcPolicySetPolicy -PolicySetId "polset-123" -PolicyIds @("pol-1", "pol-2")
 
 ```powershell
 Add-TfcProjectTeamAccess -ProjectId "prj-abc123" -TeamId "team-xyz789" -Access "read"
+```
+
+---
+
+## Add-TfcRemoteStateConsumer
+
+**Synopsis:** Lets other workspaces read the state of a workspace
+
+**Description:** Adds remote state consumers to a workspace and keeps the existing ones. The workspace must not share its state with the
+whole organization.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+- **ConsumerWorkspaceIds** (string[]): The IDs of the workspaces that may read the state
+
+**Examples:**
+
+```powershell
+Add-TfcRemoteStateConsumer -WorkspaceId "ws-123" -ConsumerWorkspaceIds "ws-456", "ws-789"
 ```
 
 ---
@@ -878,6 +898,29 @@ Get-TfcCurrentStateVersion -WorkspaceId "ws-123"
 
 ```powershell
 Get-TfcCurrentStateVersion -WorkspaceId "ws-123" -OutputPath "./terraform.tfstate"
+```
+
+---
+
+## Get-TfcCurrentStateVersionOutput
+
+**Synopsis:** Gets the outputs of a workspace
+
+**Description:** Retrieves the output values in the current state of a workspace. It needs no permission to read the state, and returns
+sensitive values as null.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+
+**Examples:**
+
+```powershell
+Get-TfcCurrentStateVersionOutput -WorkspaceId "ws-123"
+```
+
+```powershell
+(Get-TfcCurrentStateVersionOutput -WorkspaceId "ws-123").data.attributes | Select-Object name, value
 ```
 
 ---
@@ -1684,11 +1727,16 @@ Get-TfcPlanExport -PlanExportId "pe-abc123" -OutputPath "./plan-export.tar.gz"
 **Parameters:**
 
 - **PlanId** (string): The plan ID
+- **RunId** (string): The ID of the run, in place of the one of the plan
 
 **Examples:**
 
 ```powershell
 Get-TfcPlanJson -PlanId "plan-abc123"
+```
+
+```powershell
+Get-TfcPlanJson -RunId "run-abc123"
 ```
 
 ---
@@ -1707,6 +1755,30 @@ Get-TfcPlanJson -PlanId "plan-abc123"
 
 ```powershell
 Get-TfcPlanLog -PlanId "plan-abc123"
+```
+
+---
+
+## Get-TfcPlanSanitized
+
+**Synopsis:** Gets a plan as JSON without its sensitive values
+
+**Description:** Retrieves the JSON plan that HCP Terraform makes without the sensitive values. Only workspaces that encrypt their data with a
+key of the organization (HYOK) have one. Get-TfcPlanJson retrieves the full one.
+
+**Parameters:**
+
+- **PlanId** (string): The ID of the plan
+- **RunId** (string): The ID of the run, in place of the one of the plan
+
+**Examples:**
+
+```powershell
+Get-TfcPlanSanitized -PlanId "plan-123"
+```
+
+```powershell
+Get-TfcPlanSanitized -RunId "run-123"
 ```
 
 ---
@@ -2298,6 +2370,26 @@ Get-TfcRegistryProviderVersionDetails -OrganizationName "my-org" -RegistryName "
 
 ---
 
+## Get-TfcRemoteStateConsumer
+
+**Synopsis:** Lists the workspaces that may read the state of a workspace
+
+**Description:** Retrieves the remote state consumers of a workspace. A workspace that shares its state with the whole organization
+has every other workspace as a consumer.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRemoteStateConsumer -WorkspaceId "ws-123"
+```
+
+---
+
 ## Get-TfcReservedTagKey
 
 **Synopsis:** Gets reserved tag keys
@@ -2410,6 +2502,26 @@ Get-TfcRunTask -Organization "my-org"
 
 ---
 
+## Get-TfcRunTaskConfig
+
+**Synopsis:** Lists the run task configurations of a project
+
+**Description:** Retrieves the configurations that attach run tasks to a project.
+
+**Parameters:**
+
+- **Organization** (string): The name of the organization
+- **ProjectId** (string): The ID of the project
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRunTaskConfig -Organization "my-org" -ProjectId "prj-123"
+```
+
+---
+
 ## Get-TfcRunTaskDetails
 
 **Synopsis:** Gets details of a run task
@@ -2460,6 +2572,24 @@ Get-TfcRunTaskResultDetails -TaskResultId taskrs-abc123
 
 ```powershell
 Get-TfcRunTaskStage -RunId "run-123"
+```
+
+---
+
+## Get-TfcRunTaskStageDetails
+
+**Synopsis:** Gets one task stage
+
+**Description:** Retrieves a stage of a run in which run tasks or policies run, with its status and the IDs of its results.
+
+**Parameters:**
+
+- **TaskStageId** (string): The ID of the task stage (format: ts-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcRunTaskStageDetails -TaskStageId "ts-123"
 ```
 
 ---
@@ -3148,6 +3278,24 @@ Get-TfcWorkspace -Organization "my-org" -AllPages
 
 ---
 
+## Get-TfcWorkspaceEffectiveTagBinding
+
+**Synopsis:** Lists the key-value tags that apply to a workspace
+
+**Description:** Retrieves the tags with a key and a value of the workspace, with those that it inherits from its project.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+
+**Examples:**
+
+```powershell
+Get-TfcWorkspaceEffectiveTagBinding -WorkspaceId "ws-123"
+```
+
+---
+
 ## Get-TfcWorkspaceResource
 
 **Synopsis:** Gets workspace resources
@@ -3184,6 +3332,25 @@ Get-TfcWorkspaceRunTask -WorkspaceId "ws-123"
 
 ---
 
+## Get-TfcWorkspaceRunTaskDetails
+
+**Synopsis:** Gets one run task of a workspace
+
+**Description:** Retrieves how a run task is attached to a workspace: its stages and its enforcement level.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+- **WorkspaceTaskId** (string): The ID of the workspace task (format: wstask-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcWorkspaceRunTaskDetails -WorkspaceId "ws-123" -WorkspaceTaskId "wstask-456"
+```
+
+---
+
 ## Get-TfcWorkspaceTag
 
 **Synopsis:** Gets tags from a workspace
@@ -3194,11 +3361,35 @@ Get-TfcWorkspaceRunTask -WorkspaceId "ws-123"
 
 - **Organization** (string): The organization name
 - **Workspace** (string): The workspace name
+- **WorkspaceId** (string): The ID of the workspace, in place of its organization and name
 
 **Examples:**
 
 ```powershell
 Get-TfcWorkspaceTag -Organization "my-org" -Workspace "my-workspace"
+```
+
+```powershell
+Get-TfcWorkspaceTag -WorkspaceId "ws-abc123"
+```
+
+---
+
+## Get-TfcWorkspaceTagBinding
+
+**Synopsis:** Lists the key-value tags of a workspace
+
+**Description:** Retrieves the tags with a key and a value that are set on the workspace itself. Get-TfcWorkspaceEffectiveTagBinding also
+returns those that the workspace inherits from its project.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+
+**Examples:**
+
+```powershell
+Get-TfcWorkspaceTagBinding -WorkspaceId "ws-123"
 ```
 
 ---
@@ -4344,6 +4535,34 @@ New-TfcRunTask -Organization "my-org" -Name "private-scan" -Url "https://interna
 
 ---
 
+## New-TfcRunTaskConfig
+
+**Synopsis:** Attaches a run task to an organization or to projects
+
+**Description:** Creates a run task configuration. The run task then applies to every workspace of the organization, or to every workspace
+in the given projects. Add-TfcWorkspaceRunTask attaches a run task to one workspace.
+
+**Parameters:**
+
+- **Organization** (string): The name of the organization
+- **RunTaskId** (string): The ID of the run task (format: task-xxxxx)
+- **EnforcementLevel** (string): What happens when the run task fails: advisory shows a warning, mandatory stops the run
+- **Stages** (string[]): The stages in which the run task starts
+- **Global** (switch): Apply the run task to every workspace of the organization
+- **ProjectIds** (string[]): Apply the run task to the workspaces of the projects with these IDs
+
+**Examples:**
+
+```powershell
+New-TfcRunTaskConfig -Organization "my-org" -RunTaskId "task-123" -EnforcementLevel advisory -Global
+```
+
+```powershell
+New-TfcRunTaskConfig -Organization "my-org" -RunTaskId "task-123" -EnforcementLevel mandatory -Stages pre_plan, post_plan -ProjectIds "prj-123"
+```
+
+---
+
 ## New-TfcRunTrigger
 
 **Synopsis:** Creates a run trigger
@@ -5259,6 +5478,25 @@ Remove-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "priv
 
 ---
 
+## Remove-TfcRemoteStateConsumer
+
+**Synopsis:** Stops other workspaces from reading the state of a workspace
+
+**Description:** Removes remote state consumers from a workspace. The workspace must not share its state with the whole organization.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+- **ConsumerWorkspaceIds** (string[]): The IDs of the workspaces that may no longer read the state
+
+**Examples:**
+
+```powershell
+Remove-TfcRemoteStateConsumer -WorkspaceId "ws-123" -ConsumerWorkspaceIds "ws-456"
+```
+
+---
+
 ## Remove-TfcReservedTagKey
 
 **Synopsis:** Deletes a reserved tag key
@@ -5291,6 +5529,24 @@ Remove-TfcReservedTagKey -ReservedTagId "rtag-abc123"
 
 ```powershell
 Remove-TfcRunTask -RunTaskId "task-abc123"
+```
+
+---
+
+## Remove-TfcRunTaskConfig
+
+**Synopsis:** Detaches a run task from an organization or from projects
+
+**Description:** Deletes a run task configuration. The run task itself stays.
+
+**Parameters:**
+
+- **TaskConfigId** (string): The ID of the run task configuration (format: taskcfg-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcRunTaskConfig -TaskConfigId "taskcfg-123"
 ```
 
 ---
@@ -5582,7 +5838,8 @@ Remove-TfcWorkspaceRunTask -WorkspaceId "ws-123" -WorkspaceTaskId "wstask-abc123
 
 **Synopsis:** Safely removes a workspace after verifying it has no managed resources
 
-**Description:** Deletes a workspace only after confirming it has no managed resources in state.
+**Description:** Deletes a workspace only after confirming it has no managed resources in state. HCP Terraform checks this
+again when it deletes the workspace.
 This prevents accidental deletion of workspaces managing active infrastructure.
 
 **Parameters:**
@@ -5599,6 +5856,27 @@ Remove-TfcWorkspaceSafely -Organization "my-org" -WorkspaceName "test-workspace"
 
 ```powershell
 Remove-TfcWorkspaceSafely -Organization "my-org" -WorkspaceName "test-workspace" -Force
+```
+
+---
+
+## Remove-TfcWorkspaceTag
+
+**Synopsis:** Removes tags from a workspace
+
+**Description:** Removes tags that have a name only from a workspace. Remove tags that have a key and a value with
+Set-TfcWorkspaceTagBinding -Replace. HCP Terraform deletes a tag that no workspace uses any more.
+
+**Parameters:**
+
+- **Organization** (string): The name of the organization
+- **Workspace** (string): The name of the workspace
+- **Tags** (string[]): The names of the tags to remove
+
+**Examples:**
+
+```powershell
+Remove-TfcWorkspaceTag -Organization "my-org" -Workspace "my-workspace" -Tags "old", "unused"
 ```
 
 ---
@@ -5739,12 +6017,17 @@ Revoke-TfcHYOKKeyVersion -KeyVersionId "hyokkv-abc123"
 **Parameters:**
 
 - **ConfigurationVersionId** (string): The configuration version ID
+- **RunId** (string): The ID of a run, in place of the one of the configuration version that it uses
 - **OutputPath** (string): The path where the configuration tarball will be saved
 
 **Examples:**
 
 ```powershell
 Save-TfcConfigurationVersion -ConfigurationVersionId "cv-abc123" -OutputPath "./config.tar.gz"
+```
+
+```powershell
+Save-TfcConfigurationVersion -RunId "run-abc123" -OutputPath "./config.tar.gz"
 ```
 
 ---
@@ -5848,17 +6131,66 @@ Set-TfcPolicySetWorkspace -PolicySetId "polset-123" -WorkspaceIds @("ws-1", "ws-
 
 **Synopsis:** Sets tag bindings for a project
 
-**Description:** Creates or updates tag bindings for a project. Each tag binding is a key-value pair.
+**Description:** Creates or updates tag bindings for a project. Each tag binding is a key-value pair. Other tags stay, unless -Replace is
+given.
 
 **Parameters:**
 
 - **ProjectId** (string): The project ID
-- **TagBindings** (hashtable[]): Array of hashtables with 'key' and 'value' properties representing tag bindings
+- **TagBindings** (hashtable[]): Array of hashtables with 'key' and 'value' properties representing tag bindings. With -Replace it may be an empty list, which removes all tags
+- **Replace** (switch): Remove the tags of the project that are not in TagBindings
 
 **Examples:**
 
 ```powershell
 Set-TfcProjectTagBinding -ProjectId "prj-abc123" -TagBindings @(@{key="env"; value="production"}, @{key="team"; value="platform"})
+```
+
+```powershell
+Set-TfcProjectTagBinding -ProjectId "prj-abc123" -TagBindings @() -Replace
+```
+
+---
+
+## Set-TfcRemoteStateConsumer
+
+**Synopsis:** Replaces the workspaces that may read the state of a workspace
+
+**Description:** Sets the remote state consumers of a workspace to exactly the given workspaces. An empty list removes all of them. The
+workspace must not share its state with the whole organization.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+- **ConsumerWorkspaceIds** (string[]): The IDs of the workspaces that may read the state, or an empty list
+
+**Examples:**
+
+```powershell
+Set-TfcRemoteStateConsumer -WorkspaceId "ws-123" -ConsumerWorkspaceIds "ws-456"
+```
+
+```powershell
+Set-TfcRemoteStateConsumer -WorkspaceId "ws-123" -ConsumerWorkspaceIds @()
+```
+
+---
+
+## Set-TfcRunTaskStageOverride
+
+**Synopsis:** Overrides a failed task stage
+
+**Description:** Lets a run go on whose task stage waits for an override, such as after a failed policy that may be overridden. The status of
+the stage is then awaiting_override.
+
+**Parameters:**
+
+- **TaskStageId** (string): The ID of the task stage (format: ts-xxxxx)
+
+**Examples:**
+
+```powershell
+Set-TfcRunTaskStageOverride -TaskStageId "ts-123"
 ```
 
 ---
@@ -5961,6 +6293,31 @@ Set-TfcWorkspaceTag -Organization "my-org" -Workspace "my-workspace" -Tags @("en
 
 ```powershell
 Set-TfcWorkspaceTag -Organization "my-org" -Workspace "my-workspace" -Tags @("new-tag") -Replace
+```
+
+---
+
+## Set-TfcWorkspaceTagBinding
+
+**Synopsis:** Sets key-value tags of a workspace
+
+**Description:** Adds tags with a key and a value to a workspace, and changes the value of those that exist. Other tags stay, unless
+-Replace is given. A workspace can have 10 tags of its own.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace
+- **TagBindings** (hashtable[]): The tags, each a hashtable with key and value. With -Replace it may be an empty list, which removes all tags
+- **Replace** (switch): Remove the tags of the workspace that are not in TagBindings
+
+**Examples:**
+
+```powershell
+Set-TfcWorkspaceTagBinding -WorkspaceId "ws-123" -TagBindings @{ key = "env"; value = "production" }
+```
+
+```powershell
+Set-TfcWorkspaceTagBinding -WorkspaceId "ws-123" -TagBindings @() -Replace
 ```
 
 ---
@@ -6085,6 +6442,7 @@ Show-TfcTeamToken -TeamId "team-123"
 
 - **Organization** (string): The name of the organization
 - **WorkspaceName** (string): The name of the workspace
+- **WorkspaceId** (string): The ID of the workspace, in place of its organization and name
 - **Include** (string[]): Optional array of relationships to include (current-run, outputs, readme, etc.)
 
 **Examples:**
@@ -6095,6 +6453,10 @@ Show-TfcWorkspace -Organization "my-org" -WorkspaceName "my-workspace"
 
 ```powershell
 Show-TfcWorkspace -Organization "my-org" -WorkspaceName "my-workspace" -Include @('current-run', 'outputs')
+```
+
+```powershell
+Show-TfcWorkspace -WorkspaceId "ws-abc123"
 ```
 
 ---
@@ -6843,6 +7205,32 @@ Update-TfcRunTask -RunTaskId "task-abc123" -Enabled $false
 
 ```powershell
 Update-TfcRunTask -RunTaskId "task-abc123" -AgentPoolId "apool-xyz789"
+```
+
+---
+
+## Update-TfcRunTaskConfig
+
+**Synopsis:** Changes a run task configuration
+
+**Description:** Changes when a run task starts, what happens when it fails, or where it applies. What is not given stays as it is.
+
+**Parameters:**
+
+- **TaskConfigId** (string): The ID of the run task configuration (format: taskcfg-xxxxx)
+- **EnforcementLevel** (string): What happens when the run task fails: advisory shows a warning, mandatory stops the run
+- **Stages** (string[]): The stages in which the run task starts, in place of the existing ones
+- **Global** (switch): Apply the run task to every workspace of the organization
+- **ProjectIds** (string[]): Apply the run task to the workspaces of the projects with these IDs, in place of the existing ones
+
+**Examples:**
+
+```powershell
+Update-TfcRunTaskConfig -TaskConfigId "taskcfg-123" -EnforcementLevel mandatory
+```
+
+```powershell
+Update-TfcRunTaskConfig -TaskConfigId "taskcfg-123" -ProjectIds "prj-123", "prj-456"
 ```
 
 ---

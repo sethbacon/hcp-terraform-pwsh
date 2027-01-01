@@ -41,5 +41,14 @@ Describe 'Get-TfcWorkspaceTag' {
 
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -eq '/workspaces/ws-abc123/relationships/tags' }
         }
+
+        It 'Should read the tags of a workspace by its ID' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith { return @{ data = @(@{ id = 'tag-1' }) } }
+
+            (Get-TfcWorkspaceTag -WorkspaceId 'ws-9').id | Should -Be 'tag-1'
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -eq '/workspaces/ws-9/relationships/tags' }
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly
+        }
     }
 }

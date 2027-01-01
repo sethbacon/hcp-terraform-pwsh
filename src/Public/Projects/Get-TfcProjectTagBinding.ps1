@@ -20,5 +20,5 @@ function Get-TfcProjectTagBinding {
     Initialize-TfcConnection
 
     Write-Verbose "Getting tag bindings for project: $ProjectId"
-    return Invoke-TfcApi -Uri "/projects/$ProjectId/tag-bindings" -Method GET
+    return Invoke-TfcApi -Uri "/projects/$ProjectId/relationships/tag-bindings" -Method GET
 }

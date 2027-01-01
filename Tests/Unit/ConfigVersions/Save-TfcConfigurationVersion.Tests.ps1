@@ -32,4 +32,14 @@ Describe 'Save-TfcConfigurationVersion' {
             $verboseOutput | Should -Not -BeNullOrEmpty
         }
     }
+
+    Context 'API Interaction' {
+        It 'Should download <address>' -ForEach @(
+            @{ arguments = @{ ConfigurationVersionId = 'cv-1' }; address = '/configuration-versions/cv-1/download' }
+            @{ arguments = @{ RunId = 'run-1' }; address = '/runs/run-1/configuration-version/download' }
+        ) {
+            $null = Save-TfcConfigurationVersion @arguments -OutputPath './config.tar.gz'
+            Should -Invoke Invoke-WebRequest -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -eq "https://app.terraform.io/api/v2$address" -and $OutFile -eq './config.tar.gz' }
+        }
+    }
 }

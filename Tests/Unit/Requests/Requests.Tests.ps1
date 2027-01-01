@@ -1,0 +1,73 @@
+# Runs the functions of Requests.psd1 and compares what they send with the request that is written there.
+# Tests/Unit/ApiContract shows that the API has such a request, this shows that the arguments end up in it.
+
+BeforeDiscovery {
+    $functions = Import-PowerShellDataFile (Join-Path $PSScriptRoot 'Requests.psd1')
+    $cases = foreach ($name in $functions.Keys) {
+        foreach ($case in $functions[$name]) {
+            @{ name = $name; arguments = $case.arguments; request = @($case.request); body = $case.body; current = $case.current; result = $case.result }
+        }
+    }
+}
+
+BeforeAll {
+    Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'Output' 'TerraformCloud' 'TerraformCloud.psd1') -Force
+    $savedToken = $env:TFE_TOKEN
+    $env:TFE_TOKEN = 'test-token-12345'
+
+    # Hashtables have no fixed order, so both sides are compared with sorted keys.
+    function ConvertTo-Sorted($Value) {
+        if ($Value -is [System.Collections.IDictionary]) {
+            $sorted = [ordered]@{}
+            foreach ($key in $Value.Keys | Sort-Object) { $sorted[$key] = ConvertTo-Sorted $Value[$key] }
+            return $sorted
+        }
+        if ($Value -is [System.Collections.IList]) { return , @($Value | ForEach-Object { ConvertTo-Sorted $_ }) }
+        return $Value
+    }
+    function Format-Json([string]$Json) {
+        if ($Json) { ConvertTo-Json (ConvertTo-Sorted ($Json | ConvertFrom-Json -AsHashtable -NoEnumerate)) -Depth 20 -Compress }
+    }
+}
+
+AfterAll {
+    $env:TFE_TOKEN = $savedToken
+    Remove-Module TerraformCloud -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'Requests' {
+    BeforeEach {
+        $sent = [System.Collections.Generic.List[object]]::new()
+        Mock Invoke-TfcApi -ModuleName TerraformCloud {
+            # $Body without this would be the variable of the function under test when the request has no body.
+            $given = $PesterBoundParameters
+            $sent.Add([pscustomobject]@{
+                    request = "$($given.Method ?? 'GET') $($given.Uri)$(if ($given.AllPages) { ' (all pages)' })"
+                    body    = $given.Body
+                })
+            if ($current -and -not $given.Method) { @{ data = $current } } else { @{ data = @{ id = 'x-answer' } } }
+        }
+    }
+
+    It '<name> sends <request>' -ForEach $cases {
+        $confirm = if ((Get-Command $name).Parameters.ContainsKey('Confirm')) { @{ Confirm = $false } } else { @{} }
+        $answer = & $name @arguments @confirm
+
+        $sent.request | Should -Be $request
+        Format-Json (-join $sent.body) | Should -Be (Format-Json $body)
+        if ($result) { $answer | Should -BeTrue } else { $answer.data.id | Should -Be 'x-answer' }
+    }
+
+    It '<name> changes nothing with -WhatIf' -ForEach ($cases | Where-Object { $_.request[-1] -notlike 'GET *' -or $_.request.Count -gt 1 } | Sort-Object { $_.name } -Unique) {
+        $null = & $name @arguments -WhatIf
+
+        $sent | Where-Object request -notlike 'GET *' | Should -BeNullOrEmpty
+    }
+
+    It '<_> does not take an empty list for a request to remove all tags' -ForEach 'Set-TfcWorkspaceTagBinding', 'Set-TfcProjectTagBinding' {
+        $id = if ($_ -like '*Workspace*') { @{ WorkspaceId = 'ws-1' } } else { @{ ProjectId = 'prj-1' } }
+        { & $_ @id -TagBindings @() -Confirm:$false } | Should -Throw '*-Replace*'
+
+        $sent | Should -BeNullOrEmpty
+    }
+}

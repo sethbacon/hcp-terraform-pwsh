@@ -2,7 +2,8 @@
 .SYNOPSIS
     Safely removes a workspace after verifying it has no managed resources
 .DESCRIPTION
-    Deletes a workspace only after confirming it has no managed resources in state.
+    Deletes a workspace only after confirming it has no managed resources in state. HCP Terraform checks this
+    again when it deletes the workspace.
     This prevents accidental deletion of workspaces managing active infrastructure.
 .PARAMETER Organization
     The name of the organization
@@ -55,7 +56,11 @@ function Remove-TfcWorkspaceSafely {
     if ($PSCmdlet.ShouldProcess("Workspace $WorkspaceName", "Delete workspace")) {
         try {
             $workspaceId = $workspace.data.id
-            Invoke-TfcApi -Uri "/workspaces/$workspaceId" -Method DELETE
+            if ($Force) {
+                Invoke-TfcApi -Uri "/workspaces/$workspaceId" -Method DELETE
+            } else {
+                Invoke-TfcApi -Uri "/workspaces/$workspaceId/actions/safe-delete" -Method POST
+            }
             Write-Verbose "Successfully deleted workspace: $WorkspaceName"
             return $true
         } catch {

@@ -28,7 +28,7 @@ Describe 'Get-TfcProjectTagBinding' {
         It 'Should call correct API endpoint' {
             Get-TfcProjectTagBinding -ProjectId 'prj-abc123'
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/projects/prj-abc123/tag-bindings'
+                $Uri -eq '/projects/prj-abc123/relationships/tag-bindings'
             }
         }
     }

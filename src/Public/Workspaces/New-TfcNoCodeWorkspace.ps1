@@ -91,24 +91,7 @@ function New-TfcNoCodeWorkspace {
     if ($TerraformVersion) { $attributes['terraform-version'] = $TerraformVersion }
     if ($Message) { $attributes['message'] = $Message }
 
-    $vars = foreach ($group in @{ values = $Variables; sensitive = $false }, @{ values = $SensitiveVariables; sensitive = $true }) {
-        if (-not $group['values']) { continue }
-        foreach ($key in $group['values'].Keys | Sort-Object) {
-            $value = $group['values'][$key]
-            # HCP Terraform would evaluate ${...} and %{...} in a text. The run then fails with the value in its log.
-            $isHcl = $value -isnot [string] -or $value -match '[$%]\{'
-            @{
-                type = 'vars'
-                attributes = @{
-                    key       = $key
-                    value     = if ($isHcl) { ConvertTo-HclValue $value } else { $value }
-                    category  = 'terraform'
-                    hcl       = $isHcl
-                    sensitive = $group['sensitive']
-                }
-            }
-        }
-    }
+    $vars = @(ConvertTo-NoCodeVariable -Variables $Variables -SensitiveVariables $SensitiveVariables)
 
     $data = @{
         type = 'workspaces'
@@ -118,7 +101,7 @@ function New-TfcNoCodeWorkspace {
     if ($ProjectId -or $vars) {
         $data['relationships'] = @{}
         if ($ProjectId) { $data.relationships['project'] = @{ data = @{ type = 'projects'; id = $ProjectId } } }
-        if ($vars) { $data.relationships['vars'] = @{ data = @($vars) } }
+        if ($vars) { $data.relationships['vars'] = @{ data = $vars } }
     }
 
     $body = @{ data = $data } | ConvertTo-Json -Depth 10

@@ -133,6 +133,7 @@
         'PATCH /api/registry/{}/v2/gpg-keys/{}/{}' = @{ keys = @('data'); data = 'object'; attributes = @('namespace') }
         'PATCH /no-code-modules/{}' = @{ keys = @('data'); data = 'object'; attributes = @('enabled', 'version-pin'); relationships = @('registry-module', 'variable-options') }
         'POST /no-code-modules/{}/workspaces' = @{ keys = @('data'); data = 'object'; attributes = @('agent-pool-id', 'auto_apply', 'description', 'execution-mode', 'message', 'name', 'source-name', 'source-url', 'terraform-version'); relationships = @('project', 'vars') }
+        'POST /no-code-modules/{}/workspaces/{}/upgrade' = @{ keys = @('data'); data = 'object'; attributes = @('message'); relationships = @('vars') }
         'POST /organizations/{}/explorer/bulk-actions' = @{ keys = @('data'); data = 'object'; attributes = @('action_inputs', 'action_type', 'query', 'target_ids') }
         # The documentation leaves out 'attributes'; the service refuses the body without it.
         'POST /organizations/{}/explorer/views' = @{ keys = @('data'); data = 'object'; attributes = @('name', 'query', 'query-type') }

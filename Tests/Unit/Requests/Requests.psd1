@@ -84,6 +84,18 @@
         @{ arguments = @{ Organization = 'my-org'; WorkspaceName = 'app' }; request = 'GET /organizations/my-org/workspaces/app' }
         @{ arguments = @{ WorkspaceId = 'ws-1'; Include = 'outputs', 'readme' }; request = 'GET /workspaces/ws-1?include=outputs,readme' }
     )
+    'Invoke-TfcNoCodeWorkspaceUpgrade' = @(
+        @{ arguments = @{ NoCodeModuleId = 'nocode-1'; WorkspaceId = 'ws-1' }; request = 'POST /no-code-modules/nocode-1/workspaces/ws-1/upgrade' }
+        @{
+            arguments = @{ NoCodeModuleId = 'nocode-1'; WorkspaceId = 'ws-1'; Message = 'to 2.0.0' }
+            request = 'POST /no-code-modules/nocode-1/workspaces/ws-1/upgrade'; body = '{"data":{"type":"workspaces","attributes":{"message":"to 2.0.0"}}}'
+        }
+        @{
+            arguments = @{ NoCodeModuleId = 'nocode-1'; WorkspaceId = 'ws-1'; Variables = @{ a = 'x' }; SensitiveVariables = @{ b = 'y${' } }
+            request = 'POST /no-code-modules/nocode-1/workspaces/ws-1/upgrade'
+            body = '{"data":{"type":"workspaces","relationships":{"vars":{"data":[{"type":"vars","attributes":{"key":"a","value":"x","category":"terraform","hcl":false,"sensitive":false}},{"type":"vars","attributes":{"key":"b","value":"\"y$${\"","category":"terraform","hcl":true,"sensitive":true}}]}}}}'
+        }
+    )
     'New-TfcNoCodeWorkspace' = @(
         @{
             arguments = @{ NoCodeModuleId = 'nocode-1'; Name = 'app' }; request = 'POST /no-code-modules/nocode-1/workspaces'

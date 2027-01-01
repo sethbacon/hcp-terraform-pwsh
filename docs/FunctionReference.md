@@ -4750,13 +4750,20 @@ Invoke-TfcExplorerView -Organization "my-org" -ViewId "sq-abc123" -AllPages
 
 **Parameters:**
 
-- **NoCodeModuleId** (string): The ID of the no-code module (format: ncm-xxxxx)
+- **NoCodeModuleId** (string): The ID of the no-code module (format: nocode-xxxxx)
 - **WorkspaceId** (string): The workspace ID to upgrade
+- **Variables** (hashtable): Values for the Terraform variables of the module, as a hashtable with the names of the variables. Numbers, booleans, lists and hashtables are converted to HCL
+- **SensitiveVariables** (hashtable): The same for values that nobody can read in HCP Terraform afterwards, such as passwords
+- **Message** (string): The message of the run for the upgrade
 
 **Examples:**
 
 ```powershell
-Invoke-TfcNoCodeWorkspaceUpgrade -NoCodeModuleId "ncm-abc123" -WorkspaceId "ws-xyz789"
+Invoke-TfcNoCodeWorkspaceUpgrade -NoCodeModuleId "nocode-abc123" -WorkspaceId "ws-xyz789"
+```
+
+```powershell
+Invoke-TfcNoCodeWorkspaceUpgrade -NoCodeModuleId "nocode-abc123" -WorkspaceId "ws-xyz789" -Variables @{ region = "us-east-1" } -Message "Upgrade to 2.0.0"
 ```
 
 ---

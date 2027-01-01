@@ -1,17 +1,28 @@
 <#
 .SYNOPSIS
-    Lists deployment runs for a stack deployment group or deployment
+    Lists the deployment runs of a Stack
 .DESCRIPTION
-    Retrieves deployment runs scoped either to a deployment group (-StackDeploymentGroupId)
-    or to a specific deployment within a stack (-StackId + -DeploymentName).
+    Retrieves the runs of a deployment group (-StackDeploymentGroupId), of a Stack configuration
+    (-StackConfigurationId) or of one deployment of a Stack (-StackId and -DeploymentName).
 .PARAMETER StackDeploymentGroupId
     The deployment group ID
 .PARAMETER StackId
     The stack ID (use with -DeploymentName)
 .PARAMETER DeploymentName
     The deployment name (use with -StackId)
+.PARAMETER StackConfigurationId
+    The ID of the Stack configuration (format: stc-xxxxx)
+.PARAMETER Status
+    Only list runs with one of these statuses. Running and pending also match the more detailed statuses, such as
+    deploying and acquiring-lock
+.PARAMETER LatestOnly
+    Only list the latest run of each deployment of the group
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcStackDeploymentRun -StackDeploymentGroupId "sdg-abc123"
+.EXAMPLE
+    Get-TfcStackDeploymentRun -StackConfigurationId "stc-abc123" -Status "failed", "pending-operator" -AllPages
 .EXAMPLE
     Get-TfcStackDeploymentRun -StackId "stack-abc123" -DeploymentName "production"
 .OUTPUTS
@@ -27,14 +38,33 @@ function Get-TfcStackDeploymentRun {
         [string]$StackId,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'ByDeployment')]
-        [string]$DeploymentName
+        [string]$DeploymentName,
+
+        [Parameter(Mandatory = $true, ParameterSetName = 'ByConfiguration')]
+        [string]$StackConfigurationId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByGroup')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [ValidateSet('pending', 'running', 'pending-operator', 'succeeded', 'failed', 'abandoned')]
+        [string[]]$Status,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByGroup')]
+        [switch]$LatestOnly,
+
+        [switch]$AllPages
     )
 
-    if ($PSCmdlet.ParameterSetName -eq 'ByGroup') {
-        Write-Verbose "Listing deployment runs for group: $StackDeploymentGroupId"
-        return Invoke-TfcApi -Uri "/stack-deployment-groups/$StackDeploymentGroupId/stack-deployment-runs"
+    $uri = switch ($PSCmdlet.ParameterSetName) {
+        'ByGroup' { "/stack-deployment-groups/$StackDeploymentGroupId/stack-deployment-runs" }
+        'ByDeployment' { "/stacks/$StackId/stack-deployments/$DeploymentName/stack-deployment-runs" }
+        'ByConfiguration' { "/stack-configurations/$StackConfigurationId/stack-deployment-runs" }
     }
 
-    Write-Verbose "Listing deployment runs for stack $StackId deployment '$DeploymentName'"
-    return Invoke-TfcApi -Uri "/stacks/$StackId/stack-deployments/$DeploymentName/stack-deployment-runs"
+    $filters = @()
+    if ($Status) { $filters += "filter[status]=$($Status -join ',')" }
+    if ($LatestOnly) { $filters += 'filter[latest_only]=true' }
+    if ($filters) { $uri += '?' + ($filters -join '&') }
+
+    Write-Verbose "Listing deployment runs: $uri"
+    return Invoke-TfcApi -Uri $uri -AllPages:$AllPages
 }

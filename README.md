@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **385 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **397 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -91,7 +91,7 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 ## Available Functions
 
-**385 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**397 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 ### Account & User Management (19)
 
@@ -169,19 +169,21 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `Get-TfcOAuthClient`, `Get-TfcOAuthClientDetails`, `New-TfcOAuthClient`, `Update-TfcOAuthClient`, `Remove-TfcOAuthClient`, `Get-TfcOAuthToken`, `Get-TfcOAuthTokenDetails`, `Update-TfcOAuthToken`, `Remove-TfcOAuthToken`
 
-### Stacks & Deployments (29)
+### Stacks & Deployments (41)
 
 **Stacks core:** `Get-TfcStack`, `Get-TfcStackDetails`, `New-TfcStack`, `Update-TfcStack`, `Remove-TfcStack`
 
-**Stack configurations:** `Get-TfcStackConfiguration`, `Invoke-TfcStackFetchLatestVCS`, `Get-TfcStackConfigurationDiagnostic`, `Get-TfcStackConfigurationUploadUrl`, `Save-TfcStackConfigurationSourceBundle`
+**Stack configurations:** `Get-TfcStackConfiguration`, `Invoke-TfcStackFetchLatestVCS`, `Get-TfcStackConfigurationDiagnostic`, `Get-TfcStackConfigurationUploadUrl`, `Save-TfcStackConfigurationSourceBundle`, `New-TfcStackConfiguration`, `Invoke-TfcStackConfigurationUpload`, `Get-TfcStackConfigurationDetails`, `Get-TfcStackConfigurationSummary`
 
 **Stack deployments:** `Get-TfcStackDeployment`
 
-**Deployment groups:** `Get-TfcStackDeploymentGroup`, `Get-TfcStackDeploymentGroupDetails`, `Approve-TfcStackDeploymentGroupPlans`, `Restart-TfcStackDeploymentGroup`
+**Deployment groups:** `Get-TfcStackDeploymentGroup`, `Get-TfcStackDeploymentGroupDetails`, `Approve-TfcStackDeploymentGroupPlans`, `Restart-TfcStackDeploymentGroup`, `Get-TfcStackDeploymentGroupSummary`, `Start-TfcStackDeploymentGroup`, `Stop-TfcStackDeploymentGroup`
 
 **Deployment runs:** `Get-TfcStackDeploymentRun`, `Get-TfcStackDeploymentRunDetails`, `Approve-TfcStackDeploymentRunPlans`, `Stop-TfcStackDeploymentRun`
 
 **Deployment steps:** `Get-TfcStackDeploymentStep`, `Get-TfcStackDeploymentStepDetails`, `Get-TfcStackDeploymentStepDiagnostic`, `Get-TfcStackDeploymentStepArtifact`, `Invoke-TfcStackDeploymentStepAdvance`
+
+**States & policies:** `Get-TfcStackPolicyEvaluation`, `Get-TfcStackPolicySetOutcome`, `Get-TfcStackState`, `Get-TfcStackStateDetails`, `Get-TfcStackStateDescription`
 
 **Approvals & drift:** `Get-TfcStackApproval`, `Get-TfcDriftDetection`, `Get-TfcDriftStatus`, `Enable-TfcDriftDetection`, `Disable-TfcDriftDetection`
 
@@ -388,6 +390,11 @@ Get-TfcStack -Organization "my-org"
 # Create a stack
 New-TfcStack -OrganizationName "my-org" -Name "production-stack"
 
+# Without a repository, upload the configuration yourself
+$configuration = New-TfcStackConfiguration -StackId "st-abc123"
+$url = (Get-TfcStackConfigurationUploadUrl -StackConfigurationId $configuration.data.id).data.'source-upload-url'
+Invoke-TfcStackConfigurationUpload -UploadUrl $url -TarballPath "./stack.tar.gz"
+
 # Fetch the latest config from VCS
 Invoke-TfcStackFetchLatestVCS -StackId "stack-abc123"
 
@@ -398,6 +405,10 @@ Get-TfcStackDeploymentStep -StackDeploymentRunId "sdr-abc123"
 
 # Approve all plans in a deployment group
 Approve-TfcStackDeploymentGroupPlans -StackDeploymentGroupId "sdg-abc123"
+
+# Read the outputs and resources of the deployments
+$state = Get-TfcStackState -StackId "st-abc123"
+Get-TfcStackStateDescription -StackStateId $state.data[0].id
 
 # Enable drift detection
 Enable-TfcDriftDetection -WorkspaceId "ws-123"

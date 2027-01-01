@@ -237,4 +237,46 @@
     )
     'Get-TfcPrewrittenPolicyFilterOption' = @{ arguments = @{ OrganizationName = 'my-org'; Kind = 'tfpolicy' }; request = 'GET /ootb-policies/filter-options?organization_name=my-org&filter[kind]=tfpolicy' }
     'Get-TfcPrewrittenPolicyDetails' = @{ arguments = @{ OrganizationName = 'my-org'; PolicyId = 'ootbpol-1' }; request = 'GET /ootb-policies/ootbpol-1?organization_name=my-org' }
+
+    # Stacks
+    'New-TfcStackConfiguration' = @(
+        @{
+            arguments = @{ StackId = 'st-1' }; request = 'POST /stacks/st-1/stack-configurations?source=manual'
+            body = '{"data":{"type":"stack-configurations","attributes":{"speculative":false,"destroy-all":false}}}'
+        }
+        @{
+            arguments = @{ StackId = 'st-1'; Source = 'reuse'; Speculative = $true; DestroyAll = $true }; request = 'POST /stacks/st-1/stack-configurations?source=reuse'
+            body = '{"data":{"type":"stack-configurations","attributes":{"speculative":true,"destroy-all":true}}}'
+        }
+    )
+    'Get-TfcStackConfigurationDetails' = @{ arguments = @{ StackConfigurationId = 'stc-1' }; request = 'GET /stack-configurations/stc-1' }
+    'Get-TfcStackConfigurationSummary' = @{ arguments = @{ StackId = 'st-1'; AllPages = $true }; request = 'GET /stacks/st-1/stack-configuration-summaries (all pages)' }
+    'Get-TfcStackDeploymentGroupSummary' = @{ arguments = @{ StackConfigurationId = 'stc-1'; AllPages = $true }; request = 'GET /stack-configurations/stc-1/stack-deployment-group-summaries (all pages)' }
+    'Start-TfcStackDeploymentGroup' = @{ arguments = @{ StackDeploymentGroupId = 'sdg-1' }; result = $true; request = 'POST /stack-deployment-groups/sdg-1/start' }
+    'Stop-TfcStackDeploymentGroup' = @{ arguments = @{ StackDeploymentGroupId = 'sdg-1' }; result = $true; request = 'POST /stack-deployment-groups/sdg-1/cancel' }
+    'Get-TfcStackPolicyEvaluation' = @{ arguments = @{ StackPolicyEvaluationId = 'speval-1' }; request = 'GET /stack-policy-evaluations/speval-1' }
+    'Get-TfcStackPolicySetOutcome' = @(
+        @{ arguments = @{ StackPolicyEvaluationId = 'speval-1' }; request = 'GET /stack-policy-evaluations/speval-1/stack-policy-set-outcomes' }
+        @{
+            arguments = @{ StackPolicyEvaluationId = 'speval-1'; Status = 'failed'; EnforcementLevel = 'mandatory'; AllPages = $true }
+            request = 'GET /stack-policy-evaluations/speval-1/stack-policy-set-outcomes?filter[0][status]=failed&filter[0][enforcement_level]=mandatory (all pages)'
+        }
+    )
+    'Get-TfcStackState' = @{ arguments = @{ StackId = 'st-1'; AllPages = $true }; request = 'GET /stacks/st-1/stack-states (all pages)' }
+    'Get-TfcStackStateDetails' = @{ arguments = @{ StackStateId = 'sts-1' }; request = 'GET /stack-states/sts-1' }
+    'Get-TfcStackStateDescription' = @{ arguments = @{ StackStateId = 'sts-1' }; request = 'GET /stack-states/sts-1/description' }
+    'Get-TfcStackDeploymentRun' = @(
+        @{ arguments = @{ StackDeploymentGroupId = 'sdg-1' }; request = 'GET /stack-deployment-groups/sdg-1/stack-deployment-runs' }
+        @{ arguments = @{ StackDeploymentGroupId = 'sdg-1'; Status = 'failed', 'running'; LatestOnly = $true; AllPages = $true }; request = 'GET /stack-deployment-groups/sdg-1/stack-deployment-runs?filter[status]=failed,running&filter[latest_only]=true (all pages)' }
+        @{ arguments = @{ StackConfigurationId = 'stc-1'; Status = 'failed' }; request = 'GET /stack-configurations/stc-1/stack-deployment-runs?filter[status]=failed' }
+        @{ arguments = @{ StackId = 'st-1'; DeploymentName = 'test' }; request = 'GET /stacks/st-1/stack-deployments/test/stack-deployment-runs' }
+    )
+    'Get-TfcStackDeploymentStep' = @(
+        @{ arguments = @{ StackDeploymentRunId = 'sdr-1' }; request = 'GET /stack-deployment-runs/sdr-1/stack-deployment-steps' }
+        @{ arguments = @{ StackDeploymentRunId = 'sdr-1'; Include = 'stack_operation.policy_evaluation', 'stack_state' }; request = 'GET /stack-deployment-runs/sdr-1/stack-deployment-steps?include=stack_operation.policy_evaluation,stack_state' }
+    )
+    'Get-TfcStackDeploymentStepDetails' = @(
+        @{ arguments = @{ StackDeploymentStepId = 'sds-1' }; request = 'GET /stack-deployment-steps/sds-1' }
+        @{ arguments = @{ StackDeploymentStepId = 'sds-1'; Include = 'stack_approval' }; request = 'GET /stack-deployment-steps/sds-1?include=stack_approval' }
+    )
 }

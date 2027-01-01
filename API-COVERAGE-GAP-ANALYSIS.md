@@ -5,8 +5,8 @@ Measured on 1 January 2027, with 346 exported functions.
 | | Count |
 | --- | ---: |
 | Endpoints in HashiCorp's [API documentation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs) | 494 |
-| Called by the module | 348 (70%) |
-| Not called | 146 |
+| Called by the module | 359 (73%) |
+| Not called | 135 |
 
 Every function ran with generated arguments against a stand-in for the server, and its requests were compared with the documentation. Earlier versions of this page said about 98%. That number did not come from the requests that the functions send.
 
@@ -35,7 +35,7 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 | `Get-TfcRegistryModuleDownloadUrl` | `/api/registry/v1/modules/{}/{}/{}/{}/download`, which no function calls yet |
 | `Get-TfcStackDeploymentDetails` | `Get-TfcStackDeploymentRunDetails` |
 | `Get-TfcStackDeploymentLog` | `Get-TfcStackDeploymentStepDetails` and `Get-TfcStackDeploymentStepArtifact` |
-| `Get-TfcStackOutput`, `Get-TfcStackResource` | `/stack-states/{}`, which no function calls yet |
+| `Get-TfcStackOutput`, `Get-TfcStackResource` | `Get-TfcStackStateDescription` |
 | `Get-TfcTwoFactorSettings`, `Update-TfcTwoFactorSettings` | `Get-TfcOrganization`, and `Update-TfcOrganization` with `-CollaboratorAuthPolicy` |
 | `Get-TfcAdminSettings`, `Update-TfcAdminSettings` | `/admin/general-settings`, only in Terraform Enterprise |
 | `Get-TfcSAMLSettings`, `Update-TfcSAMLSettings`, `Revoke-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
@@ -46,7 +46,9 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 
 ## Endpoints that no function calls
 
-The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 146 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
+The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 135 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
+
+`GET /stack_states/{}` is only in the documentation, HCP Terraform answers 404 (checked on 2027-01-01): `Get-TfcStackStateDetails` calls `/stack-states/{}` in its place.
 
 | Page | Called | Not called |
 | --- | ---: | --- |
@@ -81,11 +83,7 @@ The names are the pages of the API documentation, and `{}` stands for an ID or a
 | `scim/tokens` | 0 of 2 | `GET /scim-configurations/{}/authentication-tokens`<br>`POST /scim-configurations/{}/authentication-tokens` |
 | `scim/users` | 0 of 12 | `GET /scim/v2/Users`<br>`GET /scim/v2/{}/Users`<br>`GET /scim/v2/Users/{}`<br>`GET /scim/v2/{}/Users/{}`<br>`POST /scim/v2/Users`<br>`POST /scim/v2/{}/Users`<br>`PUT /scim/v2/Users/{}`<br>`PUT /scim/v2/{}/Users/{}`<br>`PATCH /scim/v2/Users/{}`<br>`PATCH /scim/v2/{}/Users/{}`<br>`DELETE /scim/v2/Users/{}`<br>`DELETE /scim/v2/{}/Users/{}` |
 | `ssh-keys` | 4 of 5 | `GET /ssh-keys/{}` |
-| `stacks/configurations` | 5 of 8 | `POST /stacks/{}/stack-configurations`<br>`GET /stack-configurations/{}`<br>`GET /stack-configurations/{}/stack-deployment-group-summaries` |
-| `stacks/deployments` | 16 of 19 | `GET /stack-configurations/{}/stack-deployment-runs`<br>`POST /stack-deployment-groups/{}/start`<br>`POST /stack-deployment-groups/{}/cancel` |
-| `stacks` | 5 of 6 | `GET /stacks/{}/stack-configuration-summaries` |
-| `stacks/policy-evaluation` | 0 of 2 | `GET /stack-policy-evaluations/{}`<br>`GET /stack-policy-evaluations/{}/stack-policy-set-outcomes` |
-| `stacks/states` | 0 of 3 | `GET /stacks/{}/stack-states`<br>`GET /stack_states/{}`<br>`GET /stack-states/{}/description` |
+| `stacks/states` | 2 of 3 | `GET /stack_states/{}` |
 | `state-versions` | 5 of 8 | `POST /state-versions/{}/actions/soft_delete_backing_data`<br>`POST /state-versions/{}/actions/restore_backing_data`<br>`POST /state-versions/{}/actions/permanently_delete_backing_data` |
 | `subscriptions` | 1 of 2 | `GET /subscriptions/{}` |
 | `tasks/task-configs` | 2 of 3 | `POST /organization/{}/task-configs` |
@@ -95,4 +93,4 @@ The names are the pages of the API documentation, and `{}` stands for an ID or a
 | `variables` | 0 of 4 | `POST /vars`<br>`GET /vars`<br>`PATCH /vars/{}`<br>`DELETE /vars/{}` |
 | `workspaces` | 24 of 28 | `POST /organizations/{}/workspaces/{}/actions/safe-delete`<br>`GET /workspaces/{}/relationships/data-retention-policy`<br>`POST /workspaces/{}/relationships/data-retention-policy`<br>`DELETE /workspaces/{}/relationships/data-retention-policy` |
 
-All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `policy-sets`, `pre-written-policies/catalog`, `pre-written-policies/download`, `pre-written-policies/filter-options`, `pre-written-policies/policy`, `private-registry/modules/tests`, `private-registry/providers/gpg-keys`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `state-version-outputs`, `tasks/task-stages-and-results`, `tasks/tasks`, `team-access`, `team-tokens`, `teams`, `tf-policy-evaluations`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.
+All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `policy-sets`, `pre-written-policies/catalog`, `pre-written-policies/download`, `pre-written-policies/filter-options`, `pre-written-policies/policy`, `private-registry/modules/tests`, `private-registry/providers/gpg-keys`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `stacks/configurations`, `stacks/deployments`, `stacks`, `stacks/policy-evaluation`, `state-version-outputs`, `tasks/task-stages-and-results`, `tasks/tasks`, `team-access`, `team-tokens`, `teams`, `tf-policy-evaluations`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.

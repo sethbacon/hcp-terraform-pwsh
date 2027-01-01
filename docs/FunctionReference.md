@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 385 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 397 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -2874,6 +2874,24 @@ Get-TfcStackConfiguration -StackId "stack-123"
 
 ---
 
+## Get-TfcStackConfigurationDetails
+
+**Synopsis:** Gets one Stack configuration
+
+**Description:** Retrieves the status of a Stack configuration, its components and deployments.
+
+**Parameters:**
+
+- **StackConfigurationId** (string): The ID of the Stack configuration (format: stc-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcStackConfigurationDetails -StackConfigurationId "stc-123"
+```
+
+---
+
 ## Get-TfcStackConfigurationDiagnostic
 
 **Synopsis:** Lists diagnostics for a stack configuration
@@ -2888,6 +2906,25 @@ Get-TfcStackConfiguration -StackId "stack-123"
 
 ```powershell
 Get-TfcStackConfigurationDiagnostic -StackConfigurationId "stackcfg-abc123"
+```
+
+---
+
+## Get-TfcStackConfigurationSummary
+
+**Synopsis:** Lists the configurations of a Stack with the state of their deployments
+
+**Description:** Retrieves for each configuration of a Stack how many deployment groups and deployment runs have which status.
+
+**Parameters:**
+
+- **StackId** (string): The ID of the Stack (format: st-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcStackConfigurationSummary -StackId "st-123" -AllPages
 ```
 
 ---
@@ -2973,23 +3010,50 @@ Get-TfcStackDeploymentGroupDetails -StackDeploymentGroupId "sdg-abc123"
 
 ---
 
+## Get-TfcStackDeploymentGroupSummary
+
+**Synopsis:** Lists the deployment groups of a Stack configuration with the state of their runs
+
+**Description:** Retrieves for each deployment group of a Stack configuration how many deployment runs have which status.
+
+**Parameters:**
+
+- **StackConfigurationId** (string): The ID of the Stack configuration (format: stc-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcStackDeploymentGroupSummary -StackConfigurationId "stc-123"
+```
+
+---
+
 ## Get-TfcStackDeploymentRun
 
-**Synopsis:** Lists deployment runs for a stack deployment group or deployment
+**Synopsis:** Lists the deployment runs of a Stack
 
-**Description:** Retrieves deployment runs scoped either to a deployment group (-StackDeploymentGroupId)
-or to a specific deployment within a stack (-StackId + -DeploymentName).
+**Description:** Retrieves the runs of a deployment group (-StackDeploymentGroupId), of a Stack configuration
+(-StackConfigurationId) or of one deployment of a Stack (-StackId and -DeploymentName).
 
 **Parameters:**
 
 - **StackDeploymentGroupId** (string): The deployment group ID
 - **StackId** (string): The stack ID (use with -DeploymentName)
 - **DeploymentName** (string): The deployment name (use with -StackId)
+- **StackConfigurationId** (string): The ID of the Stack configuration (format: stc-xxxxx)
+- **Status** (string[]): Only list runs with one of these statuses. Running and pending also match the more detailed statuses, such as deploying and acquiring-lock
+- **LatestOnly** (switch): Only list the latest run of each deployment of the group
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
 ```powershell
 Get-TfcStackDeploymentRun -StackDeploymentGroupId "sdg-abc123"
+```
+
+```powershell
+Get-TfcStackDeploymentRun -StackConfigurationId "stc-abc123" -Status "failed", "pending-operator" -AllPages
 ```
 
 ```powershell
@@ -3025,11 +3089,16 @@ Get-TfcStackDeploymentRunDetails -StackDeploymentRunId "sdr-abc123"
 **Parameters:**
 
 - **StackDeploymentRunId** (string): The deployment run ID
+- **Include** (string[]): Optional related data: stack_operation, stack_operation.policy_evaluation, stack_approval, stack_approval.user or stack_state. The policy evaluation has the ID that Get-TfcStackPolicyEvaluation needs
 
 **Examples:**
 
 ```powershell
 Get-TfcStackDeploymentStep -StackDeploymentRunId "sdr-abc123"
+```
+
+```powershell
+Get-TfcStackDeploymentStep -StackDeploymentRunId "sdr-abc123" -Include "stack_operation.policy_evaluation"
 ```
 
 ---
@@ -3062,11 +3131,16 @@ Get-TfcStackDeploymentStepArtifact -StackDeploymentStepId "sds-abc123" -Name pla
 **Parameters:**
 
 - **StackDeploymentStepId** (string): The deployment step ID
+- **Include** (string[]): Optional related data: stack_operation, stack_operation.policy_evaluation, stack_approval, stack_approval.user or stack_state. The policy evaluation has the ID that Get-TfcStackPolicyEvaluation needs
 
 **Examples:**
 
 ```powershell
 Get-TfcStackDeploymentStepDetails -StackDeploymentStepId "sds-abc123"
+```
+
+```powershell
+Get-TfcStackDeploymentStepDetails -StackDeploymentStepId "sds-abc123" -Include "stack_operation.policy_evaluation"
 ```
 
 ---
@@ -3103,6 +3177,104 @@ Get-TfcStackDeploymentStepDiagnostic -StackDeploymentStepId "sds-abc123"
 
 ```powershell
 Get-TfcStackDetails -StackId "stack-123"
+```
+
+---
+
+## Get-TfcStackPolicyEvaluation
+
+**Synopsis:** Gets a policy evaluation of a Stack
+
+**Description:** Retrieves the status of a policy evaluation, and how many policies passed and failed for the plan of a deployment.
+
+**Parameters:**
+
+- **StackPolicyEvaluationId** (string): The ID of the policy evaluation (format: speval-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcStackPolicyEvaluation -StackPolicyEvaluationId "speval-123"
+```
+
+---
+
+## Get-TfcStackPolicySetOutcome
+
+**Synopsis:** Lists the policy sets of a policy evaluation of a Stack
+
+**Description:** Retrieves for each policy set how many of its policies passed and failed.
+
+**Parameters:**
+
+- **StackPolicyEvaluationId** (string): The ID of the policy evaluation (format: speval-xxxxx)
+- **Status** (string): Only list policy sets with a policy that has this status
+- **EnforcementLevel** (string): Only list policy sets with a policy that has this enforcement level. This needs Status
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcStackPolicySetOutcome -StackPolicyEvaluationId "speval-123"
+```
+
+```powershell
+Get-TfcStackPolicySetOutcome -StackPolicyEvaluationId "speval-123" -Status "failed" -EnforcementLevel "mandatory"
+```
+
+---
+
+## Get-TfcStackState
+
+**Synopsis:** Lists the states of a Stack
+
+**Description:** Retrieves the states of all deployments of a Stack, with their components.
+
+**Parameters:**
+
+- **StackId** (string): The ID of the Stack (format: st-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcStackState -StackId "st-123" -AllPages
+```
+
+---
+
+## Get-TfcStackStateDescription
+
+**Synopsis:** Gets the content of a Stack state
+
+**Description:** Retrieves the outputs, the components and the resources of a Stack state. Returns nothing as long as the state has no content.
+
+**Parameters:**
+
+- **StackStateId** (string): The ID of the Stack state (format: sts-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcStackStateDescription -StackStateId "sts-123"
+```
+
+---
+
+## Get-TfcStackStateDetails
+
+**Synopsis:** Gets one state of a Stack
+
+**Description:** Retrieves the deployment, the status and the components of a Stack state.
+
+**Parameters:**
+
+- **StackStateId** (string): The ID of the Stack state (format: sts-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcStackStateDetails -StackStateId "sts-123"
 ```
 
 ---
@@ -3959,6 +4131,27 @@ Invoke-TfcRegistryProviderVersionUpload -UploadUrl $version.data.links.'shasums-
 
 ```powershell
 Invoke-TfcRunForceExecute -RunId "run-abc123"
+```
+
+---
+
+## Invoke-TfcStackConfigurationUpload
+
+**Synopsis:** Uploads the files of a Stack configuration
+
+**Description:** Uploads a tar.gz file with the files of a Stack to a configuration that New-TfcStackConfiguration created.
+Get-TfcStackConfigurationUploadUrl returns the address. HCP Terraform then starts to plan the deployments.
+
+**Parameters:**
+
+- **UploadUrl** (string): The address from Get-TfcStackConfigurationUploadUrl
+- **TarballPath** (string): The path of the tar.gz file
+
+**Examples:**
+
+```powershell
+$url = (Get-TfcStackConfigurationUploadUrl -StackConfigurationId "stc-123").data.'source-upload-url'
+Invoke-TfcStackConfigurationUpload -UploadUrl $url -TarballPath "./stack.tar.gz"
 ```
 
 ---
@@ -4930,6 +5123,36 @@ New-TfcSSHKey -Organization "my-org" -Name "GitHub Key" -Value $sshKey
 
 ```powershell
 New-TfcStack -OrganizationName "my-org" -Name "production-stack" -Description "Production infrastructure"
+```
+
+---
+
+## New-TfcStackConfiguration
+
+**Synopsis:** Creates a Stack configuration
+
+**Description:** Creates a configuration of a Stack. Where its files come from depends on Source:
+- manual: you upload them with Invoke-TfcStackConfigurationUpload. This is the default.
+- fetch: HCP Terraform reads them from the repository of the Stack.
+- reuse: HCP Terraform takes those of the latest configuration, for example to correct drift or to destroy everything.
+
+**Parameters:**
+
+- **StackId** (string): The ID of the Stack (format: st-xxxxx)
+- **Source** (string): Where the files come from: manual, fetch or reuse
+- **Speculative** (switch): Only plan the configuration, so that nobody can apply it
+- **DestroyAll** (switch): Destroy the infrastructure of all deployments of the Stack
+
+**Examples:**
+
+```powershell
+$configuration = New-TfcStackConfiguration -StackId "st-123"
+$url = (Get-TfcStackConfigurationUploadUrl -StackConfigurationId $configuration.data.id).data.'source-upload-url'
+Invoke-TfcStackConfigurationUpload -UploadUrl $url -TarballPath "./stack.tar.gz"
+```
+
+```powershell
+New-TfcStackConfiguration -StackId "st-123" -Source "reuse" -DestroyAll
 ```
 
 ---
@@ -6943,6 +7166,24 @@ Show-TfcWorkspaceTeamAccess -TeamWorkspaceId "tws-abc123"
 
 ---
 
+## Start-TfcStackDeploymentGroup
+
+**Synopsis:** Starts a Stack deployment group
+
+**Description:** Starts to plan all runs of a deployment group that does not plan on its own, because its eager plan is off.
+
+**Parameters:**
+
+- **StackDeploymentGroupId** (string): The ID of the deployment group (format: sdg-xxxxx)
+
+**Examples:**
+
+```powershell
+Start-TfcStackDeploymentGroup -StackDeploymentGroupId "sdg-123"
+```
+
+---
+
 ## Stop-TfcQuery
 
 **Synopsis:** Cancels a running query
@@ -7060,6 +7301,24 @@ Stop-TfcRunWithComment -RunId "run-123" -Comment "Cancelling due to incorrect co
 
 ```powershell
 Stop-TfcRunWithComment -RunId "run-123"
+```
+
+---
+
+## Stop-TfcStackDeploymentGroup
+
+**Synopsis:** Cancels a Stack deployment group
+
+**Description:** Cancels all runs of a deployment group that are not finished.
+
+**Parameters:**
+
+- **StackDeploymentGroupId** (string): The ID of the deployment group (format: sdg-xxxxx)
+
+**Examples:**
+
+```powershell
+Stop-TfcStackDeploymentGroup -StackDeploymentGroupId "sdg-123"
 ```
 
 ---

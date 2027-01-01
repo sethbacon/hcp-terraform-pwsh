@@ -563,6 +563,12 @@ catch {
 }
 ```
 
+The message has the status and, when HCP Terraform gives one, the reason:
+
+```text
+API call failed: Response status code does not indicate success: 422 (Unprocessable Entity). Name must only contain letters, numbers, dashes, and underscores (HTTP UnprocessableEntity)
+```
+
 Common error scenarios handled: authentication failures (401), authorization failures (403), resource not found (404), invalid ID formats, and network connectivity issues.
 
 ## Testing

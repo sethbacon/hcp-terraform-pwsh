@@ -74,7 +74,7 @@ function Invoke-TfcApi {
         return $response
     }
     catch {
-        $errorMessage = "API call failed: $($_.Exception.Message)"
+        $errorMessage = "API call failed: $(Get-ApiErrorMessage -ErrorRecord $_)"
         if ($_.Exception.Response) {
             $statusCode = $_.Exception.Response.StatusCode
             $errorMessage += " (HTTP $statusCode)"

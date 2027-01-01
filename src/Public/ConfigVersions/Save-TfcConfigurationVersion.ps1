@@ -47,7 +47,7 @@ function Save-TfcConfigurationVersion {
             Write-Error "Authentication failed. Please check your TFE_TOKEN environment variable."
         }
         else {
-            Write-Error "Failed to download configuration version: $($_.Exception.Message)"
+            Write-Error "Failed to download configuration version: $(Get-ApiErrorMessage -ErrorRecord $_)"
         }
     }
 }

@@ -42,6 +42,8 @@ function New-TfcVariableSetVariable {
 
     Initialize-TfcConnection
 
+    Write-VariableTextWarning -Name $Key -Value $Value -Category $Category -Hcl $HCL
+
     $body = @{
         data = @{
             type = "vars"

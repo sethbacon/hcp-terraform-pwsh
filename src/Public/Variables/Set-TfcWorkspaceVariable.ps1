@@ -54,6 +54,8 @@ function Set-TfcWorkspaceVariable {
         throw "Invalid workspace ID format. Expected format: ws-xxxxxxxxxx"
     }
 
+    Write-VariableTextWarning -Name $Key -Value $Value -Category $Category -Hcl $HCL.IsPresent
+
     $existing = (Get-TfcWorkspaceVariable -WorkspaceId $WorkspaceId).data |
         Where-Object { $_.attributes.key -ceq $Key -and $_.attributes.category -eq $Category }
 

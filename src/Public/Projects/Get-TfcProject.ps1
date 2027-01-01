@@ -2,11 +2,13 @@
 .SYNOPSIS
     Gets projects for an organization
 .DESCRIPTION
-    Retrieves projects from a Terraform Cloud organization
+    Retrieves projects from a Terraform Cloud organization, or one project by its ID
 .PARAMETER Organization
     The organization name
 .PARAMETER Name
     Optional project name to get a specific project
+.PARAMETER ProjectId
+    The ID of a project (format: prj-xxxxx)
 .PARAMETER AllPages
     Switch to retrieve all pages of results
 .PARAMETER PageSize
@@ -17,28 +19,38 @@
     Get-TfcProject -Organization "my-org"
 .EXAMPLE
     Get-TfcProject -Organization "my-org" -Name "production"
+.EXAMPLE
+    Get-TfcProject -ProjectId "prj-abc123"
 .OUTPUTS
     PSCustomObject representing the organization's projects
 #>
 function Get-TfcProject {
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Organization')]
     param(
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, ParameterSetName = 'Organization')]
         [string]$Organization,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Organization')]
         [string]$Name,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $true, ParameterSetName = 'Id')]
+        [string]$ProjectId,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'Organization')]
         [switch]$AllPages,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Organization')]
         [ValidateRange(1, 100)]
         [int]$PageSize = 20,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false, ParameterSetName = 'Organization')]
         [int]$PageNumber = 1
     )
+
+    if ($ProjectId) {
+        Write-Verbose "Getting project: $ProjectId"
+        return Invoke-TfcApi -Uri "/projects/$ProjectId"
+    }
 
     if ($Name) {
         Write-Verbose "Getting project '$Name' from organization: $Organization"

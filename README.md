@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **429 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **438 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -91,15 +91,15 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 ## Available Functions
 
-**429 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**438 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
-### Account & User Management (19)
+### Account & User Management (20)
 
-`Get-TfcAccount`, `Get-TfcCurrentUser`, `Update-TfcAccount`, `Update-TfcAccountPassword`, `Get-TfcAdminUser`, `Suspend-TfcUser`, `Resume-TfcUser`, `Grant-TfcAdminPrivilege`, `Revoke-TfcAdminPrivilege`, `Disable-TfcUserTwoFactor`, `New-TfcUserImpersonation`, `Stop-TfcUserImpersonation`, `Get-TfcUserToken`, `New-TfcUserToken`, `Remove-TfcUserToken`, `Remove-TfcUser`, `Get-TfcUserMembership`, `Get-TfcSubscription`, `Get-TfcIPRange`
+`Get-TfcAccount`, `Get-TfcCurrentUser`, `Update-TfcAccount`, `Update-TfcAccountPassword`, `Get-TfcAdminUser`, `Suspend-TfcUser`, `Resume-TfcUser`, `Grant-TfcAdminPrivilege`, `Revoke-TfcAdminPrivilege`, `Disable-TfcUserTwoFactor`, `New-TfcUserImpersonation`, `Stop-TfcUserImpersonation`, `Get-TfcUserToken`, `New-TfcUserToken`, `Remove-TfcUserToken`, `Remove-TfcUser`, `Get-TfcUserMembership`, `Get-TfcSubscription`, `Get-TfcIPRange`, `Get-TfcUser`
 
-### Organizations (22)
+### Organizations (26)
 
-`Get-TfcOrganization`, `New-TfcOrganization`, `Update-TfcOrganization`, `Remove-TfcOrganization`, `Get-TfcOrganizationEntitlements`, `Get-TfcOrganizationMembership`, `Get-TfcOrganizationMembershipDetails`, `Invoke-TfcOrganizationMembershipInvite`, `Remove-TfcOrganizationMembership`, `New-TfcOrganizationToken`, `Remove-TfcOrganizationToken`, `Get-TfcOrganizationTag`, `Remove-TfcOrganizationTag`, `Add-TfcOrganizationTagRelationship`, `Remove-TfcOrganizationTagRelationship`, `Add-TfcTagWorkspace`, `Get-TfcOrganizationTeamToken`, `Get-TfcOrganizationModuleProducer`, `Get-TfcReservedTagKey`, `New-TfcReservedTagKey`, `Remove-TfcReservedTagKey`, `Update-TfcReservedTagKey`
+`Get-TfcOrganization`, `New-TfcOrganization`, `Update-TfcOrganization`, `Remove-TfcOrganization`, `Get-TfcOrganizationEntitlements`, `Get-TfcOrganizationMembership`, `Get-TfcOrganizationMembershipDetails`, `Invoke-TfcOrganizationMembershipInvite`, `Remove-TfcOrganizationMembership`, `New-TfcOrganizationToken`, `Remove-TfcOrganizationToken`, `Get-TfcOrganizationTag`, `Remove-TfcOrganizationTag`, `Add-TfcOrganizationTagRelationship`, `Remove-TfcOrganizationTagRelationship`, `Add-TfcTagWorkspace`, `Get-TfcOrganizationTeamToken`, `Get-TfcOrganizationModuleProducer`, `Get-TfcReservedTagKey`, `New-TfcReservedTagKey`, `Remove-TfcReservedTagKey`, `Update-TfcReservedTagKey`, `Get-TfcOrganizationToken`, `Get-TfcMetricsToken`, `New-TfcMetricsToken`, `Remove-TfcMetricsToken`
 
 ### Workspaces (25)
 
@@ -161,21 +161,21 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `Get-TfcRunTask`, `Get-TfcRunTaskDetails`, `New-TfcRunTask`, `Update-TfcRunTask`, `Remove-TfcRunTask`, `Get-TfcWorkspaceRunTask`, `Add-TfcWorkspaceRunTask`, `Update-TfcWorkspaceRunTask`, `Remove-TfcWorkspaceRunTask`, `Get-TfcRunTaskResultDetails`, `Get-TfcWorkspaceRunTaskDetails`, `Get-TfcRunTaskStageDetails`, `Set-TfcRunTaskStageOverride`, `Get-TfcRunTaskConfig`, `New-TfcRunTaskConfig`, `Update-TfcRunTaskConfig`, `Remove-TfcRunTaskConfig`
 
-### Notification Configurations (9)
+### Notification Configurations (10)
 
-`Get-TfcNotificationConfiguration`, `New-TfcNotificationConfiguration`, `Update-TfcNotificationConfiguration`, `Remove-TfcNotificationConfiguration`, `Test-TfcNotificationConfiguration`, `New-TfcProjectNotificationConfiguration`, `Get-TfcProjectNotificationConfiguration`, `New-TfcTeamNotificationConfiguration`, `Get-TfcTeamNotificationConfiguration`
+`Get-TfcNotificationConfiguration`, `New-TfcNotificationConfiguration`, `Update-TfcNotificationConfiguration`, `Remove-TfcNotificationConfiguration`, `Test-TfcNotificationConfiguration`, `New-TfcProjectNotificationConfiguration`, `Get-TfcProjectNotificationConfiguration`, `New-TfcTeamNotificationConfiguration`, `Get-TfcTeamNotificationConfiguration`, `Get-TfcNotificationConfigurationDetails`
 
 ### Agent Pools & Agents (12)
 
 `Get-TfcAgentPool`, `Get-TfcAgentPoolDetails`, `New-TfcAgentPool`, `Update-TfcAgentPool`, `Remove-TfcAgentPool`, `Get-TfcAgent`, `Get-TfcAgentDetails`, `Remove-TfcAgent`, `Get-TfcAgentToken`, `Get-TfcAgentTokenDetails`, `New-TfcAgentToken`, `Remove-TfcAgentToken`
 
-### SSH Keys (5)
+### SSH Keys (6)
 
-`Get-TfcSSHKey`, `New-TfcSSHKey`, `Update-TfcSSHKey`, `Remove-TfcSSHKey`, `Set-TfcWorkspaceSSHKey`
+`Get-TfcSSHKey`, `New-TfcSSHKey`, `Update-TfcSSHKey`, `Remove-TfcSSHKey`, `Set-TfcWorkspaceSSHKey`, `Get-TfcSSHKeyDetails`
 
-### OAuth & VCS (9)
+### OAuth & VCS (11)
 
-`Get-TfcOAuthClient`, `Get-TfcOAuthClientDetails`, `New-TfcOAuthClient`, `Update-TfcOAuthClient`, `Remove-TfcOAuthClient`, `Get-TfcOAuthToken`, `Get-TfcOAuthTokenDetails`, `Update-TfcOAuthToken`, `Remove-TfcOAuthToken`
+`Get-TfcOAuthClient`, `Get-TfcOAuthClientDetails`, `New-TfcOAuthClient`, `Update-TfcOAuthClient`, `Remove-TfcOAuthClient`, `Get-TfcOAuthToken`, `Get-TfcOAuthTokenDetails`, `Update-TfcOAuthToken`, `Remove-TfcOAuthToken`, `Add-TfcOAuthClientProject`, `Remove-TfcOAuthClientProject`
 
 ### Stacks & Deployments (41)
 
@@ -501,6 +501,20 @@ Set-TfcRegistryModuleTagBinding -OrganizationName "my-org" -Name "vpc" -Provider
 $component = New-TfcRegistryComponent -Organization "my-org" -Name "eks-cluster"
 $new = New-TfcRegistryComponentVersion -ComponentId $component.data.id -Version "1.0.0"
 Invoke-TfcRegistryComponentVersionUpload -UploadUrl $new.data.links.upload -TarballPath "./eks.tar.gz"
+```
+
+### Git Connections
+
+```powershell
+# Connect Azure DevOps with a personal access token, for two projects only
+$token = Read-Host -MaskInput "Token"
+$client = New-TfcOAuthClient -Organization "my-org" -ServiceProvider "ado_services" `
+    -HttpUrl "https://dev.azure.com" -ApiUrl "https://dev.azure.com" `
+    -OAuthTokenString $token -ProjectIds "prj-abc123", "prj-def456"
+
+# Add another project, and replace the token before it expires
+Add-TfcOAuthClientProject -OAuthClientId $client.data.id -ProjectIds "prj-ghi789"
+Update-TfcOAuthClient -OAuthClientId $client.data.id -OAuthTokenString (Read-Host -MaskInput "New token")
 ```
 
 ### Pagination

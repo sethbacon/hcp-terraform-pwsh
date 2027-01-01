@@ -81,7 +81,6 @@
         'DELETE /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}'                        = 'private-registry/modules/tests'
         'PATCH /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}'                         = 'private-registry/modules/tests'
         'GET /plans/{}/sanitized-plan'                                                                    = 'plans'
-        'PATCH /projects/{}/tag-bindings'                                                                 = 'go-tfe'
         'GET /registry-component-versions/{}/tag-bindings'                                                = 'private-registry/stack-components/versions'
         'DELETE /registry-components/{}'                                                                  = 'private-registry/stack-components'
         'GET /registry-components/{}'                                                                     = 'private-registry/stack-components'
@@ -140,7 +139,6 @@
         'POST /organizations/{}/tests/registry-modules/private/{}/{}/{}/test-runs' = @{ keys = @('data'); data = 'object'; attributes = @('filters', 'test-directory', 'variables', 'verbose'); relationships = @('configuration-version') }
         'POST /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars' = @{ keys = @('data'); data = 'object'; attributes = @('category', 'description', 'hcl', 'key', 'sensitive', 'value') }
         'PATCH /organizations/{}/tests/registry-modules/private/{}/{}/{}/vars/{}' = @{ keys = @('data'); data = 'object'; attributes = @('category', 'description', 'hcl', 'key', 'sensitive', 'value') }
-        'PATCH /projects/{}/tag-bindings' = @{ keys = @('data'); data = 'array'; attributes = @('key', 'value') }
         'PATCH /registry-components/{}' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings') }
         'POST /registry-components/{}/versions' = @{ keys = @('data'); data = 'object'; attributes = @('version') }
         'PATCH /registry-components/{}/versions/{}' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings') }
@@ -148,6 +146,9 @@
         'POST /tag-bindings/bulk-actions/add' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings', 'targets') }
         'POST /tags/{}/relationships/workspaces' = @{ keys = @('data'); data = 'array' }
 
+        # Only the documentation has the token and the private key.
+        'POST /organizations/{}/oauth-clients' = @{ keys = @('data'); data = 'object'; attributes = @('ado-org-name', 'api-url', 'http-url', 'key', 'name', 'oauth-token-string', 'organization-scoped', 'private-key', 'rsa-public-key', 'secret', 'service-provider'); relationships = @('agent-pool') }
+        'PATCH /oauth-clients/{}' = @{ keys = @('data'); data = 'object'; attributes = @('ado-org-name', 'key', 'name', 'oauth-token-string', 'organization-scoped', 'rsa-public-key', 'secret'); relationships = @('projects') }
         # Only the documentation has the tags.
         'PATCH /organizations/{}/registry-modules/{}/{}/{}/{}' = @{ keys = @('data'); data = 'object'; attributes = @('no-code', 'test-config', 'vcs-repo'); relationships = @('tag-bindings') }
         # The documentation and go-tfe send the ID of the key as the attribute 'id' of a workspace.

@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **363 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **385 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -91,7 +91,7 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 ## Available Functions
 
-**363 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**385 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 ### Account & User Management (19)
 
@@ -133,9 +133,9 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `Get-TfcTeam`, `Get-TfcTeamDetails`, `New-TfcTeam`, `Update-TfcTeam`, `Remove-TfcTeam`, `Get-TfcTeamAccess`, `Get-TfcTeamMember`, `Add-TfcTeamMember`, `Remove-TfcTeamMember`, `New-TfcTeamToken`, `Remove-TfcTeamToken`, `Show-TfcTeamToken`, `Add-TfcWorkspaceTeamAccess`, `Update-TfcWorkspaceTeamAccess`, `Remove-TfcWorkspaceTeamAccess`, `Show-TfcWorkspaceTeamAccess`, `Get-TfcProjectTeamAccess`, `Get-TfcProjectTeamAccessDetails`, `Add-TfcProjectTeamAccess`, `Update-TfcProjectTeamAccess`, `Remove-TfcProjectTeamAccess`
 
-### Policy Management (28)
+### Policy Management (50)
 
-`Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`
+`Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`, `Add-TfcPolicySetWorkspaceExclusion`, `Remove-TfcPolicySetWorkspaceExclusion`, `Add-TfcPolicySetProjectExclusion`, `Remove-TfcPolicySetProjectExclusion`, `Set-TfcPolicySetStack`, `Remove-TfcPolicySetStack`, `Add-TfcPolicySetStackExclusion`, `Remove-TfcPolicySetStackExclusion`, `Add-TfcPolicySetTagSelector`, `Remove-TfcPolicySetTagSelector`, `New-TfcPolicySetVersion`, `Invoke-TfcPolicySetVersionUpload`, `Get-TfcPolicySetVersion`, `Get-TfcTerraformPolicyEvaluation`, `Get-TfcTerraformPolicyEvaluationDetails`, `Set-TfcTerraformPolicyOverride`, `Get-TfcTerraformPolicySetOutcome`, `Get-TfcTerraformPolicySetOutcomeDetails`, `Get-TfcPrewrittenPolicy`, `Get-TfcPrewrittenPolicyFilterOption`, `Get-TfcPrewrittenPolicyDetails`, `Save-TfcPrewrittenPolicy`
 
 ### Registry Modules (9)
 

@@ -138,4 +138,103 @@
         @{ arguments = @{ RunId = 'run-1' }; request = 'GET /runs/run-1/plan/json-output' }
     )
     'Get-TfcCurrentStateVersionOutput' = @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'GET /workspaces/ws-1/current-state-version-outputs' }
+
+    # Policies
+    'Add-TfcPolicySetWorkspaceExclusion' = @{
+        arguments = @{ PolicySetId = 'polset-1'; WorkspaceIds = 'x-1', 'x-2' }; result = $true
+        request = 'POST /policy-sets/polset-1/relationships/workspace-exclusions'
+        body = '{"data":[{"type":"workspaces","id":"x-1"},{"type":"workspaces","id":"x-2"}]}'
+    }
+    'Remove-TfcPolicySetWorkspaceExclusion' = @{
+        arguments = @{ PolicySetId = 'polset-1'; WorkspaceIds = 'x-1', 'x-2' }; result = $true
+        request = 'DELETE /policy-sets/polset-1/relationships/workspace-exclusions'
+        body = '{"data":[{"type":"workspaces","id":"x-1"},{"type":"workspaces","id":"x-2"}]}'
+    }
+    'Add-TfcPolicySetProjectExclusion' = @{
+        arguments = @{ PolicySetId = 'polset-1'; ProjectIds = 'x-1', 'x-2' }; result = $true
+        request = 'POST /policy-sets/polset-1/relationships/project-exclusions'
+        body = '{"data":[{"type":"projects","id":"x-1"},{"type":"projects","id":"x-2"}]}'
+    }
+    'Remove-TfcPolicySetProjectExclusion' = @{
+        arguments = @{ PolicySetId = 'polset-1'; ProjectIds = 'x-1', 'x-2' }; result = $true
+        request = 'DELETE /policy-sets/polset-1/relationships/project-exclusions'
+        body = '{"data":[{"type":"projects","id":"x-1"},{"type":"projects","id":"x-2"}]}'
+    }
+    'Set-TfcPolicySetStack' = @{
+        arguments = @{ PolicySetId = 'polset-1'; StackIds = 'x-1', 'x-2' }; result = $true
+        request = 'POST /policy-sets/polset-1/relationships/stacks'
+        body = '{"data":[{"type":"stacks","id":"x-1"},{"type":"stacks","id":"x-2"}]}'
+    }
+    'Remove-TfcPolicySetStack' = @{
+        arguments = @{ PolicySetId = 'polset-1'; StackIds = 'x-1', 'x-2' }; result = $true
+        request = 'DELETE /policy-sets/polset-1/relationships/stacks'
+        body = '{"data":[{"type":"stacks","id":"x-1"},{"type":"stacks","id":"x-2"}]}'
+    }
+    'Add-TfcPolicySetStackExclusion' = @{
+        arguments = @{ PolicySetId = 'polset-1'; StackIds = 'x-1', 'x-2' }; result = $true
+        request = 'POST /policy-sets/polset-1/relationships/stack-exclusions'
+        body = '{"data":[{"type":"stacks","id":"x-1"},{"type":"stacks","id":"x-2"}]}'
+    }
+    'Remove-TfcPolicySetStackExclusion' = @{
+        arguments = @{ PolicySetId = 'polset-1'; StackIds = 'x-1', 'x-2' }; result = $true
+        request = 'DELETE /policy-sets/polset-1/relationships/stack-exclusions'
+        body = '{"data":[{"type":"stacks","id":"x-1"},{"type":"stacks","id":"x-2"}]}'
+    }
+    'Add-TfcPolicySetTagSelector' = @(
+        @{
+            arguments = @{ PolicySetId = 'polset-1'; TagSelectors = @{ key = 'env'; value = 'test' } }; result = $true
+            request = 'POST /policy-sets/polset-1/tag-selectors'
+            body = '{"data":[{"tag-key":"env","tag-value":"test","is-exclude":false}]}'
+        }
+        @{
+            arguments = @{ PolicySetId = 'polset-1'; TagSelectors = @{ key = 'sandbox' }; Exclude = $true }; result = $true
+            request = 'POST /policy-sets/polset-1/tag-selectors'
+            body = '{"data":[{"tag-key":"sandbox","tag-value":null,"is-exclude":true}]}'
+        }
+    )
+    'Remove-TfcPolicySetTagSelector' = @{
+        arguments = @{ PolicySetId = 'polset-1'; TagSelectors = @{ key = 'env'; value = 'test' } }; result = $true
+        request = 'DELETE /policy-sets/polset-1/tag-selectors'
+        body = '{"data":[{"tag-key":"env","tag-value":"test","is-exclude":false}]}'
+    }
+    'New-TfcPolicySetVersion' = @{ arguments = @{ PolicySetId = 'polset-1' }; request = 'POST /policy-sets/polset-1/versions' }
+    'Get-TfcPolicySetVersion' = @{ arguments = @{ PolicySetVersionId = 'polsetver-1' }; request = 'GET /policy-set-versions/polsetver-1' }
+    'New-TfcPolicySet' = @{
+        arguments = @{ OrganizationName = 'my-org'; Name = 'set'; Kind = 'sentinel'; AgentEnabled = $true; PolicyToolVersion = '0.40.0'; VcsRepo = @{ identifier = 'org/repo' }; PoliciesPath = '/policies'; TagMatchingLogic = 'any' }
+        request = 'POST /organizations/my-org/policy-sets'
+        body = '{"data":{"type":"policy-sets","attributes":{"name":"set","kind":"sentinel","global":false,"overridable":false,"agent-enabled":true,"policy-tool-version":"0.40.0","vcs-repo":{"identifier":"org/repo"},"policies-path":"/policies","tag-selector-matching-logic":"any"}}}'
+    }
+    'Update-TfcPolicySet' = @{
+        arguments = @{ PolicySetId = 'polset-1'; AgentEnabled = $false; PolicyToolVersion = '0.40.0'; VcsRepo = @{ identifier = 'org/repo' }; PoliciesPath = '/policies'; TagMatchingLogic = 'all' }
+        request = 'PATCH /policy-sets/polset-1'
+        body = '{"data":{"type":"policy-sets","attributes":{"agent-enabled":false,"policy-tool-version":"0.40.0","vcs-repo":{"identifier":"org/repo"},"policies-path":"/policies","tag-selector-matching-logic":"all"}}}'
+    }
+    'Update-TfcPolicy' = @{
+        arguments = @{ PolicyId = 'pol-1'; EnforcementLevel = 'mandatory'; Query = 'data.t.deny' }
+        request = 'PATCH /policies/pol-1'
+        body = '{"data":{"type":"policies","attributes":{"enforcement-level":"mandatory","query":"data.t.deny"}}}'
+    }
+    'Get-TfcTerraformPolicyEvaluation' = @{ arguments = @{ RunId = 'run-1'; AllPages = $true }; request = 'GET /runs/run-1/tf-policy-evaluations (all pages)' }
+    'Get-TfcTerraformPolicyEvaluationDetails' = @{ arguments = @{ EvaluationId = 'tfpeval-1' }; request = 'GET /tf-policy-evaluations/tfpeval-1' }
+    'Set-TfcTerraformPolicyOverride' = @(
+        @{ arguments = @{ EvaluationId = 'tfpeval-1'; Comment = 'ok' }; request = 'POST /tf-policy-evaluations/tfpeval-1/actions/override'; body = '{"comment":"ok"}' }
+        @{ arguments = @{ EvaluationId = 'tfpeval-1' }; request = 'POST /tf-policy-evaluations/tfpeval-1/actions/override'; body = '{"comment":null}' }
+    )
+    'Get-TfcTerraformPolicySetOutcome' = @(
+        @{ arguments = @{ EvaluationId = 'tfpeval-1' }; request = 'GET /tf-policy-evaluations/tfpeval-1/tf-policy-set-outcomes' }
+        @{
+            arguments = @{ EvaluationId = 'tfpeval-1'; Status = 'failed'; EnforcementLevel = 'mandatory'; AllPages = $true }
+            request = 'GET /tf-policy-evaluations/tfpeval-1/tf-policy-set-outcomes?filter[0][status]=failed&filter[0][enforcement_level]=mandatory (all pages)'
+        }
+    )
+    'Get-TfcTerraformPolicySetOutcomeDetails' = @{ arguments = @{ OutcomeId = 'tfpsout-1' }; request = 'GET /tf-policy-set-outcomes/tfpsout-1' }
+    'Get-TfcPrewrittenPolicy' = @(
+        @{ arguments = @{ OrganizationName = 'my-org' }; request = 'GET /ootb-policies?organization_name=my-org' }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'a b&c'; Kind = 'sentinel'; Provider = 'aws', 'gcp'; Service = 's3'; GovernedResource = 'aws_s3_bucket'; Library = 'cis-aws'; ExcludePolicySetId = 'polset-1'; AllPages = $true }
+            request = 'GET /ootb-policies?organization_name=my-org&search[name]=a%20b%26c&filter[kind]=sentinel&filter[provider]=aws%2Cgcp&filter[service]=s3&filter[governed-resources]=aws_s3_bucket&filter[library]=cis-aws&filter[exclude_policy_set]=polset-1 (all pages)'
+        }
+    )
+    'Get-TfcPrewrittenPolicyFilterOption' = @{ arguments = @{ OrganizationName = 'my-org'; Kind = 'tfpolicy' }; request = 'GET /ootb-policies/filter-options?organization_name=my-org&filter[kind]=tfpolicy' }
+    'Get-TfcPrewrittenPolicyDetails' = @{ arguments = @{ OrganizationName = 'my-org'; PolicyId = 'ootbpol-1' }; request = 'GET /ootb-policies/ootbpol-1?organization_name=my-org' }
 }

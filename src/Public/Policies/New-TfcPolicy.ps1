@@ -10,13 +10,18 @@
 .PARAMETER Description
     Optional policy description
 .PARAMETER Kind
-    Policy kind: sentinel or opa
+    Policy kind: sentinel, opa or tfpolicy
 .PARAMETER EnforcementLevel
-    Enforcement level: advisory, soft-mandatory, or hard-mandatory
+    Enforcement level. For sentinel: advisory, soft-mandatory or hard-mandatory. For opa: advisory or mandatory. For
+    tfpolicy: advisory, mandatory or mandatory_overridable
 .PARAMETER PolicyCode
     The policy code content
+.PARAMETER Query
+    The query that returns the violations, such as data.terraform.deny. Only for the kind opa, which needs one
 .EXAMPLE
     New-TfcPolicy -OrganizationName "my-org" -Name "require-tags" -Kind "sentinel" -EnforcementLevel "soft-mandatory" -PolicyCode $code
+.EXAMPLE
+    New-TfcPolicy -OrganizationName "my-org" -Name "no-public-buckets" -Kind "opa" -EnforcementLevel "mandatory" -Query "data.terraform.deny" -PolicyCode (Get-Content "./policy.rego" -Raw)
 .OUTPUTS
     PSCustomObject representing the created policy
 #>
@@ -30,13 +35,16 @@ function New-TfcPolicy {
         [Parameter(Mandatory = $false)]
         [string]$Description,
         [Parameter(Mandatory = $true)]
-        [ValidateSet("sentinel", "opa")]
+        [ValidateSet("sentinel", "opa", "tfpolicy")]
         [string]$Kind,
         [Parameter(Mandatory = $true)]
-        [ValidateSet("advisory", "soft-mandatory", "hard-mandatory")]
+        [ValidateSet("advisory", "soft-mandatory", "hard-mandatory", "mandatory", "mandatory_overridable")]
         [string]$EnforcementLevel,
         [Parameter(Mandatory = $true)]
-        [string]$PolicyCode
+        [string]$PolicyCode,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Query
     )
 
     Initialize-TfcConnection
@@ -54,6 +62,9 @@ function New-TfcPolicy {
 
     if ($Description) {
         $body.data.attributes.description = $Description
+    }
+    if ($Query) {
+        $body.data.attributes.query = $Query
     }
 
     $jsonBody = $body | ConvertTo-Json -Depth 10

@@ -97,13 +97,13 @@
             request = 'POST /no-code-modules/nocode-1/workspaces'
             body = '{"data":{"type":"workspaces","attributes":{"name":"app","description":"test","auto_apply":true,"execution-mode":"agent","agent-pool-id":"apool-1","terraform-version":"1.14.0","message":"first run","source-name":"my tool","source-url":"https://example.com"},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}}}}}'
         }
-        # A text is sent as it is, anything else as HCL
+        # A text is sent as it is, anything else as HCL, and so is a text that HCP Terraform would evaluate
         @{
             arguments = @{
-                NoCodeModuleId = 'nocode-1'; Name = 'app'; Variables = @{ a = 'x ${y} "z"'; b = 3; c = $false; d = @('one') }; SensitiveVariables = @{ e = 'secret'; f = @{ k = '${v}' } }
+                NoCodeModuleId = 'nocode-1'; Name = 'app'; Variables = @{ a = 'x ${y} "z"'; a2 = 'x "z"'; b = 3; c = $false; d = @('one') }; SensitiveVariables = @{ e = 'secret'; f = @{ k = '${v}' }; g = '%{x'; h = '5$ {y}%' }
             }
             request = 'POST /no-code-modules/nocode-1/workspaces'
-            body = '{"data":{"type":"workspaces","attributes":{"name":"app"},"relationships":{"vars":{"data":[{"type":"vars","attributes":{"key":"a","value":"x ${y} \"z\"","category":"terraform","hcl":false,"sensitive":false}},{"type":"vars","attributes":{"key":"b","value":"3","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"c","value":"false","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"d","value":"[\"one\"]","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"e","value":"secret","category":"terraform","hcl":false,"sensitive":true}},{"type":"vars","attributes":{"key":"f","value":"{\"k\":\"$${v}\"}","category":"terraform","hcl":true,"sensitive":true}}]}}}}'
+            body = '{"data":{"type":"workspaces","attributes":{"name":"app"},"relationships":{"vars":{"data":[{"type":"vars","attributes":{"key":"a","value":"\"x $${y} \\\"z\\\"\"","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"a2","value":"x \"z\"","category":"terraform","hcl":false,"sensitive":false}},{"type":"vars","attributes":{"key":"b","value":"3","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"c","value":"false","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"d","value":"[\"one\"]","category":"terraform","hcl":true,"sensitive":false}},{"type":"vars","attributes":{"key":"e","value":"secret","category":"terraform","hcl":false,"sensitive":true}},{"type":"vars","attributes":{"key":"f","value":"{\"k\":\"$${v}\"}","category":"terraform","hcl":true,"sensitive":true}},{"type":"vars","attributes":{"key":"g","value":"\"%%{x\"","category":"terraform","hcl":true,"sensitive":true}},{"type":"vars","attributes":{"key":"h","value":"5$ {y}%","category":"terraform","hcl":false,"sensitive":true}}]}}}}'
         }
     )
     'New-TfcWorkspace' = @(

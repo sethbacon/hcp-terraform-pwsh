@@ -95,7 +95,8 @@ function New-TfcNoCodeWorkspace {
         if (-not $group['values']) { continue }
         foreach ($key in $group['values'].Keys | Sort-Object) {
             $value = $group['values'][$key]
-            $isHcl = $value -isnot [string]
+            # HCP Terraform would evaluate ${...} and %{...} in a text. The run then fails with the value in its log.
+            $isHcl = $value -isnot [string] -or $value -match '[$%]\{'
             @{
                 type = 'vars'
                 attributes = @{

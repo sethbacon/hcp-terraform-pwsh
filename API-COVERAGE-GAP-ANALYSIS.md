@@ -1,12 +1,12 @@
 # HCP Terraform API coverage
 
-Measured on 1 January 2027, with 405 exported functions.
+Measured on 1 January 2027, with 429 exported functions.
 
 | | Count |
 | --- | ---: |
 | Endpoints in HashiCorp's [API documentation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs) | 494 |
-| Called by the module | 366 (74%) |
-| Not called | 128 |
+| Called by the module | 391 (79%) |
+| Not called | 103 |
 
 Every function ran with generated arguments against a stand-in for the server, and its requests were compared with the documentation. Earlier versions of this page said about 98%. That number did not come from the requests that the functions send.
 
@@ -46,13 +46,17 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 
 ## Endpoints that no function calls
 
-The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 128 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
+The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 103 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
 
-Four of them are only in the documentation, HCP Terraform answers 404 (checked on 2027-01-01):
+Eight of them are only in the documentation, HCP Terraform answers 404 (checked on 2027-01-01):
 
 - `GET` and `POST /workspaces/change-requests/{}`: `Get-TfcChangeRequestDetails` and `Close-TfcChangeRequest` call `/change-requests/{}` in their place.
 - `GET /organizations/{}/explorer/views/{}/csv`.
 - `GET /stack_states/{}`: `Get-TfcStackStateDetails` calls `/stack-states/{}` in its place.
+- `POST /tag-bindings/bulk-actions/remove` and `/set`: `Set-TfcRegistryModuleTagBinding` and the other `Set` functions replace or remove the tags of one entry.
+- `GET` and `PATCH /registry-modules/{}/{}/{}/{}/test-configuration`.
+
+The six endpoints on the page `private-registry/modules` are old paths, which the documentation calls deprecated. The module calls the new ones.
 
 | Page | Called | Not called |
 | --- | ---: | --- |
@@ -71,15 +75,9 @@ Four of them are only in the documentation, HCP Terraform answers 404 (checked o
 | `organization-tags` | 3 of 4 | `GET /organizations/{}/tag-bindings` |
 | `organizations` | 7 of 10 | `GET /organizations/{}/relationships/data-retention-policy`<br>`POST /organizations/{}/relationships/data-retention-policy`<br>`DELETE /organizations/{}/relationships/data-retention-policy` |
 | `plans` | 5 of 8 | `POST /plans/{}/actions/soft-delete-backing-data`<br>`POST /plans/{}/actions/restore-backing-data`<br>`POST /plans/{}/actions/permanently-delete-backing-data` |
-| `private-registry/bulk-tagging` | 0 of 4 | `POST /tag-bindings/bulk-actions/add`<br>`POST /tag-bindings/bulk-actions/remove`<br>`POST /tag-bindings/bulk-actions/set`<br>`GET /tag-bindings/bulk-actions/{}` |
-| `private-registry/modules` | 8 of 18 | `POST /registry-modules`<br>`POST /organizations/{}/registry-modules`<br>`POST /registry-modules/{}/{}/{}/versions`<br>`GET /registry-modules/show/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}`<br>`DELETE /organizations/{}/registry-modules/{}/{}/{}`<br>`GET /registry-modules/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-modules/{}/{}/{}/{}` |
+| `private-registry/bulk-tagging` | 2 of 4 | `POST /tag-bindings/bulk-actions/remove`<br>`POST /tag-bindings/bulk-actions/set` |
+| `private-registry/modules` | 12 of 18 | `POST /registry-modules`<br>`POST /registry-modules/{}/{}/{}/versions`<br>`GET /registry-modules/show/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}` |
 | `private-registry/modules/test-configuration` | 0 of 2 | `PATCH /registry-modules/{}/{}/{}/{}/test-configuration`<br>`GET /registry-modules/{}/{}/{}/{}/test-configuration` |
-| `private-registry/modules/versions` | 0 of 3 | `PATCH /organizations/{}/registry-modules/private/{}/{}/{}/{}`<br>`GET /registry-module-versions/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-modules/{}/{}/{}/{}/{}` |
-| `private-registry/providers` | 5 of 7 | `GET /registry-providers/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-providers/{}/{}/{}` |
-| `private-registry/providers/version-tags` | 0 of 2 | `GET /registry-provider-versions/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-providers/{}/{}/{}/versions/{}` |
-| `private-registry/providers/versions-platforms` | 6 of 7 | `GET /organizations/{}/registry-providers/{}/{}/{}/versions/{}/platforms/{}/{}` |
-| `private-registry/stack-components` | 0 of 9 | `GET /organizations/{}/registry-components`<br>`POST /organizations/{}/registry-components`<br>`POST /registry-components/{}/versions`<br>`GET /registry-components/{}`<br>`DELETE /registry-components/{}/versions/{}`<br>`DELETE /registry-components/{}`<br>`GET /registry-components/{}/tag-bindings`<br>`PATCH /registry-components/{}`<br>`GET /registry-components/{}/versions` |
-| `private-registry/stack-components/versions` | 0 of 2 | `GET /registry-component-versions/{}/tag-bindings`<br>`PATCH /registry-components/{}/versions/{}` |
 | `projects` | 7 of 9 | `GET /projects/{}`<br>`POST /projects/{}/relationships/tag-bindings` |
 | `provider-sets` | 0 of 5 | `POST /organizations/{}/provider-sets`<br>`GET /organizations/{}/provider-sets`<br>`GET /provider-sets/{}`<br>`PATCH /provider-sets/{}`<br>`DELETE /provider-sets/{}` |
 | `scim/configuration` | 0 of 5 | `GET /organizations/{}/scim-configuration`<br>`POST /organizations/{}/scim-configuration`<br>`PUT /organizations/{}/scim-configuration/actions/enable`<br>`PUT /organizations/{}/scim-configuration/actions/disable`<br>`DELETE /organizations/{}/scim-configuration` |
@@ -97,4 +95,4 @@ Four of them are only in the documentation, HCP Terraform answers 404 (checked o
 | `variables` | 0 of 4 | `POST /vars`<br>`GET /vars`<br>`PATCH /vars/{}`<br>`DELETE /vars/{}` |
 | `workspaces` | 24 of 28 | `POST /organizations/{}/workspaces/{}/actions/safe-delete`<br>`GET /workspaces/{}/relationships/data-retention-policy`<br>`POST /workspaces/{}/relationships/data-retention-policy`<br>`DELETE /workspaces/{}/relationships/data-retention-policy` |
 
-All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `policy-sets`, `pre-written-policies/catalog`, `pre-written-policies/download`, `pre-written-policies/filter-options`, `pre-written-policies/policy`, `private-registry/modules/tests`, `private-registry/providers/gpg-keys`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `stacks/configurations`, `stacks/deployments`, `stacks`, `stacks/policy-evaluation`, `state-version-outputs`, `tasks/task-stages-and-results`, `tasks/tasks`, `team-access`, `team-tokens`, `teams`, `tf-policy-evaluations`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.
+All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `policy-sets`, `pre-written-policies/catalog`, `pre-written-policies/download`, `pre-written-policies/filter-options`, `pre-written-policies/policy`, `private-registry/modules/tests`, `private-registry/modules/versions`, `private-registry/providers/gpg-keys`, `private-registry/providers`, `private-registry/providers/version-tags`, `private-registry/providers/versions-platforms`, `private-registry/stack-components`, `private-registry/stack-components/versions`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `stacks/configurations`, `stacks/deployments`, `stacks`, `stacks/policy-evaluation`, `state-version-outputs`, `tasks/task-stages-and-results`, `tasks/tasks`, `team-access`, `team-tokens`, `teams`, `tf-policy-evaluations`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.

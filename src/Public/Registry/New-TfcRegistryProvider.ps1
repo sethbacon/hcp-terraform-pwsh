@@ -2,15 +2,19 @@
 .SYNOPSIS
     Creates a registry provider
 .DESCRIPTION
-    Creates a new registry provider in Terraform Cloud
+    Creates a private provider in the registry of an organization. With Namespace, a provider of the public registry appears there
 .PARAMETER Organization
     The organization name
 .PARAMETER Name
     The provider name
 .PARAMETER RegistryName
-    The registry name (default: "private")
+    The registry name (default: "private", or "public" with Namespace)
+.PARAMETER Namespace
+    The namespace of a public provider, for example hashicorp
 .EXAMPLE
     New-TfcRegistryProvider -Organization "my-org" -Name "custom-provider"
+.EXAMPLE
+    New-TfcRegistryProvider -Organization "my-org" -Name "aws" -Namespace "hashicorp"
 .OUTPUTS
     PSCustomObject representing the created registry provider
 #>
@@ -24,7 +28,10 @@ function New-TfcRegistryProvider {
         [string]$Name,
 
         [Parameter(Mandatory = $false)]
-        [string]$RegistryName = "private"
+        [string]$RegistryName = $(if ($Namespace) { "public" } else { "private" }),
+
+        [Parameter(Mandatory = $false)]
+        [string]$Namespace
     )
 
     $body = @{
@@ -32,7 +39,7 @@ function New-TfcRegistryProvider {
             type = "registry-providers"
             attributes = @{
                 name = $Name
-                namespace = $Organization
+                namespace = if ($Namespace) { $Namespace } else { $Organization }
                 "registry-name" = $RegistryName
             }
         }

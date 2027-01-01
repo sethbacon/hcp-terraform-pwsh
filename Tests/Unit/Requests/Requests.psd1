@@ -51,6 +51,12 @@
             body = '{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"team","value":"a"}}]}'
         }
         @{
+            # The API refuses null as the value.
+            arguments = @{ WorkspaceId = 'ws-1'; TagBindings = @{ key = 'env' } }
+            request = 'POST /workspaces/ws-1/relationships/tag-bindings', 'GET /workspaces/ws-1/relationships/tag-bindings'
+            body = '{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":""}}]}'
+        }
+        @{
             arguments = @{ WorkspaceId = 'ws-1'; TagBindings = @(); Replace = $true }
             request = 'PATCH /workspaces/ws-1/relationships/tag-bindings', 'GET /workspaces/ws-1/relationships/tag-bindings'
             body = '{"data":[]}'
@@ -62,6 +68,11 @@
             arguments = @{ ProjectId = 'prj-1'; TagBindings = @{ key = 'env'; value = 'test' } }
             request = 'PATCH /projects/prj-1/tag-bindings'
             body = '{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}}]}'
+        }
+        @{
+            arguments = @{ ProjectId = 'prj-1'; TagBindings = @{ key = 'env' } }
+            request = 'PATCH /projects/prj-1/tag-bindings'
+            body = '{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":""}}]}'
         }
         @{
             arguments = @{ ProjectId = 'prj-1'; TagBindings = @(); Replace = $true }
@@ -329,4 +340,162 @@
         @{ arguments = @{ WorkspaceId = 'ws-1'; Archived = $false; AllPages = $true }; request = 'GET /workspaces/ws-1/change-requests?archive=false (all pages)' }
     )
     'Close-TfcChangeRequest' = @{ arguments = @{ ChangeRequestId = 'wscr-1' }; request = 'POST /change-requests/wscr-1/actions/archive' }
+
+    # Registry
+    'New-TfcRegistryModule' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; VcsRepoIdentifier = 'my-org/vpc'; OAuthTokenId = 'ot-1' }; request = 'POST /organizations/my-org/registry-modules/vcs'
+            body = '{"data":{"type":"registry-modules","attributes":{"vcs-repo":{"identifier":"my-org/vpc","oauth-token-id":"ot-1","display-identifier":"my-org/vpc"}}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws' }; request = 'POST /organizations/my-org/registry-modules'
+            body = '{"data":{"type":"registry-modules","attributes":{"name":"vpc","provider":"aws","registry-name":"private"}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws'; Namespace = 'terraform-aws-modules' }; request = 'POST /organizations/my-org/registry-modules'
+            body = '{"data":{"type":"registry-modules","attributes":{"name":"vpc","provider":"aws","registry-name":"public","namespace":"terraform-aws-modules"}}}'
+        }
+    )
+    'New-TfcRegistryProvider' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'own' }; request = 'POST /organizations/my-org/registry-providers'
+            body = '{"data":{"type":"registry-providers","attributes":{"name":"own","namespace":"my-org","registry-name":"private"}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'aws'; Namespace = 'hashicorp' }; request = 'POST /organizations/my-org/registry-providers'
+            body = '{"data":{"type":"registry-providers","attributes":{"name":"aws","namespace":"hashicorp","registry-name":"public"}}}'
+        }
+    )
+    'Remove-TfcRegistryModule' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws' }; request = 'DELETE /organizations/my-org/registry-modules/private/my-org/vpc/aws' }
+        @{ arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws'; Namespace = 'terraform-aws-modules' }; request = 'DELETE /organizations/my-org/registry-modules/public/terraform-aws-modules/vpc' }
+    )
+    'Remove-TfcRegistryProvider' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 'own' }; request = 'DELETE /organizations/my-org/registry-providers/private/my-org/own' }
+        @{ arguments = @{ Organization = 'my-org'; Name = 'aws'; Namespace = 'hashicorp' }; request = 'DELETE /organizations/my-org/registry-providers/public/hashicorp/aws' }
+    )
+    'Get-TfcRegistryModuleTagBinding' = @{ arguments = @{ ModuleId = 'mod-1'; AllPages = $true }; request = 'GET /registry-modules/mod-1/tag-bindings (all pages)' }
+    'Set-TfcRegistryModuleTagBinding' = @(
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; TagBindings = @{ key = 'env'; value = 'test' }, @{ key = 'k' } }; request = 'PATCH /organizations/my-org/registry-modules/private/my-org/vpc/aws'
+            body = '{"data":{"type":"registry-modules","relationships":{"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"k","value":""}}]}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; TagBindings = @() }; request = 'PATCH /organizations/my-org/registry-modules/private/my-org/vpc/aws'
+            body = '{"data":{"type":"registry-modules","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; RegistryName = 'public'; Namespace = 'hashicorp'; TagBindings = @() }; request = 'PATCH /organizations/my-org/registry-modules/public/hashicorp/vpc/aws'
+            body = '{"data":{"type":"registry-modules","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+    )
+    'Get-TfcRegistryModuleVersionTagBinding' = @{ arguments = @{ ModuleVersionId = 'modver-1'; AllPages = $true }; request = 'GET /registry-module-versions/modver-1/tag-bindings (all pages)' }
+    'Set-TfcRegistryModuleVersionTagBinding' = @(
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; Version = '1.0.0'; TagBindings = @{ key = 'env'; value = 'test' }, @{ key = 'k' } }; request = 'PATCH /organizations/my-org/registry-modules/private/my-org/vpc/aws/1.0.0'
+            body = '{"data":{"type":"registry-module-versions","relationships":{"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"k","value":""}}]}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; Version = '1.0.0'; TagBindings = @() }; request = 'PATCH /organizations/my-org/registry-modules/private/my-org/vpc/aws/1.0.0'
+            body = '{"data":{"type":"registry-module-versions","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+    )
+    'Update-TfcRegistryModuleVersion' = @(
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; Version = '1.0.0'; Status = 'Deprecated'; Reason = 'old'; Link = 'https://example.com/' }; request = 'PATCH /organizations/my-org/registry-modules/private/my-org/vpc/aws/1.0.0'
+            body = '{"data":{"type":"module-versions","attributes":{"deprecation":{"deprecated-status":"Deprecated","reason":"old","link":"https://example.com/"}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; Version = '1.0.0'; Status = 'Undeprecated' }; request = 'PATCH /organizations/my-org/registry-modules/private/my-org/vpc/aws/1.0.0'
+            body = '{"data":{"type":"module-versions","attributes":{"deprecation":{"deprecated-status":"Undeprecated"}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; Version = '1.0.0'; Status = 'Revoked'; Reason = 'old'; Link = 'https://example.com/' }; request = 'PATCH /organizations/my-org/registry-modules/private/my-org/vpc/aws/1.0.0'
+            body = '{"data":{"type":"module-versions","attributes":{"revocation":{"status":"Revoked","message":"old","link":"https://example.com/"}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'vpc'; Provider = 'aws'; Version = '1.0.0'; Status = 'Unrevoked' }; request = 'PATCH /organizations/my-org/registry-modules/private/my-org/vpc/aws/1.0.0'
+            body = '{"data":{"type":"module-versions","attributes":{"revocation":{"status":"Unrevoked"}}}}'
+        }
+    )
+    'Get-TfcRegistryProviderTagBinding' = @{ arguments = @{ ProviderId = 'prov-1'; AllPages = $true }; request = 'GET /registry-providers/prov-1/tag-bindings (all pages)' }
+    'Set-TfcRegistryProviderTagBinding' = @(
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'own'; TagBindings = @{ key = 'env'; value = 'test' }, @{ key = 'k' } }; request = 'PATCH /organizations/my-org/registry-providers/private/my-org/own'
+            body = '{"data":{"type":"registry-providers","relationships":{"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"k","value":""}}]}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'own'; TagBindings = @() }; request = 'PATCH /organizations/my-org/registry-providers/private/my-org/own'
+            body = '{"data":{"type":"registry-providers","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'own'; RegistryName = 'public'; Namespace = 'hashicorp'; TagBindings = @() }; request = 'PATCH /organizations/my-org/registry-providers/public/hashicorp/own'
+            body = '{"data":{"type":"registry-providers","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+    )
+    'Get-TfcRegistryProviderVersionTagBinding' = @{ arguments = @{ ProviderVersionId = 'provver-1'; AllPages = $true }; request = 'GET /registry-provider-versions/provver-1/tag-bindings (all pages)' }
+    'Set-TfcRegistryProviderVersionTagBinding' = @(
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'own'; Version = '1.0.0'; TagBindings = @{ key = 'env'; value = 'test' }, @{ key = 'k' } }; request = 'PATCH /organizations/my-org/registry-providers/private/my-org/own/versions/1.0.0'
+            body = '{"data":{"type":"registry-provider-versions","relationships":{"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"k","value":""}}]}}}}'
+        }
+        @{
+            arguments = @{ OrganizationName = 'my-org'; Name = 'own'; Version = '1.0.0'; TagBindings = @() }; request = 'PATCH /organizations/my-org/registry-providers/private/my-org/own/versions/1.0.0'
+            body = '{"data":{"type":"registry-provider-versions","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+    )
+    'Get-TfcRegistryProviderPlatformDetails' = @{ arguments = @{ OrganizationName = 'my-org'; Name = 'own'; Version = '1.0.0'; Os = 'linux'; Arch = 'amd64' }; request = 'GET /organizations/my-org/registry-providers/private/my-org/own/versions/1.0.0/platforms/linux/amd64' }
+    'Add-TfcRegistryTagBinding' = @{
+        arguments = @{ Type = 'modules'; Id = 'mod-1', 'mod-2'; TagBindings = @{ key = 'env'; value = 'test' } }; request = 'POST /tag-bindings/bulk-actions/add'
+        body = '{"data":{"type":"tag-binding-bulk-actions","relationships":{"targets":{"data":[{"id":"mod-1","type":"registry-modules"},{"id":"mod-2","type":"registry-modules"}]},"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}}]}}}}'
+    }
+    'Get-TfcRegistryTagBindingStatus' = @{ arguments = @{ BulkActionId = 'bulktagging-1' }; request = 'GET /tag-bindings/bulk-actions/bulktagging-1' }
+    'Get-TfcRegistryComponent' = @(
+        @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/registry-components' }
+        @{ arguments = @{ Organization = 'my-org'; Search = 'a b'; AllPages = $true }; request = 'GET /organizations/my-org/registry-components?q=a%20b (all pages)' }
+    )
+    'Get-TfcRegistryComponentDetails' = @{ arguments = @{ ComponentId = 'comp-1' }; request = 'GET /registry-components/comp-1' }
+    'New-TfcRegistryComponent' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'eks' }; request = 'POST /organizations/my-org/registry-components'
+            body = '{"data":{"type":"registry-components","attributes":{"name":"eks"}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; VcsRepoIdentifier = 'my-org/eks'; OAuthTokenId = 'ot-1' }; request = 'POST /organizations/my-org/registry-components'
+            body = '{"data":{"type":"registry-components","attributes":{"vcs-repo":{"identifier":"my-org/eks","display_identifier":"my-org/eks","oauth-token-id":"ot-1"}}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; Name = 'eks'; VcsRepoIdentifier = 'my-org/mono'; GitHubAppInstallationId = 'ghain-1'; SourceDirectory = 'eks'; TagPrefix = 'eks/' }; request = 'POST /organizations/my-org/registry-components'
+            body = '{"data":{"type":"registry-components","attributes":{"name":"eks","vcs-repo":{"identifier":"my-org/mono","display_identifier":"my-org/mono","github-app-installation-id":"ghain-1","source-directory":"eks","tag-prefix":"eks/"}}}}'
+        }
+    )
+    'Remove-TfcRegistryComponent' = @{ arguments = @{ ComponentId = 'comp-1' }; result = $true; request = 'DELETE /registry-components/comp-1' }
+    'Get-TfcRegistryComponentVersion' = @{ arguments = @{ ComponentId = 'comp-1'; AllPages = $true }; request = 'GET /registry-components/comp-1/versions (all pages)' }
+    'New-TfcRegistryComponentVersion' = @{
+        arguments = @{ ComponentId = 'comp-1'; Version = '1.0.0' }; request = 'POST /registry-components/comp-1/versions'
+        body = '{"data":{"type":"registry-component-versions","attributes":{"version":"1.0.0"}}}'
+    }
+    'Remove-TfcRegistryComponentVersion' = @{ arguments = @{ ComponentId = 'comp-1'; Version = '1.0.0' }; result = $true; request = 'DELETE /registry-components/comp-1/versions/1.0.0' }
+    'Get-TfcRegistryComponentTagBinding' = @{ arguments = @{ ComponentId = 'comp-1'; AllPages = $true }; request = 'GET /registry-components/comp-1/tag-bindings (all pages)' }
+    'Set-TfcRegistryComponentTagBinding' = @(
+        @{
+            arguments = @{ ComponentId = 'comp-1'; TagBindings = @{ key = 'env'; value = 'test' }, @{ key = 'k' } }; request = 'PATCH /registry-components/comp-1'
+            body = '{"data":{"type":"registry-components","relationships":{"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"k","value":""}}]}}}}'
+        }
+        @{
+            arguments = @{ ComponentId = 'comp-1'; TagBindings = @() }; request = 'PATCH /registry-components/comp-1'
+            body = '{"data":{"type":"registry-components","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+    )
+    'Get-TfcRegistryComponentVersionTagBinding' = @{ arguments = @{ ComponentVersionId = 'compver-1'; AllPages = $true }; request = 'GET /registry-component-versions/compver-1/tag-bindings (all pages)' }
+    'Set-TfcRegistryComponentVersionTagBinding' = @(
+        @{
+            arguments = @{ ComponentId = 'comp-1'; Version = '1.0.0'; TagBindings = @{ key = 'env'; value = 'test' }, @{ key = 'k' } }; request = 'PATCH /registry-components/comp-1/versions/1.0.0'
+            body = '{"data":{"type":"registry-component-versions","relationships":{"tag-bindings":{"data":[{"type":"tag-bindings","attributes":{"key":"env","value":"test"}},{"type":"tag-bindings","attributes":{"key":"k","value":""}}]}}}}'
+        }
+        @{
+            arguments = @{ ComponentId = 'comp-1'; Version = '1.0.0'; TagBindings = @() }; request = 'PATCH /registry-components/comp-1/versions/1.0.0'
+            body = '{"data":{"type":"registry-component-versions","relationships":{"tag-bindings":{"data":[]}}}}'
+        }
+    )
 }

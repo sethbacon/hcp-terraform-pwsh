@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 405 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 429 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -192,6 +192,28 @@ Add-TfcPolicySetWorkspaceExclusion -PolicySetId "polset-123" -WorkspaceIds "ws-1
 
 ```powershell
 Add-TfcProjectTeamAccess -ProjectId "prj-abc123" -TeamId "team-xyz789" -Access "read"
+```
+
+---
+
+## Add-TfcRegistryTagBinding
+
+**Synopsis:** Adds tags to several modules, providers or component configurations
+
+**Description:** Adds tags to up to 100 registry entries of the same type, and keeps the other tags. HCP Terraform does this in the background:
+Get-TfcRegistryTagBindingStatus tells when it is done.
+
+**Parameters:**
+
+- **Type** (string): The type of the entries: modules, providers or components
+- **Id** (string[]): The IDs of the entries
+- **TagBindings** (hashtable[]): The tags, each a hashtable with a key and optionally a value. At most 30
+
+**Examples:**
+
+```powershell
+$job = Add-TfcRegistryTagBinding -Type "modules" -Id "mod-123", "mod-456" -TagBindings @{ key = "department"; value = "network" }
+Get-TfcRegistryTagBindingStatus -BulkActionId $job.data.id
 ```
 
 ---
@@ -2436,6 +2458,105 @@ Get-TfcQueryDetails -QueryId "qry-abc123"
 
 ---
 
+## Get-TfcRegistryComponent
+
+**Synopsis:** Lists the Stack component configurations in the registry
+
+**Description:** Retrieves the component configurations that an organization has published in its registry for the use in Stacks.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Search** (string): Only list entries with a word in their name or namespace that starts with this text
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryComponent -Organization "my-org" -AllPages
+```
+
+```powershell
+Get-TfcRegistryComponent -Organization "my-org" -Search "eks"
+```
+
+---
+
+## Get-TfcRegistryComponentDetails
+
+**Synopsis:** Gets one Stack component configuration
+
+**Description:** Retrieves the status of a component configuration, its versions and its repository.
+
+**Parameters:**
+
+- **ComponentId** (string): The ID of the component configuration (format: comp-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryComponentDetails -ComponentId "comp-123"
+```
+
+---
+
+## Get-TfcRegistryComponentTagBinding
+
+**Synopsis:** Lists the tags of a Stack component configuration
+
+**Description:** Retrieves the tags of a Stack component configuration in the registry of an organization.
+
+**Parameters:**
+
+- **ComponentId** (string): The ID of the component configuration (format: comp-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryComponentTagBinding -ComponentId "comp-123"
+```
+
+---
+
+## Get-TfcRegistryComponentVersion
+
+**Synopsis:** Lists the versions of a Stack component configuration
+
+**Description:** Retrieves the published versions of a component configuration.
+
+**Parameters:**
+
+- **ComponentId** (string): The ID of the component configuration (format: comp-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryComponentVersion -ComponentId "comp-123"
+```
+
+---
+
+## Get-TfcRegistryComponentVersionTagBinding
+
+**Synopsis:** Lists the tags of a version of a Stack component configuration
+
+**Description:** Retrieves the tags of a version of a Stack component configuration in the registry of an organization.
+
+**Parameters:**
+
+- **ComponentVersionId** (string): The ID of the version (format: compver-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryComponentVersionTagBinding -ComponentVersionId "compver-123"
+```
+
+---
+
 ## Get-TfcRegistryModule
 
 **Synopsis:** Gets registry modules
@@ -2459,6 +2580,25 @@ Get-TfcRegistryModule -Organization "my-org"
 
 ```powershell
 Get-TfcRegistryModule -Organization "my-org" -Name "vpc" -Provider "aws"
+```
+
+---
+
+## Get-TfcRegistryModuleTagBinding
+
+**Synopsis:** Lists the tags of a module
+
+**Description:** Retrieves the tags of a module in the registry of an organization.
+
+**Parameters:**
+
+- **ModuleId** (string): The ID of the module (format: mod-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryModuleTagBinding -ModuleId "mod-123"
 ```
 
 ---
@@ -2546,6 +2686,25 @@ Get-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "private" 
 
 ---
 
+## Get-TfcRegistryModuleVersionTagBinding
+
+**Synopsis:** Lists the tags of a module version
+
+**Description:** Retrieves the tags of a module version in the registry of an organization.
+
+**Parameters:**
+
+- **ModuleVersionId** (string): The ID of the module version (format: modver-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryModuleVersionTagBinding -ModuleVersionId "modver-123"
+```
+
+---
+
 ## Get-TfcRegistryProvider
 
 **Synopsis:** Gets registry providers
@@ -2594,6 +2753,47 @@ Get-TfcRegistryProviderPlatform -OrganizationName "my-org" -RegistryName "privat
 
 ---
 
+## Get-TfcRegistryProviderPlatformDetails
+
+**Synopsis:** Gets one platform of a provider version
+
+**Description:** Retrieves the file name, the checksum and the upload state of one platform of a private provider version.
+
+**Parameters:**
+
+- **OrganizationName** (string): The organization name
+- **Name** (string): The name of the provider
+- **Version** (string): The version of the provider
+- **Os** (string): The operating system, for example linux
+- **Arch** (string): The architecture, for example amd64
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryProviderPlatformDetails -OrganizationName "my-org" -Name "internal" -Version "1.0.0" -Os "linux" -Arch "amd64"
+```
+
+---
+
+## Get-TfcRegistryProviderTagBinding
+
+**Synopsis:** Lists the tags of a provider
+
+**Description:** Retrieves the tags of a provider in the registry of an organization.
+
+**Parameters:**
+
+- **ProviderId** (string): The ID of the provider (format: prov-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryProviderTagBinding -ProviderId "prov-123"
+```
+
+---
+
 ## Get-TfcRegistryProviderVersion
 
 **Synopsis:** List registry provider versions
@@ -2633,6 +2833,43 @@ Get-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "private
 
 ```powershell
 Get-TfcRegistryProviderVersionDetails -OrganizationName "my-org" -RegistryName "private" -Namespace "hashicorp" -Name "aws" -Version "5.0.0"
+```
+
+---
+
+## Get-TfcRegistryProviderVersionTagBinding
+
+**Synopsis:** Lists the tags of a provider version
+
+**Description:** Retrieves the tags of a provider version in the registry of an organization.
+
+**Parameters:**
+
+- **ProviderVersionId** (string): The ID of the provider version (format: provver-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryProviderVersionTagBinding -ProviderVersionId "provver-123"
+```
+
+---
+
+## Get-TfcRegistryTagBindingStatus
+
+**Synopsis:** Gets the status of a request that adds tags
+
+**Description:** Retrieves the status of a request of Add-TfcRegistryTagBinding.
+
+**Parameters:**
+
+- **BulkActionId** (string): The ID from the answer of Add-TfcRegistryTagBinding (format: bulktagging-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryTagBindingStatus -BulkActionId "bulktagging-123"
 ```
 
 ---
@@ -4150,6 +4387,26 @@ Invoke-TfcPolicyUpload -PolicyId "pol-123" -PolicyCode $code
 
 ---
 
+## Invoke-TfcRegistryComponentVersionUpload
+
+**Synopsis:** Uploads the files of a version of a Stack component configuration
+
+**Description:** Uploads a tar.gz file with the files of a component configuration to a version that New-TfcRegistryComponentVersion created.
+
+**Parameters:**
+
+- **UploadUrl** (string): The upload link from the answer of New-TfcRegistryComponentVersion
+- **TarballPath** (string): The path of the tar.gz file
+
+**Examples:**
+
+```powershell
+$version = New-TfcRegistryComponentVersion -ComponentId "comp-123" -Version "1.0.0"
+Invoke-TfcRegistryComponentVersionUpload -UploadUrl $version.data.links.upload -TarballPath "./component.tar.gz"
+```
+
+---
+
 ## Invoke-TfcRegistryModuleTestConfigUpload
 
 **Synopsis:** Uploads a test configuration to a registry module
@@ -4921,22 +5178,87 @@ New-TfcQuery -WorkspaceId "ws-abc123"
 
 ---
 
+## New-TfcRegistryComponent
+
+**Synopsis:** Publishes a Stack component configuration in the registry
+
+**Description:** Creates a component configuration, either from a repository or for your own uploads:
+- With a repository, each tag with a version number becomes a version.
+- Without one, create the versions with New-TfcRegistryComponentVersion.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Name** (string): The name of the component configuration. With a repository, its name is the default
+- **VcsRepoIdentifier** (string): The repository, for example my-org/eks-cluster
+- **OAuthTokenId** (string): The ID of the OAuth token of the VCS connection (format: ot-xxxxx)
+- **GitHubAppInstallationId** (string): The ID of the GitHub App installation, in place of an OAuth token (format: ghain-xxxxx)
+- **SourceDirectory** (string): The folder of the component configuration in the repository
+- **TagPrefix** (string): Only use tags of the repository that start with this text
+
+**Examples:**
+
+```powershell
+New-TfcRegistryComponent -Organization "my-org" -Name "eks-cluster"
+```
+
+```powershell
+New-TfcRegistryComponent -Organization "my-org" -VcsRepoIdentifier "my-org/eks-cluster" -OAuthTokenId "ot-123"
+```
+
+---
+
+## New-TfcRegistryComponentVersion
+
+**Synopsis:** Creates a version of a Stack component configuration
+
+**Description:** Creates a version of a component configuration that has no repository. The answer contains the address for its files,
+which Invoke-TfcRegistryComponentVersionUpload uploads.
+
+**Parameters:**
+
+- **ComponentId** (string): The ID of the component configuration (format: comp-xxxxx)
+- **Version** (string): The version of the component configuration
+
+**Examples:**
+
+```powershell
+$version = New-TfcRegistryComponentVersion -ComponentId "comp-123" -Version "1.0.0"
+Invoke-TfcRegistryComponentVersionUpload -UploadUrl $version.data.links.upload -TarballPath "./component.tar.gz"
+```
+
+---
+
 ## New-TfcRegistryModule
 
-**Synopsis:** Creates a registry module from VCS
+**Synopsis:** Creates a registry module
 
-**Description:** Creates a new registry module in Terraform Cloud from a VCS repository
+**Description:** Creates a module in the registry of an organization:
+- From a repository. Each tag with a version number becomes a version.
+- Without a repository. Create its versions with New-TfcRegistryModuleVersion.
+- From the public registry. With Namespace, the public module appears in the registry of the organization.
 
 **Parameters:**
 
 - **Organization** (string): The organization name
 - **VcsRepoIdentifier** (string): The VCS repository identifier (e.g., "org/repo")
 - **OAuthTokenId** (string): The OAuth token ID for VCS authentication
+- **Name** (string): The name of a module without a repository, or of a public module
+- **Provider** (string): The provider of a module without a repository, or of a public module, for example aws
+- **Namespace** (string): The namespace of a public module, for example terraform-aws-modules
 
 **Examples:**
 
 ```powershell
 New-TfcRegistryModule -Organization "my-org" -VcsRepoIdentifier "myorg/terraform-aws-vpc" -OAuthTokenId "ot-abc123"
+```
+
+```powershell
+New-TfcRegistryModule -Organization "my-org" -Name "vpc" -Provider "aws"
+```
+
+```powershell
+New-TfcRegistryModule -Organization "my-org" -Name "vpc" -Provider "aws" -Namespace "terraform-aws-modules"
 ```
 
 ---
@@ -5034,18 +5356,23 @@ New-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "private" 
 
 **Synopsis:** Creates a registry provider
 
-**Description:** Creates a new registry provider in Terraform Cloud
+**Description:** Creates a private provider in the registry of an organization. With Namespace, a provider of the public registry appears there
 
 **Parameters:**
 
 - **Organization** (string): The organization name
 - **Name** (string): The provider name
-- **RegistryName** (string): The registry name (default: "private")
+- **RegistryName** (string): The registry name (default: "private", or "public" with Namespace)
+- **Namespace** (string): The namespace of a public provider, for example hashicorp
 
 **Examples:**
 
 ```powershell
 New-TfcRegistryProvider -Organization "my-org" -Name "custom-provider"
+```
+
+```powershell
+New-TfcRegistryProvider -Organization "my-org" -Name "aws" -Namespace "hashicorp"
 ```
 
 ---
@@ -6133,6 +6460,43 @@ Remove-TfcProjectTeamAccess -TeamProjectId "tprj-abc123"
 
 ---
 
+## Remove-TfcRegistryComponent
+
+**Synopsis:** Deletes a Stack component configuration
+
+**Description:** Deletes a component configuration with all its versions from the registry.
+
+**Parameters:**
+
+- **ComponentId** (string): The ID of the component configuration (format: comp-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcRegistryComponent -ComponentId "comp-123"
+```
+
+---
+
+## Remove-TfcRegistryComponentVersion
+
+**Synopsis:** Deletes a version of a Stack component configuration
+
+**Description:** Deletes one version of a component configuration. The others stay.
+
+**Parameters:**
+
+- **ComponentId** (string): The ID of the component configuration (format: comp-xxxxx)
+- **Version** (string): The version of the component configuration
+
+**Examples:**
+
+```powershell
+Remove-TfcRegistryComponentVersion -ComponentId "comp-123" -Version "1.0.0"
+```
+
+---
+
 ## Remove-TfcRegistryModule
 
 **Synopsis:** Removes a registry module
@@ -6144,6 +6508,7 @@ Remove-TfcProjectTeamAccess -TeamProjectId "tprj-abc123"
 - **Organization** (string): The organization name
 - **Name** (string): The module name
 - **Provider** (string): The provider name
+- **Namespace** (string): The namespace of a public module that New-TfcRegistryModule added. It only disappears from the registry of the organization
 - **Force** (switch): Skip confirmation prompt
 
 **Examples:**
@@ -6208,6 +6573,7 @@ Remove-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "privat
 
 - **Organization** (string): The organization name
 - **Name** (string): The provider name
+- **Namespace** (string): The namespace of a public provider that New-TfcRegistryProvider added. It only disappears from the registry of the organization
 - **Force** (switch): Skip confirmation prompt
 
 **Examples:**
@@ -6974,6 +7340,173 @@ Set-TfcProjectTagBinding -ProjectId "prj-abc123" -TagBindings @(@{key="env"; val
 
 ```powershell
 Set-TfcProjectTagBinding -ProjectId "prj-abc123" -TagBindings @() -Replace
+```
+
+---
+
+## Set-TfcRegistryComponentTagBinding
+
+**Synopsis:** Replaces the tags of a Stack component configuration
+
+**Description:** Replaces all tags of a Stack component configuration in the registry of an organization. Tags that are not in the list are removed.
+Add-TfcRegistryTagBinding adds tags and keeps the others.
+
+**Parameters:**
+
+- **ComponentId** (string): The ID of the component configuration (format: comp-xxxxx)
+- **TagBindings** (hashtable[]): The tags, each a hashtable with a key and optionally a value. An empty list removes all tags
+
+**Examples:**
+
+```powershell
+Set-TfcRegistryComponentTagBinding -ComponentId "comp-123" -TagBindings @{ key = "environment"; value = "production" }
+```
+
+```powershell
+# Removes all tags
+Set-TfcRegistryComponentTagBinding -ComponentId "comp-123" -TagBindings @()
+```
+
+---
+
+## Set-TfcRegistryComponentVersionTagBinding
+
+**Synopsis:** Replaces the tags of a version of a Stack component configuration
+
+**Description:** Replaces all tags of a version of a Stack component configuration in the registry of an organization. Tags that are not in the list are removed.
+The keys must be reserved tag keys for the registry, and the plan of the organization must include tags for versions.
+
+**Parameters:**
+
+- **ComponentId** (string): The ID of the component configuration (format: comp-xxxxx)
+- **Version** (string): The version of the component configuration
+- **TagBindings** (hashtable[]): The tags, each a hashtable with a key and optionally a value. An empty list removes all tags
+
+**Examples:**
+
+```powershell
+Set-TfcRegistryComponentVersionTagBinding -ComponentId "comp-123" -Version "1.0.0" -TagBindings @{ key = "environment"; value = "production" }
+```
+
+```powershell
+# Removes all tags
+Set-TfcRegistryComponentVersionTagBinding -ComponentId "comp-123" -Version "1.0.0" -TagBindings @()
+```
+
+---
+
+## Set-TfcRegistryModuleTagBinding
+
+**Synopsis:** Replaces the tags of a module
+
+**Description:** Replaces all tags of a module in the registry of an organization. Tags that are not in the list are removed.
+Add-TfcRegistryTagBinding adds tags and keeps the others.
+
+**Parameters:**
+
+- **OrganizationName** (string): The organization name
+- **Name** (string): The name of the module
+- **Provider** (string): The provider of the module, for example aws
+- **RegistryName** (string): The registry: 'private', or 'public' for a public module that the organization has added
+- **Namespace** (string): The namespace of a public module. A private module has the name of the organization, which is the default
+- **TagBindings** (hashtable[]): The tags, each a hashtable with a key and optionally a value. An empty list removes all tags
+
+**Examples:**
+
+```powershell
+Set-TfcRegistryModuleTagBinding -OrganizationName "my-org" -Name "vpc" -Provider "aws" -TagBindings @{ key = "environment"; value = "production" }
+```
+
+```powershell
+# Removes all tags
+Set-TfcRegistryModuleTagBinding -OrganizationName "my-org" -Name "vpc" -Provider "aws" -TagBindings @()
+```
+
+---
+
+## Set-TfcRegistryModuleVersionTagBinding
+
+**Synopsis:** Replaces the tags of a module version
+
+**Description:** Replaces all tags of a module version in the registry of an organization. Tags that are not in the list are removed.
+The keys must be reserved tag keys for the registry, and the plan of the organization must include tags for versions.
+
+**Parameters:**
+
+- **OrganizationName** (string): The organization name
+- **Name** (string): The name of the module
+- **Provider** (string): The provider of the module, for example aws
+- **Version** (string): The version of the module
+- **RegistryName** (string): The registry: 'private', or 'public' for a public module that the organization has added
+- **Namespace** (string): The namespace of a public module. A private module has the name of the organization, which is the default
+- **TagBindings** (hashtable[]): The tags, each a hashtable with a key and optionally a value. An empty list removes all tags
+
+**Examples:**
+
+```powershell
+Set-TfcRegistryModuleVersionTagBinding -OrganizationName "my-org" -Name "vpc" -Provider "aws" -Version "1.0.0" -TagBindings @{ key = "environment"; value = "production" }
+```
+
+```powershell
+# Removes all tags
+Set-TfcRegistryModuleVersionTagBinding -OrganizationName "my-org" -Name "vpc" -Provider "aws" -Version "1.0.0" -TagBindings @()
+```
+
+---
+
+## Set-TfcRegistryProviderTagBinding
+
+**Synopsis:** Replaces the tags of a provider
+
+**Description:** Replaces all tags of a provider in the registry of an organization. Tags that are not in the list are removed.
+Add-TfcRegistryTagBinding adds tags and keeps the others.
+
+**Parameters:**
+
+- **OrganizationName** (string): The organization name
+- **Name** (string): The name of the provider
+- **RegistryName** (string): The registry: 'private', or 'public' for a public provider that the organization has added
+- **Namespace** (string): The namespace of a public provider. A private provider has the name of the organization, which is the default
+- **TagBindings** (hashtable[]): The tags, each a hashtable with a key and optionally a value. An empty list removes all tags
+
+**Examples:**
+
+```powershell
+Set-TfcRegistryProviderTagBinding -OrganizationName "my-org" -Name "internal" -TagBindings @{ key = "environment"; value = "production" }
+```
+
+```powershell
+# Removes all tags
+Set-TfcRegistryProviderTagBinding -OrganizationName "my-org" -Name "internal" -TagBindings @()
+```
+
+---
+
+## Set-TfcRegistryProviderVersionTagBinding
+
+**Synopsis:** Replaces the tags of a provider version
+
+**Description:** Replaces all tags of a provider version in the registry of an organization. Tags that are not in the list are removed.
+The keys must be reserved tag keys for the registry, and the plan of the organization must include tags for versions.
+
+**Parameters:**
+
+- **OrganizationName** (string): The organization name
+- **Name** (string): The name of the provider
+- **Version** (string): The version of the provider
+- **RegistryName** (string): The registry: 'private', or 'public' for a public provider that the organization has added
+- **Namespace** (string): The namespace of a public provider. A private provider has the name of the organization, which is the default
+- **TagBindings** (hashtable[]): The tags, each a hashtable with a key and optionally a value. An empty list removes all tags
+
+**Examples:**
+
+```powershell
+Set-TfcRegistryProviderVersionTagBinding -OrganizationName "my-org" -Name "internal" -Version "1.0.0" -TagBindings @{ key = "environment"; value = "production" }
+```
+
+```powershell
+# Removes all tags
+Set-TfcRegistryProviderVersionTagBinding -OrganizationName "my-org" -Name "internal" -Version "1.0.0" -TagBindings @()
 ```
 
 ---
@@ -8073,6 +8606,39 @@ Update-TfcRegistryModule -Organization "my-org" -Namespace "my-org" -Name "vpc" 
 
 ```powershell
 Update-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -VariableId "var-abc123" -Value "us-west-2"
+```
+
+---
+
+## Update-TfcRegistryModuleVersion
+
+**Synopsis:** Deprecates or revokes a version of a private module
+
+**Description:** Changes the state of a module version:
+- Deprecated: everybody who uses the version gets a warning.
+- Undeprecated: takes the deprecation back.
+- Revoked: nobody new can use the version. It must be deprecated first.
+- Unrevoked: takes the revocation back, the version is deprecated again.
+The plan of the organization must include these states.
+
+**Parameters:**
+
+- **OrganizationName** (string): The organization name
+- **Name** (string): The name of the module
+- **Provider** (string): The provider of the module, for example aws
+- **Version** (string): The version of the module
+- **Status** (string): The new state: Deprecated, Undeprecated, Revoked or Unrevoked
+- **Reason** (string): The text that the users of the version see
+- **Link** (string): A page with more information
+
+**Examples:**
+
+```powershell
+Update-TfcRegistryModuleVersion -OrganizationName "my-org" -Name "vpc" -Provider "aws" -Version "1.0.0" -Status "Deprecated" -Reason "Use version 2" -Link "https://example.com/upgrade"
+```
+
+```powershell
+Update-TfcRegistryModuleVersion -OrganizationName "my-org" -Name "vpc" -Provider "aws" -Version "1.0.0" -Status "Undeprecated"
 ```
 
 ---

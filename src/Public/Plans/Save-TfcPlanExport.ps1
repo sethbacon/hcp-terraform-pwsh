@@ -31,7 +31,7 @@ function Save-TfcPlanExport {
         return $true
     }
     catch {
-        Write-Error "Failed to download plan export: $_"
+        Write-Error "Failed to download plan export: $(Get-ApiErrorMessage -ErrorRecord $_)"
         return $false
     }
 }

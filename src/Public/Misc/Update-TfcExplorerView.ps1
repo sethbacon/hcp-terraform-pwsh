@@ -71,7 +71,7 @@ function Update-TfcExplorerView {
             data = @{
                 id         = $ViewId
                 type       = 'explorer-saved-queries'
-                attributes = @{ name = $(if ($Name) { $Name } else { $current.name }); query = $query }
+                attributes = @{ name = $(if ($PSBoundParameters.ContainsKey('Name')) { $Name } else { $current.name }); query = $query }
             }
         } | ConvertTo-Json -Depth 10
         return Invoke-TfcApi -Uri $uri -Method PATCH -Body $body

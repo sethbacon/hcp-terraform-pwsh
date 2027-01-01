@@ -86,18 +86,19 @@ Describe 'Requests' {
     # An empty text clears a value. 'if ($Description)' would leave it as it was and say nothing.
     It '<_> does not ignore an empty text' -ForEach $updates {
         $command = Get-Command $_
-        $ignored = foreach ($parameter in $command.Parameters.Values | Where-Object { $_.ParameterType -eq [string] -and -not ($_.Attributes | Where-Object { $_ -is [ValidateSet] }) }) {
+        $ignored = foreach ($parameter in $command.Parameters.Values | Where-Object { $_.ParameterType -eq [string] -and $_.Name -notin [System.Management.Automation.Cmdlet]::CommonParameters -and -not ($_.Attributes | Where-Object { $_ -is [ValidateSet] }) }) {
             $set = $command.ParameterSets | Where-Object { $_.Parameters.Name -contains $parameter.Name } | Select-Object -First 1
             if (($set.Parameters | Where-Object Name -EQ $parameter.Name).IsMandatory) { continue }
-            $values = @{ $parameter.Name = ''; Confirm = $false }
+            $values = @{ Confirm = $false }
             foreach ($other in $set.Parameters | Where-Object IsMandatory) {
                 $choice = $other.Attributes | Where-Object { $_ -is [ValidateSet] }
-                $values[$other.Name] = if ($choice) { $choice.ValidValues[0] } elseif ($other.ParameterType -eq [hashtable]) { @{ a = 'b' } } elseif ($other.ParameterType -eq [bool]) { $true } else { 'x-1' }
+                $values[$other.Name] = if ($choice) { $choice.ValidValues[0] } elseif ($other.ParameterType -eq [hashtable]) { @{ a = 'b' } } elseif ($other.ParameterType -eq [bool]) { $true } else { 'ws-abcdefghijklmnop' }
             }
-            $sent.Clear()
-            $problem = ''
-            try { $null = & $command @values -ErrorAction Stop } catch { $problem = "$_" }
-            if ($problem -like '*At least one*' -or (-not $problem -and -join $sent.body -notmatch '""|null')) { $parameter.Name }
+            $without, $with = foreach ($given in @{}, @{ $parameter.Name = '' }) {
+                $sent.Clear()
+                try { $null = & $command @values @given -ErrorAction Stop; Format-Json (-join $sent.body) } catch { "$_" }
+            }
+            if ($with -ceq $without) { $parameter.Name }
         }
 
         $ignored | Should -BeNullOrEmpty

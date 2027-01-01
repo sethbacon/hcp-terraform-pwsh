@@ -89,6 +89,26 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 }
 ```
 
+With another server, it takes the token of that server.
+
+### Terraform Enterprise and Other Servers
+
+Without these environment variables, the module uses HCP Terraform at `app.terraform.io`:
+
+| Variable | Meaning |
+| --- | --- |
+| `TFE_ADDRESS` | The address of the server, such as `https://tfe.example.com` |
+| `TFE_HOSTNAME` | Its name, such as `tfe.example.com` or `app.eu.terraform.io`. Only used without `TFE_ADDRESS` |
+| `TFE_SSL_SKIP_VERIFY` | `true` leaves out the check of the server's certificate. Safer: let your computer trust the certificate |
+
+```powershell
+$env:TFE_ADDRESS = "https://tfe.example.com"
+$env:TFE_TOKEN = "your-terraform-enterprise-token-here"
+Get-TfcOrganization
+```
+
+`TFE_TOKEN` is sent to whichever server you choose, so change both together. The module accepts `http` only for a server on the same computer, such as an emulator at `http://localhost:4610`.
+
 ## Available Functions
 
 **459 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.

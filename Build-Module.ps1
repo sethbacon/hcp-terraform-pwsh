@@ -84,7 +84,7 @@ $moduleContent = @"
 
 #region Module Variables
 # Initialize module-level variables for API connection
-`$script:TfcApiBaseUri = 'https://app.terraform.io/api/v2'
+`$script:TfcApiBaseUri = `$null # set by Initialize-TfcServer
 `$script:TfcToken = `$null
 `$script:TfcHeaders = @{
     'Content-Type' = 'application/vnd.api+json'

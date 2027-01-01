@@ -6224,7 +6224,7 @@ New-TfcSSHKey -Organization "my-org" -Name "GitHub Key" -Value $sshKey
 - **OrganizationName** (string): The name of the organization
 - **Name** (string): The name of the stack
 - **Description** (string): Optional description of the stack
-- **VcsRepoIdentifier** (string): VCS repository identifier (e.g., "org/repo")
+- **VcsRepoIdentifier** (string): VCS repository identifier (e.g., "org/repo"). Invoke-TfcStackFetchLatestVCS fetches the first configuration from it
 - **OAuthTokenId** (string): OAuth token ID for VCS integration
 - **ProjectId** (string): The project to create the stack in (default: the default project of the organization)
 - **WorkingDirectory** (string): The folder of the repository that has the Stack configuration
@@ -9590,7 +9590,7 @@ Update-TfcSSHKey -SSHKeyId "sshkey-abc123" -Name "Updated Key Name"
 - **Name** (string): New name for the stack
 - **Description** (string): New description for the stack. An empty text removes it
 - **ProjectId** (string): The project to move the stack to
-- **VcsRepo** (hashtable): The connection to a repository, a hashtable with identifier, oauth-token-id or github-app-installation-id, branch, tags-regex and trigger-disabled
+- **VcsRepo** (hashtable): The connection to a repository, a hashtable with identifier, oauth-token-id or github-app-installation-id, branch, tags-regex and trigger-disabled. HCP Terraform sets trigger-disabled to $false whenever it is not given. $null disconnects the repository. Connecting one fetches nothing: call Invoke-TfcStackFetchLatestVCS for that
 - **WorkingDirectory** (string): The folder of the repository that has the Stack configuration. An empty text means the root of the repository
 - **TriggerPatterns** (string[]): The files whose changes start a new configuration, as glob patterns such as "envs/**/*"
 - **SpeculativeEnabled** (bool): Whether pull requests start a plan
@@ -9608,6 +9608,13 @@ Update-TfcStack -StackId "stack-123" -Description "Updated production stack"
 Update-TfcStack -StackId "stack-123" -ExecutionMode inherit -WorkingDirectory "stacks/network"
 ```
 
+```powershell
+Update-TfcStack -StackId "stack-123" -VcsRepo @{ identifier = "my-org/network"; "oauth-token-id" = "ot-123"; branch = "main" }
+Invoke-TfcStackFetchLatestVCS -StackId "stack-123"
+
+Connects a repository and fetches the configuration from it
+```
+
 ---
 
 ## Update-TfcTeam
@@ -9622,7 +9629,7 @@ Update-TfcStack -StackId "stack-123" -ExecutionMode inherit -WorkingDirectory "s
 - **Name** (string): New name for the team (optional)
 - **Visibility** (string): New visibility setting (optional): 'secret', 'organization'
 - **OrganizationAccess** (hashtable): Updated organization-level permissions (optional)
-- **SsoTeamId** (string): The ID of the group in your identity provider that belongs to the team. With single sign-on, HCP Terraform adds the people of this group to the team
+- **SsoTeamId** (string): The ID of the group in your identity provider that belongs to the team. With single sign-on, HCP Terraform adds the people of this group to the team. An empty text removes the ID
 - **AllowMemberTokenManagement** (bool): Whether the members of the team can manage its tokens
 
 **Examples:**

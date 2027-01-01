@@ -13,7 +13,7 @@
     Updated organization-level permissions (optional)
 .PARAMETER SsoTeamId
     The ID of the group in your identity provider that belongs to the team. With single sign-on, HCP Terraform adds the people of this
-    group to the team
+    group to the team. An empty text removes the ID
 .PARAMETER AllowMemberTokenManagement
     Whether the members of the team can manage its tokens
 .EXAMPLE

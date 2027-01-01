@@ -13,7 +13,8 @@
     The project to move the stack to
 .PARAMETER VcsRepo
     The connection to a repository, a hashtable with identifier, oauth-token-id or github-app-installation-id, branch, tags-regex and
-    trigger-disabled
+    trigger-disabled. HCP Terraform sets trigger-disabled to $false whenever it is not given. $null disconnects the repository.
+    Connecting one fetches nothing: call Invoke-TfcStackFetchLatestVCS for that
 .PARAMETER WorkingDirectory
     The folder of the repository that has the Stack configuration. An empty text means the root of the repository
 .PARAMETER TriggerPatterns
@@ -30,6 +31,11 @@
     Update-TfcStack -StackId "stack-123" -Description "Updated production stack"
 .EXAMPLE
     Update-TfcStack -StackId "stack-123" -ExecutionMode inherit -WorkingDirectory "stacks/network"
+.EXAMPLE
+    Update-TfcStack -StackId "stack-123" -VcsRepo @{ identifier = "my-org/network"; "oauth-token-id" = "ot-123"; branch = "main" }
+    Invoke-TfcStackFetchLatestVCS -StackId "stack-123"
+
+    Connects a repository and fetches the configuration from it
 .OUTPUTS
     PSCustomObject representing the updated stack
 #>

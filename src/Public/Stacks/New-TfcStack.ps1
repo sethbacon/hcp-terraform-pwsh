@@ -10,7 +10,7 @@
 .PARAMETER Description
     Optional description of the stack
 .PARAMETER VcsRepoIdentifier
-    VCS repository identifier (e.g., "org/repo")
+    VCS repository identifier (e.g., "org/repo"). Invoke-TfcStackFetchLatestVCS fetches the first configuration from it
 .PARAMETER OAuthTokenId
     OAuth token ID for VCS integration
 .PARAMETER ProjectId

@@ -9,7 +9,7 @@
 .EXAMPLE
     Invoke-TfcStackFetchLatestVCS -StackId "stack-abc123"
 .OUTPUTS
-    PSCustomObject representing the new stack configuration
+    PSCustomObject representing the stack. Get-TfcStackConfiguration lists the new configuration
 #>
 function Invoke-TfcStackFetchLatestVCS {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Low')]

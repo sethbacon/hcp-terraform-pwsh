@@ -5874,23 +5874,24 @@ New-TfcRegistryModuleTestRun -Organization "my-org" -ModuleName "vpc" -ProviderN
 
 **Synopsis:** Creates a test variable for a registry module
 
-**Description:** Creates a new variable for testing a private registry module
+**Description:** Creates a new environment variable for testing a private registry module. To set a Terraform variable of the module, put
+TF_VAR_ in front of its name
 
 **Parameters:**
 
 - **Organization** (string): The organization name
 - **ModuleName** (string): The module name
 - **ProviderName** (string): The provider name
-- **Key** (string): The variable key name
+- **Key** (string): The name of the environment variable, such as AWS_REGION, or TF_VAR_region for the Terraform variable "region"
 - **Value** (string): The variable value
-- **Category** (string): The variable category (terraform or env)
+- **Category** (string): The variable category. Only "env" is possible, which is also the default
 - **HCL** (bool): Whether the value is HCL
 - **Sensitive** (bool): Whether the variable is sensitive
 
 **Examples:**
 
 ```powershell
-New-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -Key "region" -Value "us-east-1" -Category "terraform"
+New-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -Key "TF_VAR_region" -Value "us-east-1"
 ```
 
 ---

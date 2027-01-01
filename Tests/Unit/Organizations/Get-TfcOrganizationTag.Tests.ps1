@@ -20,20 +20,26 @@ AfterAll {
 Describe 'Get-TfcOrganizationTag' {
     BeforeEach {
         Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
-            return @{ data = Get-MockOrganization }
+            return @{ data = @(@{ id = 'tag-1'; attributes = @{ name = 'production' } }) }
         }
     }
-    
-    Context 'Function Exists' {
-        It 'Should be available' {
-            Get-Command Get-TfcOrganizationTag | Should -Not -BeNullOrEmpty
+
+    It 'Should list the tags of the organization' {
+        $result = Get-TfcOrganizationTag -OrganizationName 'my-org'
+
+        $result.data[0].id | Should -Be 'tag-1'
+        Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+            $Uri -eq '/organizations/my-org/tags' -and -not $AllPages
         }
     }
-    
-    Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
-        }
+
+    It 'Should read every page with -AllPages' {
+        Get-TfcOrganizationTag -OrganizationName 'my-org' -AllPages
+
+        Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { [bool]$AllPages }
+    }
+
+    It 'Should not offer one tag by its ID, which the API cannot return' {
+        (Get-Command Get-TfcOrganizationTag).Parameters.Keys | Should -Not -Contain 'TagId'
     }
 }

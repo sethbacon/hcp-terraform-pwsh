@@ -83,4 +83,6 @@ Invoke-ScriptAnalyzer -Path ./Output/TerraformCloud/TerraformCloud.psm1 -Recurse
    specification does not have. If the specification is behind, run `./Tests/Unit/ApiContract/Update-ApiSpec.ps1`. If the
    API has the endpoint but the specification does not, add it to `NotInSpec` in `ApiContract.psd1` with its source.
    `Tests/Unit/Help` fails when the help lacks a synopsis, a description, an example or a text for a parameter.
+   It also checks the lists in `README.md` and `docs/FunctionReference.md`: add the cmdlet to the README, and run
+   `./docs/Update-FunctionReference.ps1`, which writes the reference from the help.
 4. Open a PR with title `feat: add Verb-TfcNoun`.

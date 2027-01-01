@@ -22,7 +22,7 @@ function Remove-TfcProject {
         [switch]$Force
     )
 
-    if ($Force -or $PSCmdlet.ShouldProcess("Project '$ProjectId'", "Delete")) {
+    if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("Project '$ProjectId'", "Delete")) {
         Write-Verbose "Deleting project: $ProjectId"
         Invoke-TfcApi -Uri "/projects/$ProjectId" -Method DELETE
         Write-Output "Project '$ProjectId' has been deleted"

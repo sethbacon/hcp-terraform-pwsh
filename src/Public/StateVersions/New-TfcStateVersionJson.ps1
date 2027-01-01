@@ -73,7 +73,7 @@ function New-TfcStateVersionJson {
 
     $bodyJson = $body | ConvertTo-Json -Depth 10
 
-    if ($Force -or $PSCmdlet.ShouldProcess("Workspace $WorkspaceId", "Create new state version")) {
+    if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("Workspace $WorkspaceId", "Create new state version")) {
         Write-Verbose "Creating state version for workspace: $WorkspaceId"
         return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/state-versions" -Method POST -Body $bodyJson
     }

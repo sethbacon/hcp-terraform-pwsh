@@ -29,7 +29,7 @@ function Remove-TfcRegistryProvider {
 
     $providerId = "private/$Organization/$Name"
 
-    if ($Force -or $PSCmdlet.ShouldProcess("Registry Provider '$providerId'", "Delete")) {
+    if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("Registry Provider '$providerId'", "Delete")) {
         Write-Verbose "Deleting registry provider: $providerId"
         Invoke-TfcApi -Uri "/organizations/$Organization/registry-providers/$providerId" -Method DELETE
         Write-Output "Registry provider '$providerId' has been deleted"

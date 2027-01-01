@@ -182,6 +182,18 @@ BeforeAll {
     foreach ($request in $requests | Where-Object { $_.uri -notlike 'https://*' }) {
         $problems[$request.function] += @("'$($request.uri)' is not a complete address")
     }
+
+    # The same calls with -WhatIf, of which only the reading requests may go out.
+    $script:changes = @{}
+    $first = $requests.Count
+    foreach ($command in Get-Command -Module TerraformCloud -CommandType Function | Where-Object { $_.Parameters.ContainsKey('WhatIf') }) {
+        foreach ($arguments in Get-Call $command) {
+            $sent = $requests.Count
+            try { & $command @arguments -WhatIf -ErrorAction Stop -WarningAction SilentlyContinue 6>$null | Out-Null } catch { Write-Verbose "$_" }
+            if ($requests.Count -gt $sent -and $requests[$sent..($requests.Count - 1)].method -ne 'GET') { $changes[$command.Name] = $arguments.Keys -join ', ' }
+        }
+    }
+    $requests.RemoveRange($first, $requests.Count - $first)
 }
 
 AfterAll {
@@ -192,6 +204,12 @@ AfterAll {
 Describe 'Requests match the HCP Terraform API' {
     It '<_>' -ForEach $functions {
         $problems[$_] | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'WhatIf' {
+    It 'no function changes anything with -WhatIf' {
+        @($changes.Keys | Sort-Object | ForEach-Object { "$_ ($($changes[$_]))" }) | Should -BeNullOrEmpty
     }
 }
 

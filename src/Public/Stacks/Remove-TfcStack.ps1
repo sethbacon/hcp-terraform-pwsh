@@ -25,7 +25,7 @@ function Remove-TfcStack {
     try {
         Initialize-TfcConnection
 
-        if ($Force -or $PSCmdlet.ShouldProcess("Stack: $StackId", "Delete stack")) {
+        if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("Stack: $StackId", "Delete stack")) {
             Write-Verbose "Deleting stack: $StackId"
             return Invoke-TfcApi -Uri "/stacks/$StackId" -Method DELETE
         }

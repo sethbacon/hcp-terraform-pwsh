@@ -27,7 +27,7 @@ function Remove-TfcWorkspace {
         [switch]$Force
     )
 
-    if ($Force -or $PSCmdlet.ShouldProcess("Workspace '$Organization/$Name'", "Delete")) {
+    if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("Workspace '$Organization/$Name'", "Delete")) {
         Write-Verbose "Deleting workspace '$Name' from organization '$Organization'"
         Invoke-TfcApi -Uri "/organizations/$Organization/workspaces/$Name" -Method DELETE
         Write-Output "Workspace '$Organization/$Name' has been deleted"

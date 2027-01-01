@@ -98,6 +98,13 @@
         'PATCH /reserved-tag-keys/{}'                                                                     = 'go-tfe'
         'GET /runs/{}/plan/sanitized-plan'                                                                = 'plans'
         'GET /runs/{}/run-events'                                                                         = 'go-tfe'
+        'DELETE /organizations/{}/scim-configuration'                                                     = 'scim/configuration'
+        'GET /organizations/{}/scim-configuration'                                                        = 'scim/configuration'
+        'POST /organizations/{}/scim-configuration'                                                       = 'scim/configuration'
+        'PUT /organizations/{}/scim-configuration/actions/disable'                                        = 'scim/configuration'
+        'PUT /organizations/{}/scim-configuration/actions/enable'                                         = 'scim/configuration'
+        'GET /scim-configurations/{}/authentication-tokens'                                               = 'scim/tokens'
+        'POST /scim-configurations/{}/authentication-tokens'                                              = 'scim/tokens'
         'GET /stack-configurations/{}/source-bundle'                                                      = 'stacks/configurations'
         'POST /tag-bindings/bulk-actions/add'                                                             = 'private-registry/bulk-tagging'
         'GET /tag-bindings/bulk-actions/{}'                                                               = 'private-registry/bulk-tagging'
@@ -150,6 +157,8 @@
         'POST /registry-components/{}/versions' = @{ keys = @('data'); data = 'object'; attributes = @('version') }
         'PATCH /registry-components/{}/versions/{}' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings') }
         'PATCH /reserved-tag-keys/{}' = @{ keys = @('data'); data = 'object'; attributes = @('disable-overrides', 'key') }
+        'POST /organizations/{}/scim-configuration' = @{ keys = @('data'); data = 'object'; attributes = @('enabled') }
+        'POST /scim-configurations/{}/authentication-tokens' = @{ keys = @('data'); data = 'object'; attributes = @('description', 'expired-at') }
         'POST /tag-bindings/bulk-actions/add' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings', 'targets') }
         'POST /tags/{}/relationships/workspaces' = @{ keys = @('data'); data = 'array' }
 
@@ -158,6 +167,8 @@
         'PATCH /oauth-clients/{}' = @{ keys = @('data'); data = 'object'; attributes = @('ado-org-name', 'key', 'name', 'oauth-token-string', 'organization-scoped', 'rsa-public-key', 'secret'); relationships = @('projects') }
         # Only the documentation has the tags.
         'PATCH /organizations/{}/registry-modules/{}/{}/{}/{}' = @{ keys = @('data'); data = 'object'; attributes = @('no-code', 'test-config', 'vcs-repo'); relationships = @('tag-bindings') }
+        # The specification has one body for each key management service.
+        'POST /organizations/{}/oidc-configurations' = @{ keys = @('data'); data = 'object'; attributes = @('address', 'auth-path', 'client-id', 'encoded-cacert', 'namespace', 'project-number', 'role', 'role-arn', 'service-account-email', 'subscription-id', 'tenant-id', 'workload-provider-name') }
         # The documentation and go-tfe send the ID of the key as the attribute 'id' of a workspace.
         # The service also takes the name of a tag in place of its ID, as the documentation says.
         'DELETE /workspaces/{}/relationships/tags' = @{ keys = @('data'); data = 'array'; attributes = @('name') }

@@ -690,4 +690,48 @@
         }
     )
     'Remove-TfcProviderSet' = @{ arguments = @{ ProviderSetId = 'provset-1' }; result = $true; request = 'DELETE /provider-sets/provset-1' }
+
+    # SCIM
+    'Get-TfcSCIMConfiguration' = @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/scim-configuration' }
+    'New-TfcSCIMConfiguration' = @(
+        @{ arguments = @{ Organization = 'my-org' }; request = 'POST /organizations/my-org/scim-configuration'; body = '{"data":{"type":"scim-configurations","attributes":{"enabled":true}}}' }
+        @{ arguments = @{ Organization = 'my-org'; Disabled = $true }; request = 'POST /organizations/my-org/scim-configuration'; body = '{"data":{"type":"scim-configurations","attributes":{"enabled":false}}}' }
+    )
+    'Enable-TfcSCIMConfiguration' = @{ arguments = @{ Organization = 'my-org' }; request = 'PUT /organizations/my-org/scim-configuration/actions/enable' }
+    'Disable-TfcSCIMConfiguration' = @{ arguments = @{ Organization = 'my-org' }; request = 'PUT /organizations/my-org/scim-configuration/actions/disable' }
+    'Remove-TfcSCIMConfiguration' = @{ arguments = @{ Organization = 'my-org' }; result = $true; request = 'DELETE /organizations/my-org/scim-configuration' }
+    'Get-TfcSCIMToken' = @(
+        @{ arguments = @{ SCIMConfigurationId = 'scimconf-1' }; request = 'GET /scim-configurations/scimconf-1/authentication-tokens' }
+        @{ arguments = @{ SCIMConfigurationId = 'scimconf-1'; AllPages = $true }; request = 'GET /scim-configurations/scimconf-1/authentication-tokens (all pages)' }
+    )
+    'New-TfcSCIMToken' = @(
+        @{ arguments = @{ SCIMConfigurationId = 'scimconf-1' }; request = 'POST /scim-configurations/scimconf-1/authentication-tokens'; body = '{"data":{"type":"authentication-tokens","attributes":{}}}' }
+        @{
+            arguments = @{ SCIMConfigurationId = 'scimconf-1'; Description = 'idp'; ExpiresAt = '2027-03-01T00:00:00Z' }; request = 'POST /scim-configurations/scimconf-1/authentication-tokens'
+            body = '{"data":{"type":"authentication-tokens","attributes":{"description":"idp","expired-at":"2027-03-01T00:00:00Z"}}}'
+        }
+    )
+
+    # OIDC configurations for HYOK
+    'New-TfcOIDCConfiguration' = @(
+        @{
+            arguments = @{ Organization = 'my-org'; RoleArn = 'arn:aws:iam::1:role/x' }; request = 'POST /organizations/my-org/oidc-configurations'
+            body = '{"data":{"type":"aws-oidc-configurations","attributes":{"role-arn":"arn:aws:iam::1:role/x"}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; ClientId = 'c'; SubscriptionId = 's'; TenantId = 't' }; request = 'POST /organizations/my-org/oidc-configurations'
+            body = '{"data":{"type":"azure-oidc-configurations","attributes":{"client-id":"c","subscription-id":"s","tenant-id":"t"}}}'
+        }
+        @{
+            arguments = @{ Organization = 'my-org'; ServiceAccountEmail = 'e'; WorkloadProviderName = 'w'; ProjectNumber = '1' }; request = 'POST /organizations/my-org/oidc-configurations'
+            body = '{"data":{"type":"gcp-oidc-configurations","attributes":{"service-account-email":"e","workload-provider-name":"w","project-number":"1"}}}'
+        }
+        @{ arguments = @{ Organization = 'my-org'; VaultAddress = 'a'; VaultRole = 'r' }; request = 'POST /organizations/my-org/oidc-configurations'; body = '{"data":{"type":"vault-oidc-configurations","attributes":{"address":"a","role":"r"}}}' }
+        @{
+            arguments = @{ Organization = 'my-org'; VaultAddress = 'a'; VaultRole = 'r'; VaultNamespace = 'n'; VaultAuthPath = 'p'; VaultCACertificate = 'x' }; request = 'POST /organizations/my-org/oidc-configurations'
+            body = '{"data":{"type":"vault-oidc-configurations","attributes":{"address":"a","role":"r","namespace":"n","auth-path":"p","encoded-cacert":"x"}}}'
+        }
+    )
+    'Get-TfcOIDCConfiguration' = @{ arguments = @{ OidcConfigurationId = 'awsoidc-1' }; request = 'GET /oidc-configurations/awsoidc-1' }
+    'Remove-TfcOIDCConfiguration' = @{ arguments = @{ OidcConfigurationId = 'awsoidc-1' }; result = $true; request = 'DELETE /oidc-configurations/awsoidc-1' }
 }

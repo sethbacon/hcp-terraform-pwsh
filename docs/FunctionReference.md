@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 449 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 459 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -482,6 +482,25 @@ Disable-TfcDriftDetection -WorkspaceId "ws-123"
 
 ---
 
+## Disable-TfcSCIMConfiguration
+
+**Synopsis:** Turns SCIM off for an organization
+
+**Description:** HCP Terraform refuses the requests of the identity provider until SCIM is enabled again. Users, teams and tokens stay.
+Only owners of the organization and the token of the owners team may do this.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+
+**Examples:**
+
+```powershell
+Disable-TfcSCIMConfiguration -Organization "my-org"
+```
+
+---
+
 ## Disable-TfcUserTwoFactor
 
 **Synopsis:** Disable two-factor authentication for a user
@@ -514,6 +533,25 @@ Disable-TfcUserTwoFactor -UserId user-abc123
 
 ```powershell
 Enable-TfcDriftDetection -WorkspaceId "ws-123"
+```
+
+---
+
+## Enable-TfcSCIMConfiguration
+
+**Synopsis:** Turns SCIM on for an organization
+
+**Description:** HCP Terraform accepts users and groups from the identity provider again.
+Only owners of the organization and the token of the owners team may do this.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+
+**Examples:**
+
+```powershell
+Enable-TfcSCIMConfiguration -Organization "my-org"
 ```
 
 ---
@@ -1771,6 +1809,24 @@ Get-TfcOAuthToken -OAuthClientId oc-abc123
 
 ```powershell
 Get-TfcOAuthTokenDetails -OAuthTokenId ot-abc123
+```
+
+---
+
+## Get-TfcOIDCConfiguration
+
+**Synopsis:** Gets an OIDC configuration by ID
+
+**Description:** Shows how HCP Terraform signs in to a key management service.
+
+**Parameters:**
+
+- **OidcConfigurationId** (string): The ID of the OIDC configuration
+
+**Examples:**
+
+```powershell
+Get-TfcOIDCConfiguration -OidcConfigurationId "awsoidc-123"
 ```
 
 ---
@@ -3271,6 +3327,45 @@ Get-TfcRunTrigger -WorkspaceId "ws-123"
 
 ```powershell
 Get-TfcRunTrigger -WorkspaceId "ws-123" -Type outbound
+```
+
+---
+
+## Get-TfcSCIMConfiguration
+
+**Synopsis:** Gets the SCIM configuration of an organization
+
+**Description:** Shows whether HCP Terraform accepts users and groups from the identity provider of the organization.
+Without a configuration the answer is 404. Only owners of the organization and the token of the owners team may do this.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+
+**Examples:**
+
+```powershell
+Get-TfcSCIMConfiguration -Organization "my-org"
+```
+
+---
+
+## Get-TfcSCIMToken
+
+**Synopsis:** Lists the SCIM tokens of an organization
+
+**Description:** Retrieves the tokens with which the identity provider signs in, without the tokens themselves. Remove-TfcUserToken deletes one by its ID.
+Only owners of the organization and the token of the owners team may do this.
+
+**Parameters:**
+
+- **SCIMConfigurationId** (string): The ID of the SCIM configuration (format: scimconf-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcSCIMToken -SCIMConfigurationId (Get-TfcSCIMConfiguration -Organization "my-org").data.id
 ```
 
 ---
@@ -5315,6 +5410,41 @@ New-TfcOAuthClient -Organization "my-org" -ServiceProvider "ado_services" -HttpU
 
 ---
 
+## New-TfcOIDCConfiguration
+
+**Synopsis:** Creates an OIDC configuration for your own encryption keys
+
+**Description:** Describes how HCP Terraform signs in to the key management service of AWS, Azure, Google Cloud or Vault. New-TfcHYOKConfiguration
+needs the ID of the result. Hold your own key (HYOK) needs an entitlement of the organization.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **RoleArn** (string): The AWS role to assume
+- **ClientId** (string): The client ID of the Entra ID application
+- **SubscriptionId** (string): The ID of the Azure subscription
+- **TenantId** (string): The tenant ID of the Entra ID application
+- **ServiceAccountEmail** (string): The Google Cloud service account
+- **WorkloadProviderName** (string): The full path of the workload identity provider: projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>
+- **ProjectNumber** (string): The number of the Google Cloud project
+- **VaultAddress** (string): The address of Vault
+- **VaultRole** (string): The role in the JWT auth method of Vault
+- **VaultNamespace** (string): The namespace of the JWT auth method
+- **VaultAuthPath** (string): The path of the JWT auth method. The default is jwt
+- **VaultCACertificate** (string): The certificate of Vault in Base64, when a public authority did not sign it
+
+**Examples:**
+
+```powershell
+New-TfcOIDCConfiguration -Organization "my-org" -RoleArn "arn:aws:iam::123456789012:role/hyok"
+```
+
+```powershell
+New-TfcOIDCConfiguration -Organization "my-org" -VaultAddress "https://vault.example.com" -VaultRole "hyok" -VaultNamespace "admin"
+```
+
+---
+
 ## New-TfcOrganization
 
 **Synopsis:** Creates a new organization
@@ -5988,6 +6118,53 @@ New-TfcRunTrigger -SourceWorkspaceId "ws-source123" -TargetWorkspaceId "ws-targe
 
 ---
 
+## New-TfcSCIMConfiguration
+
+**Synopsis:** Creates the SCIM configuration of an organization
+
+**Description:** Lets the identity provider of an organization add and remove users and teams. The organization needs single sign-on, and it can have
+one SCIM configuration. New-TfcSCIMToken creates the token for the identity provider.
+Only owners of the organization and the token of the owners team may do this.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Disabled** (switch): Create the configuration without accepting requests yet. Enable-TfcSCIMConfiguration turns it on
+
+**Examples:**
+
+```powershell
+New-TfcSCIMConfiguration -Organization "my-org"
+```
+
+```powershell
+New-TfcSCIMConfiguration -Organization "my-org" -Disabled
+```
+
+---
+
+## New-TfcSCIMToken
+
+**Synopsis:** Creates a SCIM token
+
+**Description:** Creates a token with which the identity provider signs in to HCP Terraform.
+Only the answer to this request contains the token (data.attributes.token). Only owners of the organization and the token of the owners team may do this.
+
+**Parameters:**
+
+- **SCIMConfigurationId** (string): The ID of the SCIM configuration (format: scimconf-xxxxx)
+- **Description** (string): A description of the token
+- **ExpiresAt** (datetime): When the token expires: at least 30 days and at most one year from now. One year is the default
+
+**Examples:**
+
+```powershell
+$token = New-TfcSCIMToken -SCIMConfigurationId "scimconf-123" -Description "Entra ID" -ExpiresAt (Get-Date).AddDays(90)
+$token.data.attributes.token
+```
+
+---
+
 ## New-TfcSSHKey
 
 **Synopsis:** Creates an SSH key
@@ -6577,6 +6754,24 @@ Remove-TfcOAuthClientProject -OAuthClientId "oc-123" -ProjectIds "prj-123"
 
 ```powershell
 Remove-TfcOAuthToken -OAuthTokenId ot-abc123
+```
+
+---
+
+## Remove-TfcOIDCConfiguration
+
+**Synopsis:** Deletes an OIDC configuration
+
+**Description:** Deletes an OIDC configuration. HYOK configurations that use it can no longer reach their key.
+
+**Parameters:**
+
+- **OidcConfigurationId** (string): The ID of the OIDC configuration
+
+**Examples:**
+
+```powershell
+Remove-TfcOIDCConfiguration -OidcConfigurationId "awsoidc-123"
 ```
 
 ---
@@ -7217,6 +7412,25 @@ Remove-TfcRunTaskConfig -TaskConfigId "taskcfg-123"
 
 ```powershell
 Remove-TfcRunTrigger -RunTriggerId "rt-abc123"
+```
+
+---
+
+## Remove-TfcSCIMConfiguration
+
+**Synopsis:** Deletes the SCIM configuration of an organization
+
+**Description:** Deletes the configuration, its tokens and the SCIM records of users and teams. The users and teams themselves stay.
+SCIM must be turned off first, with Disable-TfcSCIMConfiguration. Only owners of the organization and the token of the owners team may do this.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+
+**Examples:**
+
+```powershell
+Remove-TfcSCIMConfiguration -Organization "my-org"
 ```
 
 ---

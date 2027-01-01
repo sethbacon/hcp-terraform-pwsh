@@ -6,14 +6,12 @@
     Provider sets are a beta feature of HCP Terraform.
 .PARAMETER Organization
     The organization name
-.PARAMETER Query
-    Only list provider sets with this text in their name
 .PARAMETER AllPages
     Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcProviderSet -Organization "my-org"
 .EXAMPLE
-    (Get-TfcProviderSet -Organization "my-org" -Query "aws" -AllPages).data.attributes.name
+    (Get-TfcProviderSet -Organization "my-org" -AllPages).data | Where-Object { $_.attributes.name -like "aws*" }
 #>
 function Get-TfcProviderSet {
     [CmdletBinding()]
@@ -22,13 +20,8 @@ function Get-TfcProviderSet {
         [string]$Organization,
 
         [Parameter(Mandatory = $false)]
-        [string]$Query,
-
-        [Parameter(Mandatory = $false)]
         [switch]$AllPages
     )
 
-    $uri = "/organizations/$Organization/provider-sets" + (ConvertTo-FilterQuery @{ q = $Query })
-
-    return Invoke-TfcApi -Uri $uri -AllPages:$AllPages
+    return Invoke-TfcApi -Uri "/organizations/$Organization/provider-sets" -AllPages:$AllPages
 }

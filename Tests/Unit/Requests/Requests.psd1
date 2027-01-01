@@ -664,7 +664,7 @@
     # Provider sets
     'Get-TfcProviderSet' = @(
         @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/provider-sets' }
-        @{ arguments = @{ Organization = 'my-org'; Query = 'aws'; AllPages = $true }; request = 'GET /organizations/my-org/provider-sets?q=aws (all pages)' }
+        @{ arguments = @{ Organization = 'my-org'; AllPages = $true }; request = 'GET /organizations/my-org/provider-sets (all pages)' }
     )
     'Get-TfcProviderSetDetails' = @{ arguments = @{ ProviderSetId = 'provset-1' }; request = 'GET /provider-sets/provset-1' }
     'New-TfcProviderSet' = @(

@@ -2539,7 +2539,6 @@ Provider sets are a beta feature of HCP Terraform.
 **Parameters:**
 
 - **Organization** (string): The organization name
-- **Query** (string): Only list provider sets with this text in their name
 - **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
@@ -2549,7 +2548,7 @@ Get-TfcProviderSet -Organization "my-org"
 ```
 
 ```powershell
-(Get-TfcProviderSet -Organization "my-org" -Query "aws" -AllPages).data.attributes.name
+(Get-TfcProviderSet -Organization "my-org" -AllPages).data | Where-Object { $_.attributes.name -like "aws*" }
 ```
 
 ---

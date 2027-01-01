@@ -115,7 +115,6 @@
     Query = @{
         'GET /hyok-configurations/{}/hyok-customer-key-versions' = 'refresh'
         'GET /organizations/{}/cidr-range-lists' = 'q'
-        'GET /organizations/{}/provider-sets' = 'q'
         'GET /stack-policy-evaluations/{}/stack-policy-set-outcomes' = 'filter[0][status]', 'filter[0][enforcement_level]'
         'GET /tf-policy-evaluations/{}/tf-policy-set-outcomes' = 'filter[0][status]', 'filter[0][enforcement_level]'
     }

@@ -71,7 +71,7 @@ jobs:
       - name: Install Pester
         shell: pwsh
         run: |
-          Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          ./.github/scripts/Install-GalleryModule.ps1 -Name Pester -MinimumVersion 5.0.0
 
       - name: Download build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
@@ -128,8 +128,8 @@ jobs:
       - name: Run PSScriptAnalyzer and emit SARIF
         shell: pwsh
         run: |
-          Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck
-          Install-Module -Name ConvertToSARIF    -Scope CurrentUser -Force
+          ./.github/scripts/Install-GalleryModule.ps1 -Name PSScriptAnalyzer
+          ./.github/scripts/Install-GalleryModule.ps1 -Name ConvertToSARIF
           Import-Module ConvertToSARIF
           $results = Invoke-ScriptAnalyzer `
             -Path ./Output/TerraformCloud/TerraformCloud.psm1 `
@@ -176,7 +176,7 @@ jobs:
       - name: Install Pester
         shell: pwsh
         run: |
-          Install-Module -Name Pester -MinimumVersion 5.0.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          ./.github/scripts/Install-GalleryModule.ps1 -Name Pester -MinimumVersion 5.0.0
 
       - name: Download build artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8

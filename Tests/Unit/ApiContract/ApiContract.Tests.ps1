@@ -74,8 +74,9 @@ BeforeAll {
     }
 
     function ConvertTo-Pattern([string]$Name) {
-        # An ID or a name, but not an empty one and not a part of a query string.
-        return '^' + [regex]::Escape($Name).Replace('\{}', '[\w.:-]+') + '$'
+        # An ID or a name that comes from an argument or an answer, which start with 'x' or 'ws-' in this test,
+        # or one of the few fixed names that the API has.
+        return '^' + [regex]::Escape($Name).Replace('\{}', '(?:(?:x|ws-)[\w.:-]*|private|public|organizations)') + '$'
     }
 
     function Test-Listed([string]$Problem, [string]$Entry) {

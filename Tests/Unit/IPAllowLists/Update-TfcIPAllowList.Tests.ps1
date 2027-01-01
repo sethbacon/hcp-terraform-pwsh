@@ -37,8 +37,9 @@ Describe 'Update-TfcIPAllowList' {
             }
             Update-TfcIPAllowList -IPAllowListId 'crl-1' -Name 'new' -Confirm:$false
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
-                $sent = ($Body | ConvertFrom-Json).data.attributes
-                $Method -eq 'PATCH' -and $sent.name -eq 'new' -and $sent.'enforcement-scope' -eq 'all_agent_pools'
+                $Method -eq 'PATCH' -and
+                ($Body | ConvertFrom-Json).data.attributes.name -eq 'new' -and
+                ($Body | ConvertFrom-Json).data.attributes.'enforcement-scope' -eq 'all_agent_pools'
             }
         }
 

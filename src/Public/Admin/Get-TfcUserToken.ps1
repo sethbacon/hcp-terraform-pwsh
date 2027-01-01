@@ -13,5 +13,6 @@ function Get-TfcUserToken {
     param()
 
     Write-Verbose "Getting user tokens"
-    return Invoke-TfcApi -Uri "/users/current/authentication-tokens"
+    $user = Invoke-TfcApi -Uri "/account/details"
+    return Invoke-TfcApi -Uri "/users/$($user.data.id)/authentication-tokens"
 }

@@ -40,10 +40,14 @@ function Update-TfcNoCodeModule {
         $body.data.attributes.'version-pin' = $VersionPin
     }
 
-    $bodyJson = $body | ConvertTo-Json -Depth 10
-
     if ($PSCmdlet.ShouldProcess("No-Code Module: $NoCodeModuleId", "Update")) {
         Write-Verbose "Updating no-code module: $NoCodeModuleId"
+
+        # The API answers "not found" unless the request names the registry module.
+        $registryModuleId = (Invoke-TfcApi -Uri "/no-code-modules/$NoCodeModuleId" -Method GET).data.relationships.'registry-module'.data.id
+        $body.data.relationships = @{ 'registry-module' = @{ data = @{ type = 'registry-modules'; id = $registryModuleId } } }
+
+        $bodyJson = $body | ConvertTo-Json -Depth 10
         return Invoke-TfcApi -Uri "/no-code-modules/$NoCodeModuleId" -Method PATCH -Body $bodyJson
     }
 }

@@ -140,6 +140,7 @@ BeforeAll {
                     relationships = [pscustomobject]@{
                         organization      = [pscustomobject]@{ data = [pscustomobject]@{ id = 'x-org' } }
                         'default-project' = [pscustomobject]@{ data = [pscustomobject]@{ id = 'prj-abcdefghijklmnop' } }
+                        'registry-module' = [pscustomobject]@{ data = [pscustomobject]@{ id = 'x-mod' } }
                     }
                 }
             }

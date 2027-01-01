@@ -4,6 +4,21 @@
     # API documentation, a page of the Terraform Enterprise one, or HashiCorp's Go client. Do not add one because
     # the service answers 401 to a made-up token: it takes /registry-modules/search for a module called 'search'.
     NotInSpec = @{
+        'GET /admin/opa-versions'                                                                           = 'enterprise: admin/opa-versions'
+        'POST /admin/opa-versions'                                                                          = 'enterprise: admin/opa-versions'
+        'DELETE /admin/opa-versions/{}'                                                                     = 'enterprise: admin/opa-versions'
+        'GET /admin/opa-versions/{}'                                                                        = 'enterprise: admin/opa-versions'
+        'PATCH /admin/opa-versions/{}'                                                                      = 'enterprise: admin/opa-versions'
+        'GET /admin/sentinel-versions'                                                                      = 'enterprise: admin/sentinel-versions'
+        'POST /admin/sentinel-versions'                                                                     = 'enterprise: admin/sentinel-versions'
+        'DELETE /admin/sentinel-versions/{}'                                                                = 'enterprise: admin/sentinel-versions'
+        'GET /admin/sentinel-versions/{}'                                                                   = 'enterprise: admin/sentinel-versions'
+        'PATCH /admin/sentinel-versions/{}'                                                                 = 'enterprise: admin/sentinel-versions'
+        'GET /admin/terraform-versions'                                                                     = 'enterprise: admin/terraform-versions'
+        'POST /admin/terraform-versions'                                                                    = 'enterprise: admin/terraform-versions'
+        'DELETE /admin/terraform-versions/{}'                                                               = 'enterprise: admin/terraform-versions'
+        'GET /admin/terraform-versions/{}'                                                                  = 'enterprise: admin/terraform-versions'
+        'PATCH /admin/terraform-versions/{}'                                                                = 'enterprise: admin/terraform-versions'
         'GET /admin/users'                                                                                = 'enterprise: admin/users'
         'POST /admin/users/actions/unimpersonate'                                                         = 'enterprise: admin/users'
         'DELETE /admin/users/{}'                                                                          = 'go-tfe'
@@ -19,7 +34,9 @@
         'DELETE /api/registry/{}/v2/gpg-keys/{}/{}'                                                       = 'private-registry/providers/gpg-keys'
         'GET /api/registry/{}/v2/gpg-keys/{}/{}'                                                          = 'private-registry/providers/gpg-keys'
         'PATCH /api/registry/{}/v2/gpg-keys/{}/{}'                                                        = 'private-registry/providers/gpg-keys'
-        'GET /member-roles/{}/{}'                                                                         = 'group-member-roles'
+        'GET /member-roles/organizations/{}'                                                              = 'group-member-roles'
+        'GET /member-roles/projects/{}'                                                                   = 'group-member-roles'
+        'GET /member-roles/workspaces/{}'                                                                 = 'group-member-roles'
         'DELETE /no-code-modules/{}'                                                                      = 'go-tfe'
         'GET /no-code-modules/{}'                                                                         = 'no-code-provisioning'
         'PATCH /no-code-modules/{}'                                                                       = 'no-code-provisioning'
@@ -129,6 +146,12 @@
     # Bodies that the specification lacks or describes incompletely.
     Bodies = @{
         # From the pages that NotInSpec names.
+        'POST /admin/opa-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
+        'PATCH /admin/opa-versions/{}' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
+        'POST /admin/sentinel-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
+        'PATCH /admin/sentinel-versions/{}' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
+        'POST /admin/terraform-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
+        'PATCH /admin/terraform-versions/{}' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'POST /api/registry/{}/v2/gpg-keys' = @{ keys = @('data'); data = 'object'; attributes = @('ascii-armor', 'namespace') }
         'PATCH /api/registry/{}/v2/gpg-keys/{}/{}' = @{ keys = @('data'); data = 'object'; attributes = @('namespace') }
         'PATCH /no-code-modules/{}' = @{ keys = @('data'); data = 'object'; attributes = @('enabled', 'version-pin'); relationships = @('registry-module', 'variable-options') }
@@ -166,6 +189,8 @@
         'POST /tag-bindings/bulk-actions/add' = @{ keys = @('data'); data = 'object'; relationships = @('tag-bindings', 'targets') }
         'POST /tags/{}/relationships/workspaces' = @{ keys = @('data'); data = 'array' }
 
+        # The specification only has the version.
+        'POST /admin/tfpolicy-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         # Only the documentation has the token and the private key.
         'POST /organizations/{}/oauth-clients' = @{ keys = @('data'); data = 'object'; attributes = @('ado-org-name', 'api-url', 'http-url', 'key', 'name', 'oauth-token-string', 'organization-scoped', 'private-key', 'rsa-public-key', 'secret', 'service-provider'); relationships = @('agent-pool') }
         'PATCH /oauth-clients/{}' = @{ keys = @('data'); data = 'object'; attributes = @('ado-org-name', 'key', 'name', 'oauth-token-string', 'organization-scoped', 'rsa-public-key', 'secret'); relationships = @('projects') }

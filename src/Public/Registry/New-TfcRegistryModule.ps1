@@ -30,13 +30,13 @@
 function New-TfcRegistryModule {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Low', DefaultParameterSetName = 'Vcs')]
     param(
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, Position = 0)]
         [string]$Organization,
 
-        [Parameter(Mandatory = $true, ParameterSetName = 'Vcs')]
+        [Parameter(Mandatory = $true, Position = 1, ParameterSetName = 'Vcs')]
         [string]$VcsRepoIdentifier,
 
-        [Parameter(Mandatory = $true, ParameterSetName = 'Vcs')]
+        [Parameter(Mandatory = $true, Position = 2, ParameterSetName = 'Vcs')]
         [string]$OAuthTokenId,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'NoVcs')]

@@ -18,7 +18,7 @@
 function Get-TfcGitHubAppInstallation {
     [CmdletBinding(DefaultParameterSetName = 'User')]
     param(
-        [Parameter(Mandatory = $true, ParameterSetName = 'Organization')]
+        [Parameter(Mandatory = $true, Position = 0, ParameterSetName = 'Organization')]
         [string]$OrganizationName,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'User')]

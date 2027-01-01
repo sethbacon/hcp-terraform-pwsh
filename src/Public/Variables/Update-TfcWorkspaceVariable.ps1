@@ -32,20 +32,20 @@
 function Update-TfcWorkspaceVariable {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium', DefaultParameterSetName = 'Key')]
     param(
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, Position = 0)]
         [string]$WorkspaceId,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'Id')]
         [string]$VariableId,
 
-        [Parameter(Mandatory = $true, ParameterSetName = 'Key')]
+        [Parameter(Mandatory = $true, Position = 1, ParameterSetName = 'Key')]
         [Parameter(Mandatory = $false, ParameterSetName = 'Id')]
         [string]$Key,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false, Position = 2)]
         [string]$Value,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false, Position = 3)]
         [ValidateSet('terraform', 'env')]
         [string]$Category,
 
@@ -55,7 +55,7 @@ function Update-TfcWorkspaceVariable {
         [Parameter(Mandatory = $false)]
         [switch]$Sensitive,
 
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $false, Position = 4)]
         [string]$Description
     )
 

@@ -20,10 +20,10 @@ function Remove-TfcWorkspaceVariable {
     [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Key')]
     [OutputType([bool])]
     param(
-        [Parameter(Mandatory = $true)]
+        [Parameter(Mandatory = $true, Position = 0)]
         [string]$WorkspaceId,
 
-        [Parameter(Mandatory = $true, ParameterSetName = 'Key')]
+        [Parameter(Mandatory = $true, Position = 1, ParameterSetName = 'Key')]
         [string]$Key,
 
         [Parameter(Mandatory = $true, ParameterSetName = 'Id')]

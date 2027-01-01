@@ -75,6 +75,24 @@ Describe 'Requests' {
         $sent | Should -BeNullOrEmpty
     }
 
+    # A function with parameter sets has no positions of its own, so scripts that leave out the names would stop working.
+    It '<_.Name> takes values without names: <_.Value>' -ForEach @(
+        @{
+            'Add-TfcTeamMember'             = 'TeamId OrganizationMembershipIds'
+            'Get-TfcCostEstimate'           = 'RunId'
+            'Get-TfcGitHubAppInstallation'  = 'OrganizationName'
+            'Get-TfcProject'                = 'Organization Name PageSize PageNumber'
+            'Get-TfcSubscription'           = 'OrganizationName'
+            'New-TfcRegistryModule'         = 'Organization VcsRepoIdentifier OAuthTokenId'
+            'Remove-TfcTeamMember'          = 'TeamId OrganizationMembershipIds'
+            'Remove-TfcWorkspaceVariable'   = 'WorkspaceId Key'
+            'Update-TfcWorkspaceVariable'   = 'WorkspaceId Key Value Category Description'
+        }.GetEnumerator()
+    ) {
+        $orders = (Get-Command $_.Name).ParameterSets | ForEach-Object { ($_.Parameters | Where-Object Position -GE 0 | Sort-Object Position).Name -join ' ' }
+        $orders | Should -Contain $_.Value
+    }
+
     It '<_> changes nothing when the key does not say which variable is meant' -ForEach 'Update-TfcWorkspaceVariable', 'Remove-TfcWorkspaceVariable' {
         $value = if ($_ -like 'Update*') { @{ Value = '1' } } else { @{} }
         $current = @(@{ id = 'var-1'; attributes = @{ key = 'size'; category = 'terraform' } }, @{ id = 'var-2'; attributes = @{ key = 'size'; category = 'env' } })

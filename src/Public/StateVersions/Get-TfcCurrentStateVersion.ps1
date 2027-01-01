@@ -47,7 +47,7 @@ function Get-TfcCurrentStateVersion {
             Write-Verbose "Downloading state file to: $OutputPath"
             Initialize-TfcConnection
 
-            Invoke-WebRequest -Uri $downloadUrl -OutFile $OutputPath -Authentication Bearer -Token $script:TfcToken -ErrorAction Stop
+            Invoke-WebRequest -Verbose:$false -Uri $downloadUrl -OutFile $OutputPath -Authentication Bearer -Token $script:TfcToken -ErrorAction Stop
             Write-Output "State file successfully downloaded to: $OutputPath"
         }
 

@@ -28,12 +28,11 @@ function Invoke-TfcRegistryProviderPlatformUpload {
     $filePath = Resolve-Path $FilePath
     if ($PSCmdlet.ShouldProcess("$filePath", "Upload provider platform binary")) {
         Write-Verbose "Uploading provider platform binary from: $filePath"
-        Write-Verbose "Upload URL: $UploadUrl"
 
         try {
             $fileBytes = [System.IO.File]::ReadAllBytes($filePath)
             Initialize-TfcServer
-            $null = Invoke-RestMethod -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
+            $null = Invoke-RestMethod -Verbose:$false -Uri $UploadUrl -Method PUT -Body $fileBytes -ContentType "application/octet-stream"
             Write-Verbose "Provider platform binary uploaded successfully"
             return $true
         }

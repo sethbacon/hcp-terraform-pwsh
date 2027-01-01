@@ -86,8 +86,16 @@ $moduleContent = @"
 # Initialize module-level variables for API connection
 `$script:TfcApiBaseUri = `$null # set by Initialize-TfcServer
 `$script:TfcToken = `$null
+`$script:TfcTokenVariable = `$null # the TFE_TOKEN that it came from
 `$script:TfcHeaders = @{
     'Content-Type' = 'application/vnd.api+json'
+}
+
+# These defaults are only for the web requests of this module. PowerShell shows the token and the body of a request with
+# -Debug, and its address with -Verbose: requests to a signed address, which works without the token, turn that off too.
+`$script:PSDefaultParameterValues = @{
+    'Invoke-RestMethod:Debug' = `$false
+    'Invoke-WebRequest:Debug' = `$false
 }
 #endregion Module Variables
 

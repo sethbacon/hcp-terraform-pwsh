@@ -36,7 +36,7 @@ function Update-TfcNoCodeModule {
         $body.data.attributes.enabled = $Enabled
     }
 
-    if ($VersionPin) {
+    if ($PSBoundParameters.ContainsKey('VersionPin')) {
         $body.data.attributes.'version-pin' = $VersionPin
     }
 

@@ -86,6 +86,7 @@
         @{ arguments = @{ TeamId = 'team-1'; AllowMemberTokenManagement = $false }; request = 'PATCH /teams/team-1'; body = '{"data":{"type":"teams","id":"team-1","attributes":{"allow-member-token-management":false}}}' }
     )
     'New-TfcStack' = @(
+        @{ arguments = @{ OrganizationName = 'my-org'; Name = 's'; ProjectId = 'prj-1'; VcsRepo = @{ identifier = 'o/r'; 'github-app-installation-id' = 'ghain-1' } }; request = 'POST /stacks'; body = '{"data":{"type":"stacks","attributes":{"name":"s","vcs-repo":{"identifier":"o/r","github-app-installation-id":"ghain-1"}},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}}}}}' }
         @{
             arguments = @{ OrganizationName = 'my-org'; Name = 's'; ProjectId = 'prj-1'; VcsRepoIdentifier = 'o/r'; OAuthTokenId = 'ot-1' }; request = 'POST /stacks'
             body = '{"data":{"type":"stacks","attributes":{"name":"s","vcs-repo":{"identifier":"o/r","oauth-token-id":"ot-1"}},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}}}}}'
@@ -292,6 +293,7 @@
         }
     )
     'Update-TfcWorkspace' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 'app'; Description = ''; WorkingDirectory = '' }; request = 'PATCH /organizations/my-org/workspaces/app'; body = '{"data":{"type":"workspaces","attributes":{"description":"","working-directory":""}}}' }
         @{
             arguments = @{ Organization = 'my-org'; Name = 'app'; ProjectId = 'prj-1' }; request = 'PATCH /organizations/my-org/workspaces/app'
             body = '{"data":{"type":"workspaces","attributes":{},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}}}}}'
@@ -440,16 +442,22 @@
         request = 'POST /organizations/my-org/policy-sets'
         body = '{"data":{"type":"policy-sets","attributes":{"name":"set","kind":"sentinel","global":false,"overridable":false,"agent-enabled":true,"policy-tool-version":"0.40.0","vcs-repo":{"identifier":"org/repo"},"policies-path":"/policies","tag-selector-matching-logic":"any"}}}'
     }
-    'Update-TfcPolicySet' = @{
+    'Update-TfcPolicySet' = @(
+        @{
         arguments = @{ PolicySetId = 'polset-1'; AgentEnabled = $false; PolicyToolVersion = '0.40.0'; VcsRepo = @{ identifier = 'org/repo' }; PoliciesPath = '/policies'; TagMatchingLogic = 'all' }
         request = 'PATCH /policy-sets/polset-1'
         body = '{"data":{"type":"policy-sets","attributes":{"agent-enabled":false,"policy-tool-version":"0.40.0","vcs-repo":{"identifier":"org/repo"},"policies-path":"/policies","tag-selector-matching-logic":"all"}}}'
     }
-    'Update-TfcPolicy' = @{
+        @{ arguments = @{ PolicySetId = 'polset-1'; Description = ''; PolicyToolVersion = ''; PoliciesPath = '' }; request = 'PATCH /policy-sets/polset-1'; body = '{"data":{"type":"policy-sets","attributes":{"description":"","policy-tool-version":"","policies-path":""}}}' }
+    )
+    'Update-TfcPolicy' = @(
+        @{
         arguments = @{ PolicyId = 'pol-1'; EnforcementLevel = 'mandatory'; Query = 'data.t.deny' }
         request = 'PATCH /policies/pol-1'
         body = '{"data":{"type":"policies","attributes":{"enforcement-level":"mandatory","query":"data.t.deny"}}}'
     }
+        @{ arguments = @{ PolicyId = 'pol-1'; Description = ''; Query = '' }; request = 'PATCH /policies/pol-1'; body = '{"data":{"type":"policies","attributes":{"description":"","query":""}}}' }
+    )
     'Get-TfcTerraformPolicyEvaluation' = @{ arguments = @{ RunId = 'run-1'; AllPages = $true }; request = 'GET /runs/run-1/tf-policy-evaluations (all pages)' }
     'Get-TfcTerraformPolicyEvaluationDetails' = @{ arguments = @{ EvaluationId = 'tfpeval-1' }; request = 'GET /tf-policy-evaluations/tfpeval-1' }
     'Set-TfcTerraformPolicyOverride' = @(
@@ -822,6 +830,7 @@
         }
     )
     'Update-TfcOAuthClient' = @(
+        @{ arguments = @{ OAuthClientId = 'oc-1'; Name = ''; RsaPublicKey = ''; AdoOrganizationName = '' }; request = 'PATCH /oauth-clients/oc-1'; body = '{"data":{"type":"oauth-clients","id":"oc-1","attributes":{"name":"","rsa-public-key":"","ado-org-name":""}}}' }
         @{
             arguments = @{ OAuthClientId = 'oc-1'; OAuthTokenString = 't'; RsaPublicKey = 'r'; AdoOrganizationName = 'my-company' }; request = 'PATCH /oauth-clients/oc-1'
             body = '{"data":{"type":"oauth-clients","id":"oc-1","attributes":{"oauth-token-string":"t","rsa-public-key":"r","ado-org-name":"my-company"}}}'
@@ -906,6 +915,7 @@
         }
     )
     'Update-TfcProviderSet' = @(
+        @{ arguments = @{ ProviderSetId = 'provset-1'; Configuration = '' }; request = 'PATCH /provider-sets/provset-1'; body = '{"data":{"type":"provider-sets","attributes":{"configuration-hcl":""}}}' }
         @{
             arguments = @{ ProviderSetId = 'provset-1'; Name = 'n'; ProviderSource = 's'; Configuration = 'c'; Description = ''; Global = $false; Priority = $false }; request = 'PATCH /provider-sets/provset-1'
             body = '{"data":{"type":"provider-sets","attributes":{"name":"n","provider-source":"s","configuration-hcl":"c","description":"","global":false,"priority":false}}}'
@@ -990,4 +1000,11 @@
     )
     'Get-TfcOIDCConfiguration' = @{ arguments = @{ OidcConfigurationId = 'awsoidc-1' }; request = 'GET /oidc-configurations/awsoidc-1' }
     'Remove-TfcOIDCConfiguration' = @{ arguments = @{ OidcConfigurationId = 'awsoidc-1' }; result = $true; request = 'DELETE /oidc-configurations/awsoidc-1' }
+
+    # Values that are cleared
+    'Update-TfcVariableSetVariable' = @(
+        @{ arguments = @{ VariableSetId = 'varset-1'; VariableId = 'var-1'; Value = ''; Description = '' }; request = 'PATCH /varsets/varset-1/relationships/vars/var-1'; body = '{"data":{"type":"vars","id":"var-1","attributes":{"value":"","description":""}}}' }
+        @{ arguments = @{ VariableSetId = 'varset-1'; VariableId = 'var-1'; Key = 'k'; Value = 'v'; Category = 'env'; Sensitive = $false }; request = 'PATCH /varsets/varset-1/relationships/vars/var-1'; body = '{"data":{"type":"vars","id":"var-1","attributes":{"key":"k","value":"v","category":"env","sensitive":false}}}' }
+    )
+    'Update-TfcPolicySetParameter' = @{ arguments = @{ PolicySetId = 'polset-1'; ParameterId = 'var-1'; Value = '' }; request = 'PATCH /policy-sets/polset-1/parameters/var-1'; body = '{"data":{"type":"vars","id":"var-1","attributes":{"value":""}}}' }
 }

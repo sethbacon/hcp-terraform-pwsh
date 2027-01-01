@@ -11,6 +11,12 @@ function Initialize-TfcConnection {
 
     Initialize-TfcServer
 
+    # Another TFE_TOKEN, or none any more, means another login.
+    if ($env:TFE_TOKEN -cne $script:TfcTokenVariable) {
+        $script:TfcToken = $null
+        $script:TfcTokenVariable = $env:TFE_TOKEN
+    }
+
     if (-not $script:TfcToken) {
         $server = ([uri]$script:TfcApiBaseUri).Authority
 

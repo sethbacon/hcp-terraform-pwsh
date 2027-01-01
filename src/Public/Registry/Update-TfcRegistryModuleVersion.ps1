@@ -56,8 +56,8 @@ function Update-TfcRegistryModuleVersion {
     # The names differ between the two: deprecated-status and reason, status and message.
     $section, $statusKey, $reasonKey = if ($Status -like '*deprecated') { 'deprecation', 'deprecated-status', 'reason' } else { 'revocation', 'status', 'message' }
     $change = @{ $statusKey = $Status }
-    if ($Reason) { $change[$reasonKey] = $Reason }
-    if ($Link) { $change.link = $Link }
+    if ($PSBoundParameters.ContainsKey('Reason')) { $change[$reasonKey] = $Reason }
+    if ($PSBoundParameters.ContainsKey('Link')) { $change.link = $Link }
     $body = @{ data = @{ type = 'module-versions'; attributes = @{ $section = $change } } } | ConvertTo-Json -Depth 10
 
     if ($PSCmdlet.ShouldProcess("Module: $OrganizationName/$Name/$Provider $Version", "Set status: $Status")) {

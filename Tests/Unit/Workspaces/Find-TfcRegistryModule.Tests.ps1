@@ -31,9 +31,13 @@ Describe 'Find-TfcRegistryModule' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'searches in the registry of the organization' {
+            Find-TfcRegistryModule -OrganizationName 'my-org' -Query 'v pc' -Provider 'aws'
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -clike '/organizations/my-org/registry-modules`?q=v%20pc&*' -and $Uri -clike '*&filter%5Bprovider%5D=aws' }
+        }
+
+        It 'needs an organization, because the API has no search without one' {
+            (Get-Command Find-TfcRegistryModule).Parameters['OrganizationName'].Attributes.Mandatory | Should -BeTrue
         }
     }
 }

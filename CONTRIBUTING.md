@@ -79,4 +79,7 @@ Invoke-ScriptAnalyzer -Path ./Output/TerraformCloud/TerraformCloud.psm1 -Recurse
 1. Create `src/Public/Verb-TfcNoun.ps1` (one function per file).
 2. Run `./Build-Module.ps1 -SkipTests` — the build script discovers and exports all public functions automatically.
 3. Add Pester tests in `Tests/`.
+   `Tests/Unit/ApiContract` runs the new cmdlet by itself and fails when it sends a request that HashiCorp's OpenAPI
+   specification does not have. If the specification is behind, run `./Tests/Unit/ApiContract/Update-ApiSpec.ps1`. If the
+   API has the endpoint but the specification does not, add it to `NotInSpec` in `ApiContract.psd1` with its source.
 4. Open a PR with title `feat: add Verb-TfcNoun`.

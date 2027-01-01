@@ -31,9 +31,26 @@ Describe 'Set-TfcWorkspaceVariable' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        BeforeEach {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -ParameterFilter { $Uri -clike '*/vars' -and $Method -ne 'POST' } -MockWith {
+                @{ data = @(@{ id = 'var-1'; attributes = @{ key = 'region'; category = 'env' } }) }
+            }
+        }
+
+        It 'creates a variable that does not exist' {
+            Set-TfcWorkspaceVariable -WorkspaceId 'ws-abcdefghijklmnop' -Key 'size' -Value '1' -Category env
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Method -eq 'POST' -and $Uri -ceq '/workspaces/ws-abcdefghijklmnop/vars' }
+        }
+
+        It 'updates a variable that exists' {
+            Set-TfcWorkspaceVariable -WorkspaceId 'ws-abcdefghijklmnop' -Key 'region' -Value 'eu' -Category env
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Method -eq 'PATCH' -and $Uri -ceq '/workspaces/ws-abcdefghijklmnop/vars/var-1' -and ($Body | ConvertFrom-Json).data.attributes.value -eq 'eu' }
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0 -ParameterFilter { $Method -eq 'POST' }
+        }
+
+        It 'creates a Terraform variable when an environment variable has the same name' {
+            Set-TfcWorkspaceVariable -WorkspaceId 'ws-abcdefghijklmnop' -Key 'region' -Value 'eu' -Category terraform
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Method -eq 'POST' }
         }
     }
 }

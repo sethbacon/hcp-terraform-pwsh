@@ -2,7 +2,7 @@
 .SYNOPSIS
     Get drift detection runs
 .DESCRIPTION
-    Retrieves drift detection runs for a workspace
+    Retrieves the health assessments of a workspace, which include the drift detection
 .PARAMETER WorkspaceId
     The ID of the workspace
 .PARAMETER PageSize
@@ -14,7 +14,7 @@
 .EXAMPLE
     Get-TfcDriftDetection -WorkspaceId "ws-123"
 .OUTPUTS
-    PSCustomObject representing drift detection runs
+    PSCustomObject representing assessment results
 #>
 function Get-TfcDriftDetection {
     [CmdletBinding()]
@@ -35,7 +35,7 @@ function Get-TfcDriftDetection {
     try {
         Initialize-TfcConnection
 
-        $uri = "/workspaces/$WorkspaceId/drift-detection-runs?page%5Bnumber%5D=$PageNumber&page%5Bsize%5D=$PageSize"
+        $uri = "/workspaces/$WorkspaceId/assessment-results?page%5Bnumber%5D=$PageNumber&page%5Bsize%5D=$PageSize"
 
         Write-Verbose "Getting drift detection runs for workspace: $WorkspaceId"
 

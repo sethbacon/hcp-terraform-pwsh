@@ -31,9 +31,14 @@ Describe 'Get-TfcRunTrigger' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'asks for the inbound triggers by default, because the API requires a type' {
+            Get-TfcRunTrigger -WorkspaceId 'ws-abcdefghijklmnop'
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -ceq '/workspaces/ws-abcdefghijklmnop/run-triggers?filter%5Brun-trigger%5D%5Btype%5D=inbound' }
+        }
+
+        It 'asks for the outbound triggers with -Type outbound' {
+            Get-TfcRunTrigger -WorkspaceId 'ws-abcdefghijklmnop' -Type outbound -AllPages
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -clike '*=outbound' -and $AllPages }
         }
     }
 }

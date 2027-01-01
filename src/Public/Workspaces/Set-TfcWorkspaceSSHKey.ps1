@@ -8,7 +8,7 @@
 .PARAMETER WorkspaceName
     The workspace name
 .PARAMETER SSHKeyId
-    The SSH key ID to assign
+    The SSH key ID to assign. Without it, the key of the workspace is unassigned.
 .EXAMPLE
     Set-TfcWorkspaceSSHKey -Organization "my-org" -WorkspaceName "my-workspace" -SSHKeyId "sshkey-abc123"
 .OUTPUTS
@@ -34,9 +34,7 @@ function Set-TfcWorkspaceSSHKey {
         data = @{
             type = "workspaces"
             attributes = @{
-                'vcs-repo' = @{
-                    'ssh-key-id' = $sshKeyValue
-                }
+                id = $sshKeyValue
             }
         }
     } | ConvertTo-Json -Depth 10

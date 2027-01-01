@@ -77,6 +77,6 @@ function Update-TfcWorkspaceVariable {
 
     Write-Verbose "Updating variable '$Key' in workspace: $WorkspaceId"
     if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Update variable: $Key")) {
-        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/vars/$VariableId" -Method PATCH -Body $body
+        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/vars/$($variable.id)" -Method PATCH -Body $body
     }
 }

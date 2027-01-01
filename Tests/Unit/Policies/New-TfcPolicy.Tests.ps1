@@ -31,9 +31,18 @@ Describe 'New-TfcPolicy' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should create the policy and upload its code' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud { return @{ data = @{ id = 'pol-123' } } }
+
+            $policy = New-TfcPolicy -OrganizationName 'my-org' -Name 'require-tags' -Kind sentinel -EnforcementLevel advisory -PolicyCode 'main = rule { true }'
+
+            $policy.data.id | Should -Be 'pol-123'
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/organizations/my-org/policies' -and $Method -eq 'POST'
+            }
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/policies/pol-123/upload' -and $Method -eq 'PUT' -and $Body -eq 'main = rule { true }'
+            }
         }
     }
 }

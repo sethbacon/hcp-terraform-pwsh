@@ -47,12 +47,7 @@ function Get-TfcCurrentStateVersion {
             Write-Verbose "Downloading state file to: $OutputPath"
             Initialize-TfcConnection
 
-            $authHeaders = @{
-                'Authorization' = "Bearer $($env:TFE_TOKEN)"
-                'Content-Type' = 'application/json'
-            }
-
-            Invoke-WebRequest -Uri $downloadUrl -OutFile $OutputPath -Headers $authHeaders -ErrorAction Stop
+            Invoke-WebRequest -Uri $downloadUrl -OutFile $OutputPath -Authentication Bearer -Token $script:TfcToken -ErrorAction Stop
             Write-Output "State file successfully downloaded to: $OutputPath"
         }
 

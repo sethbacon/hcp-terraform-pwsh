@@ -31,7 +31,7 @@ function Set-TfcVariableSetProject {
     }
 
     $body = @{
-        data = $projectData
+        data = @($projectData)
     } | ConvertTo-Json -Depth 10
 
     Write-Verbose "Assigning variable set $VariableSetId to $($ProjectIds.Count) project(s)"

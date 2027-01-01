@@ -28,7 +28,7 @@ function Get-TfcGroupMemberRoleDetails {
         [string]$GroupId
     )
 
-    $uri = "/member-roles/$ResourceType/$ResourceId?filter%5Bgroup%5D=$GroupId"
+    $uri = "/member-roles/$ResourceType/${ResourceId}?filter%5Bgroup%5D=$GroupId"
     Write-Verbose "Getting group member role details for $ResourceType/$ResourceId filtered by group: $GroupId"
     return Invoke-TfcApi -Uri $uri
 }

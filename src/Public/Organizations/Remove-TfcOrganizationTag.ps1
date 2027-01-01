@@ -11,6 +11,7 @@ function Remove-TfcOrganizationTag {
 
     if ($PSCmdlet.ShouldProcess("Tag '$TagId'", "Remove from organization '$OrganizationName'")) {
         Write-Verbose "Removing tag '$TagId' from organization: $OrganizationName"
-        return Invoke-TfcApi -Uri "/organizations/$OrganizationName/tags/$TagId" -Method DELETE
+        $body = @{ data = @(@{ type = "tags"; id = $TagId }) } | ConvertTo-Json -Depth 10
+        return Invoke-TfcApi -Uri "/organizations/$OrganizationName/tags" -Method DELETE -Body $body
     }
 }

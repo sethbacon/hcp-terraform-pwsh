@@ -19,7 +19,7 @@ function Get-TfcOrganizationModuleProducer {
 
     Write-Verbose "Retrieving module producers for organization: $Organization"
 
-    $result = Invoke-TfcApi -Uri "/organizations/$Organization/registry-module-producers"
+    $result = Invoke-TfcApi -Uri "/organizations/$Organization/relationships/module-producers"
 
     return $result.data
 }

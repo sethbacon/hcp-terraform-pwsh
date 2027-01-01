@@ -2,7 +2,7 @@
 .SYNOPSIS
     Sets tags on a workspace
 .DESCRIPTION
-    Adds or replaces tags on a workspace
+    Adds or replaces tags on a workspace. HCP Terraform creates a tag that the organization does not have yet.
 .PARAMETER Organization
     The organization name
 .PARAMETER Workspace
@@ -36,65 +36,25 @@ function Set-TfcWorkspaceTag {
 
     Write-Verbose "Setting tags on workspace: $Workspace in organization: $Organization"
 
-    # Get workspace ID
-    $workspace = Invoke-TfcApi -Uri "/organizations/$Organization/workspaces/$Workspace"
-    $workspaceId = $workspace.data.id
-
-    # Get or create tag IDs
-    $tagData = @()
-    foreach ($tagName in $Tags) {
-        # Check if tag exists
-        $existingTags = Invoke-TfcApi -Uri "/organizations/$Organization/tags?filter%5Bname%5D=$([uri]::EscapeDataString($tagName))"
-
-        if ($existingTags.data -and $existingTags.data.Count -gt 0) {
-            $tagId = $existingTags.data[0].id
-            Write-Verbose "Using existing tag: $tagName (ID: $tagId)"
-        }
-        else {
-            # Create new tag
-            Write-Verbose "Creating new tag: $tagName"
-            $newTagBody = @{
-                data = @{
-                    type = "tags"
-                    attributes = @{
-                        name = $tagName
-                    }
-                }
-            } | ConvertTo-Json -Depth 10
-
-            $newTag = Invoke-TfcApi -Uri "/organizations/$Organization/tags" -Method POST -Body $newTagBody
-            $tagId = $newTag.data.id
-        }
-
-        $tagData += @{
-            type = "tags"
-            id = $tagId
-        }
-    }
-
-    # Apply tags to workspace
     $body = @{
-        data = @{
-            type = "workspaces"
-            id = $workspaceId
-            relationships = @{
-                tags = @{
-                    data = $tagData
-                }
-            }
-        }
+        data = @($Tags | ForEach-Object { @{ type = "tags"; attributes = @{ name = $_ } } })
     } | ConvertTo-Json -Depth 10
 
     try {
         $action = if ($Replace) { "Replace all tags on" } else { "Add tags to" }
         if ($PSCmdlet.ShouldProcess("Workspace: $Workspace", "$action workspace")) {
+            $workspaceId = (Get-TfcWorkspace -Organization $Organization -Name $Workspace).data.id
+            $uri = "/workspaces/$workspaceId/relationships/tags"
+            Invoke-TfcApi -Uri $uri -Method POST -Body $body | Out-Null
+
             if ($Replace) {
-                Write-Verbose "Replacing all tags on workspace"
-                Invoke-TfcApi -Uri "/workspaces/$workspaceId/relationships/tags" -Method PATCH -Body $body
-            }
-            else {
-                Write-Verbose "Adding tags to workspace"
-                Invoke-TfcApi -Uri "/workspaces/$workspaceId/relationships/tags" -Method POST -Body $body
+                # The API has no request that replaces tags, so the other ones are removed after the new ones are on.
+                $others = @((Invoke-TfcApi -Uri $uri -AllPages).data | Where-Object { $_ -and $_.attributes.name -notin $Tags })
+                if ($others) {
+                    Write-Verbose "Removing $($others.Count) other tag(s) from workspace"
+                    $removal = @{ data = @($others | ForEach-Object { @{ type = "tags"; id = $_.id } }) } | ConvertTo-Json -Depth 10
+                    Invoke-TfcApi -Uri $uri -Method DELETE -Body $removal | Out-Null
+                }
             }
         }
         return $true

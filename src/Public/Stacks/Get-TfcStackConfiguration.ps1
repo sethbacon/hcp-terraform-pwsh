@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
-    Get stack configuration
+    Get stack configurations
 .DESCRIPTION
-    Retrieves the configuration for a stack
+    Lists the configurations of a stack
 .PARAMETER StackId
     The ID of the stack
 .EXAMPLE
     Get-TfcStackConfiguration -StackId "stack-123"
 .OUTPUTS
-    PSCustomObject representing stack configuration
+    PSCustomObject representing stack configurations
 #>
 function Get-TfcStackConfiguration {
     [CmdletBinding()]
@@ -19,10 +19,10 @@ function Get-TfcStackConfiguration {
 
     try {
         Initialize-TfcConnection
-        Write-Verbose "Getting configuration for stack: $StackId"
-        return Invoke-TfcApi -Uri "/stacks/$StackId/configuration" -Method GET
+        Write-Verbose "Getting configurations for stack: $StackId"
+        return Invoke-TfcApi -Uri "/stacks/$StackId/stack-configurations" -Method GET
     }
     catch {
-        throw "Failed to get stack configuration: $($_.Exception.Message)"
+        throw "Failed to get stack configurations: $($_.Exception.Message)"
     }
 }

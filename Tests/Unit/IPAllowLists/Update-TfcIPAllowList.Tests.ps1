@@ -31,8 +31,22 @@ Describe 'Update-TfcIPAllowList' {
     }
 
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'sends the scope that the list has, because the API refuses an update without one' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -ParameterFilter { $Method -eq 'GET' } -MockWith {
+                @{ data = @{ attributes = @{ 'enforcement-scope' = 'all_agent_pools' } } }
+            }
+            Update-TfcIPAllowList -IPAllowListId 'crl-1' -Name 'new' -Confirm:$false
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Method -eq 'PATCH' -and
+                ($Body | ConvertFrom-Json).data.attributes.name -eq 'new' -and
+                ($Body | ConvertFrom-Json).data.attributes.'enforcement-scope' -eq 'all_agent_pools'
+            }
+        }
+
+        It 'sends a new scope without asking for the old one' {
+            Update-TfcIPAllowList -IPAllowListId 'crl-1' -EnforcementScope organization -Confirm:$false
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Method -eq 'PATCH' -and ($Body | ConvertFrom-Json).data.attributes.'enforcement-scope' -eq 'organization' }
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0 -ParameterFilter { $Method -eq 'GET' }
         }
     }
 }

@@ -10,11 +10,10 @@
 .PARAMETER Description
     Optional description
 .PARAMETER EnforcementScope
-    Where the allowlist is enforced: 'api' | 'agent' | 'all'
-.PARAMETER Enabled
-    Whether the allowlist is active (default: true)
+    Where the allowlist is enforced: 'organization', 'all_agent_pools' or 'selected_agent_pools'.
+    An allowlist for the organization blocks every address that it does not contain.
 .EXAMPLE
-    New-TfcIPAllowList -Organization "my-org" -Name "office-network" -EnforcementScope "api" -Description "Corporate office IPs"
+    New-TfcIPAllowList -Organization "my-org" -Name "office-network" -EnforcementScope "selected_agent_pools" -Description "Corporate office IPs"
 .OUTPUTS
     PSCustomObject representing the created IP allowlist
 #>
@@ -30,18 +29,14 @@ function New-TfcIPAllowList {
         [Parameter(Mandatory = $false)]
         [string]$Description,
 
-        [Parameter(Mandatory = $false)]
-        [ValidateSet('api', 'agent', 'all')]
-        [string]$EnforcementScope = 'api',
-
-        [Parameter(Mandatory = $false)]
-        [bool]$Enabled = $true
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('organization', 'all_agent_pools', 'selected_agent_pools')]
+        [string]$EnforcementScope
     )
 
     $attributes = @{
         name = $Name
         'enforcement-scope' = $EnforcementScope
-        enabled = $Enabled
     }
 
     if ($Description) {

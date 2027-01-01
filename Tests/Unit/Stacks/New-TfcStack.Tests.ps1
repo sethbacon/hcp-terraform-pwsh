@@ -31,9 +31,26 @@ Describe 'New-TfcStack' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should create the stack in the default project without -ProjectId' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
+                return @{ data = @{ relationships = @{ 'default-project' = @{ data = @{ id = 'prj-default' } } } } }
+            }
+
+            New-TfcStack -OrganizationName 'test-org' -Name 'web' -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/stacks' -and $Method -eq 'POST' -and
+                ($Body | ConvertFrom-Json).data.relationships.project.data.id -eq 'prj-default'
+            }
+        }
+
+        It 'Should create the stack in the given project' {
+            New-TfcStack -OrganizationName 'test-org' -Name 'web' -ProjectId 'prj-1' -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/stacks' -and ($Body | ConvertFrom-Json).data.relationships.project.data.id -eq 'prj-1'
+            }
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0 -ParameterFilter { $Uri -eq '/organizations/test-org' }
         }
     }
 }

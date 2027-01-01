@@ -7,16 +7,20 @@
     The name of the organization
 .PARAMETER Name
     The name of the HYOK configuration
-.PARAMETER KeyProviderId
-    The ID of the key provider
-.PARAMETER KeyName
-    The name of the encryption key
-.PARAMETER KeyVersion
-    The version of the encryption key (optional)
+.PARAMETER KekId
+    The name or identifier of the key encryption key in your key management service
+.PARAMETER AgentPoolId
+    The ID of the agent pool that reaches the key management service
+.PARAMETER OidcConfigurationId
+    The ID of the OIDC configuration that gives access to the key management service
+.PARAMETER OidcConfigurationType
+    The key management service of the OIDC configuration: 'aws', 'azure', 'gcp' or 'vault'
+.PARAMETER KmsOptions
+    Additional options of some key management services, for example key_region for AWS
+.PARAMETER Primary
+    Use this configuration for the encryption. Only one configuration can be the primary one.
 .EXAMPLE
-    New-TfcHYOKConfiguration -Organization "my-org" -Name "prod-key" -KeyProviderId "kp-abc123" -KeyName "my-key"
-.EXAMPLE
-    New-TfcHYOKConfiguration -Organization "my-org" -Name "prod-key" -KeyProviderId "kp-abc123" -KeyName "my-key" -KeyVersion "1"
+    New-TfcHYOKConfiguration -Organization "my-org" -Name "prod-key" -KekId "my-key" -AgentPoolId "apool-abc123" -OidcConfigurationId "voidc-abc123" -OidcConfigurationType "vault"
 .OUTPUTS
     PSCustomObject representing the created HYOK configuration
 #>
@@ -30,33 +34,43 @@ function New-TfcHYOKConfiguration {
         [string]$Name,
 
         [Parameter(Mandatory = $true)]
-        [string]$KeyProviderId,
+        [string]$KekId,
 
         [Parameter(Mandatory = $true)]
-        [string]$KeyName,
+        [string]$AgentPoolId,
+
+        [Parameter(Mandatory = $true)]
+        [string]$OidcConfigurationId,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('aws', 'azure', 'gcp', 'vault')]
+        [string]$OidcConfigurationType,
 
         [Parameter(Mandatory = $false)]
-        [string]$KeyVersion
+        [hashtable]$KmsOptions = @{},
+
+        [switch]$Primary
     )
-
-    $attributes = @{
-        name             = $Name
-        'key-provider-id' = $KeyProviderId
-        'key-name'       = $KeyName
-    }
-
-    if ($KeyVersion) {
-        $attributes['key-version'] = $KeyVersion
-    }
 
     $body = @{
         data = @{
-            type       = "hyok-configurations"
-            attributes = $attributes
+            type          = "hyok-configurations"
+            attributes    = @{
+                name          = $Name
+                primary       = $Primary.IsPresent
+                'kek-id'      = $KekId
+                'kms-options' = $KmsOptions
+            }
+            relationships = @{
+                organization         = @{ data = @{ type = "organizations"; id = $Organization } }
+                'agent-pool'         = @{ data = @{ type = "agent-pools"; id = $AgentPoolId } }
+                'oidc-configuration' = @{ data = @{ type = "$OidcConfigurationType-oidc-configurations"; id = $OidcConfigurationId } }
+            }
         }
     } | ConvertTo-Json -Depth 10
 
     Write-Verbose "Creating HYOK configuration '$Name' in organization '$Organization'"
+
     if ($PSCmdlet.ShouldProcess("Organization: $Organization", "Create HYOK configuration: $Name")) {
         return Invoke-TfcApi -Uri "/organizations/$Organization/hyok-configurations" -Method POST -Body $body
     }

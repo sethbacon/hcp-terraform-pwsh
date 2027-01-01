@@ -8,10 +8,8 @@
     The workspace ID
 .PARAMETER ConfigurationVersionId
     Optional configuration version to query against (defaults to the latest)
-.PARAMETER Message
-    Optional message describing the query
 .EXAMPLE
-    New-TfcQuery -WorkspaceId "ws-abc123" -Message "Inventory query"
+    New-TfcQuery -WorkspaceId "ws-abc123"
 .OUTPUTS
     PSCustomObject representing the created query run
 #>
@@ -22,18 +20,12 @@ function New-TfcQuery {
         [string]$WorkspaceId,
 
         [Parameter(Mandatory = $false)]
-        [string]$ConfigurationVersionId,
-
-        [Parameter(Mandatory = $false)]
-        [string]$Message
+        [string]$ConfigurationVersionId
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
         throw "Invalid workspace ID format. Expected format: ws-xxxxxxxxxx"
     }
-
-    $attributes = @{}
-    if ($Message) { $attributes['message'] = $Message }
 
     $relationships = @{
         workspace = @{
@@ -49,7 +41,7 @@ function New-TfcQuery {
     $body = @{
         data = @{
             type = 'queries'
-            attributes = $attributes
+            attributes = @{ source = 'tfe-api' }
             relationships = $relationships
         }
     } | ConvertTo-Json -Depth 10

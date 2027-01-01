@@ -2,9 +2,9 @@
 .SYNOPSIS
     Search for registry providers
 .DESCRIPTION
-    Searches the Terraform Registry for providers matching the query
+    Searches the private registry of an organization for providers matching the query
 .PARAMETER OrganizationName
-    The name of the organization (for private registry search)
+    The name of the organization
 .PARAMETER Query
     Search query string
 .PARAMETER PageSize
@@ -13,15 +13,13 @@
     Page number to retrieve (default: 1)
 .EXAMPLE
     Find-TfcRegistryProvider -OrganizationName "my-org" -Query "aws"
-.EXAMPLE
-    Find-TfcRegistryProvider -Query "custom-provider"
 .OUTPUTS
     PSCustomObject representing search results
 #>
 function Find-TfcRegistryProvider {
     [CmdletBinding()]
     param(
-        [Parameter(Mandatory = $false)]
+        [Parameter(Mandatory = $true)]
         [string]$OrganizationName,
 
         [Parameter(Mandatory = $true)]
@@ -39,12 +37,7 @@ function Find-TfcRegistryProvider {
 
         $queryString = "q=$([System.Uri]::EscapeDataString($Query))&page%5Bnumber%5D=$PageNumber&page%5Bsize%5D=$PageSize"
 
-        if ($OrganizationName) {
-            $uri = "/organizations/$OrganizationName/registry-providers/search?$queryString"
-        }
-        else {
-            $uri = "/registry-providers/search?$queryString"
-        }
+        $uri = "/organizations/$OrganizationName/registry-providers?$queryString"
 
         Write-Verbose "Searching for providers with query: $Query"
         return Invoke-TfcApi -Uri $uri -Method GET

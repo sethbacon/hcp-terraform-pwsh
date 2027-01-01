@@ -31,9 +31,23 @@ Describe 'Get-TfcStateFile' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        BeforeEach {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud { @{ data = @{ attributes = @{ 'hosted-state-download-url' = 'https://app.terraform.io/state' } } } }
+            Mock Invoke-WebRequest -ModuleName TerraformCloud {
+                if (-not $OutFile) { @{ Content = [System.Text.Encoding]::UTF8.GetBytes('{"version":4,"lineage":"ü"}') } }
+            }
+        }
+
+        It 'returns the text of the state' {
+            Get-TfcStateFile -StateVersionId 'sv-1' | Should -BeExactly '{"version":4,"lineage":"ü"}'
+        }
+
+        It 'downloads with the token of the connection, to the file' {
+            Get-TfcStateFile -StateVersionId 'sv-1' -OutputPath 'TestDrive:/out.tfstate' | Should -Be 'TestDrive:/out.tfstate'
+            Should -Invoke Invoke-WebRequest -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq 'https://app.terraform.io/state' -and $Authentication -eq 'Bearer' -and $OutFile -eq 'TestDrive:/out.tfstate' -and
+                [System.Net.NetworkCredential]::new('', $Token).Password -eq 'test-token-12345'
+            }
         }
     }
 }

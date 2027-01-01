@@ -4,7 +4,9 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **396 exported functions** covering ~98% of documented API endpoints with full CRUD support for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **396 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+
+The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
 ## Table of Contents
 
@@ -335,14 +337,15 @@ Invoke-TfcStateRollback -WorkspaceId "ws-123" -StateVersionId "sv-previous"
 # List policies in an organization
 Get-TfcPolicy -Organization "my-org"
 
-# Create a Sentinel policy
-New-TfcPolicy -Organization "my-org" -Name "restrict-regions" -EnforcementLevel "soft-mandatory"
+# Create a Sentinel policy with its code
+New-TfcPolicy -OrganizationName "my-org" -Name "restrict-regions" -Kind "sentinel" `
+    -EnforcementLevel "soft-mandatory" -PolicyCode $sentinelCode
 
-# Upload policy code
-Invoke-TfcPolicyUpload -PolicyId "pol-123" -Content $sentinelCode
+# Replace the code of a policy
+Invoke-TfcPolicyUpload -PolicyId "pol-123" -PolicyCode $sentinelCode
 
 # Create a policy set and attach to workspaces
-New-TfcPolicySet -Organization "my-org" -Name "security-policies"
+New-TfcPolicySet -OrganizationName "my-org" -Name "security-policies" -Kind "sentinel"
 Set-TfcPolicySetWorkspace -PolicySetId "polset-123" -WorkspaceIds @("ws-456")
 ```
 
@@ -383,7 +386,7 @@ Test-TfcNotificationConfiguration -NotificationConfigurationId "nc-123"
 Get-TfcStack -Organization "my-org"
 
 # Create a stack
-New-TfcStack -Organization "my-org" -Name "production-stack"
+New-TfcStack -OrganizationName "my-org" -Name "production-stack"
 
 # Fetch the latest config from VCS
 Invoke-TfcStackFetchLatestVCS -StackId "stack-abc123"
@@ -406,9 +409,9 @@ Get-TfcDriftStatus -WorkspaceId "ws-123"
 ### IP Allow Lists
 
 ```powershell
-# Create an allowlist that scopes API access by source IP
+# Create an allowlist for the agents of selected agent pools
 $list = New-TfcIPAllowList -Organization "my-org" -Name "office-network" `
-    -EnforcementScope "api" -Description "Corporate office IPs"
+    -EnforcementScope "selected_agent_pools" -Description "Corporate office IPs"
 
 # Add CIDR ranges
 Add-TfcIPAllowListRange -IPAllowListId $list.data.id `
@@ -420,7 +423,7 @@ Add-TfcIPAllowListAgentPool -IPAllowListId $list.data.id `
 
 # List, update, and remove
 Get-TfcIPAllowList -Organization "my-org"
-Update-TfcIPAllowList -IPAllowListId $list.data.id -Enabled $false
+Update-TfcIPAllowList -IPAllowListId $list.data.id -Name "branch-offices"
 Remove-TfcIPAllowList -IPAllowListId $list.data.id
 ```
 
@@ -428,7 +431,7 @@ Remove-TfcIPAllowList -IPAllowListId $list.data.id
 
 ```powershell
 # Submit an async read-only query against a workspace
-$query = New-TfcQuery -WorkspaceId "ws-abc123" -Message "Resource inventory"
+$query = New-TfcQuery -WorkspaceId "ws-abc123"
 
 # Poll status
 Get-TfcQueryDetails -QueryId $query.data.id
@@ -437,14 +440,12 @@ Get-TfcQueryDetails -QueryId $query.data.id
 Stop-TfcQuery -QueryId $query.data.id
 ```
 
-### Using the Generic API Function
+### Explorer
 
 ```powershell
-# Make any API call directly
-$result = Invoke-TfcApi -Uri "/organizations" -Method GET
-
-# GraphQL explorer query
-Invoke-TfcExplorerQuery -Query "{ organizations { nodes { name } } }"
+# Workspaces whose name contains "prod"
+Invoke-TfcExplorerQuery -Organization "my-org" -Type "workspaces" `
+    -Filter @{ Field = "workspace_name"; Operator = "contains"; Value = "prod" }
 ```
 
 ### Pagination

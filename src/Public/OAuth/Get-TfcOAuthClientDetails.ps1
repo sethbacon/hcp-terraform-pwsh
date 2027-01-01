@@ -6,11 +6,11 @@
 .PARAMETER OAuthClientId
     The ID of the OAuth client to retrieve
 .PARAMETER Include
-    Optional comma-separated list of relationships to include (e.g., "organization,oauth-tokens")
+    Optional comma-separated list of relationships to include (e.g., "oauth_tokens,projects")
 .EXAMPLE
     Get-TfcOAuthClientDetails -OAuthClientId "oc-123"
 .EXAMPLE
-    Get-TfcOAuthClientDetails -OAuthClientId "oc-123" -Include "organization,oauth-tokens"
+    Get-TfcOAuthClientDetails -OAuthClientId "oc-123" -Include "oauth_tokens,projects"
 .OUTPUTS
     PSCustomObject with detailed OAuth client information
 #>

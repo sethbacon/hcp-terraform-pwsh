@@ -31,7 +31,7 @@ function Set-TfcVariableSetWorkspace {
     }
 
     $body = @{
-        data = $workspaceData
+        data = @($workspaceData)
     } | ConvertTo-Json -Depth 10
 
     Write-Verbose "Assigning variable set $VariableSetId to $($WorkspaceIds.Count) workspace(s)"

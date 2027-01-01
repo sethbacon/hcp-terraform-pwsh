@@ -31,9 +31,19 @@ Describe 'Set-TfcWorkspaceSSHKey' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should send the ID of the key, or null to unassign it' -ForEach @(
+            @{ arguments = @{ SSHKeyId = 'sshkey-1' }; id = 'sshkey-1' }
+            @{ arguments = @{}; id = $null }
+        ) {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith { return @{ data = @{ id = 'ws-1' } } }
+
+            Set-TfcWorkspaceSSHKey -Organization 'test-org' -WorkspaceName 'web' @arguments -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                if ($Uri -ne '/workspaces/ws-1/relationships/ssh-key') { return $false }
+                $attributes = ($Body | ConvertFrom-Json -AsHashtable).data.attributes
+                $attributes.ContainsKey('id') -and $attributes.id -eq $id
+            }
         }
     }
 }

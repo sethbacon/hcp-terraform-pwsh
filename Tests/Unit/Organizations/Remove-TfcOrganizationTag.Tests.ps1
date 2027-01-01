@@ -31,9 +31,13 @@ Describe 'Remove-TfcOrganizationTag' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should name the tag in the body' {
+            Remove-TfcOrganizationTag -OrganizationName 'test-org' -TagId 'tag-1' -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/organizations/test-org/tags' -and $Method -eq 'DELETE' -and
+                (($Body | ConvertFrom-Json -NoEnumerate).data)[0].id -eq 'tag-1'
+            }
         }
     }
 }

@@ -3,6 +3,8 @@
     Updates a policy set parameter
 .DESCRIPTION
     Updates an existing parameter for a policy set in Terraform Cloud
+.PARAMETER PolicySetId
+    The ID of the policy set that owns the parameter
 .PARAMETER ParameterId
     The ID of the parameter to update
 .PARAMETER Key
@@ -12,15 +14,18 @@
 .PARAMETER Sensitive
     Whether the parameter value is sensitive
 .EXAMPLE
-    Update-TfcPolicySetParameter -ParameterId "param-123" -Value "new-value"
+    Update-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456" -Value "new-value"
 .EXAMPLE
-    Update-TfcPolicySetParameter -ParameterId "param-123" -Key "new-key" -Value "new-value" -Sensitive
+    Update-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456" -Key "new-key" -Value "new-value" -Sensitive
 .OUTPUTS
     PSCustomObject representing the updated policy set parameter
 #>
 function Update-TfcPolicySetParameter {
     [CmdletBinding(SupportsShouldProcess)]
     param(
+        [Parameter(Mandatory = $true)]
+        [string]$PolicySetId,
+
         [Parameter(Mandatory = $true)]
         [string]$ParameterId,
 
@@ -52,6 +57,6 @@ function Update-TfcPolicySetParameter {
         } | ConvertTo-Json -Depth 10
 
         Write-Verbose "Updating policy set parameter: $ParameterId"
-        return Invoke-TfcApi -Uri "/policy-set-parameters/$ParameterId" -Method PATCH -Body $body
+        return Invoke-TfcApi -Uri "/policy-sets/$PolicySetId/parameters/$ParameterId" -Method PATCH -Body $body
     }
 }

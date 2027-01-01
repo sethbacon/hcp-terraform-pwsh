@@ -40,7 +40,7 @@ function Get-TfcQuery {
 
     Write-Verbose "Listing queries for workspace: $WorkspaceId"
     if ($AllPages) {
-        return Get-AllPages -InitialUri $uri
+        return Invoke-TfcApi -Uri $uri -AllPages
     }
     return Invoke-TfcApi -Uri $uri
 }

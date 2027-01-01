@@ -33,6 +33,14 @@ Describe 'New-TfcNoCodeWorkspace' {
                 $Uri -eq '/no-code-modules/nocode-abc123/workspaces' -and $Method -eq 'POST'
             }
         }
+
+        It 'sends the variables as a relationship' {
+            New-TfcNoCodeWorkspace -NoCodeModuleId 'nocode-abc123' -Name 'test-ws' -Variables @{ region = 'eu' } -Confirm:$false
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $sent = ($Body | ConvertFrom-Json).data.relationships.vars.data
+                $sent[0].attributes.key -eq 'region' -and $sent[0].attributes.value -eq 'eu' -and $sent[0].attributes.category -eq 'terraform'
+            }
+        }
     }
 
     Context 'ShouldProcess' {

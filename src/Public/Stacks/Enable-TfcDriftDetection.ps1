@@ -5,10 +5,8 @@
     Enables automated drift detection for a workspace
 .PARAMETER WorkspaceId
     The ID of the workspace
-.PARAMETER Schedule
-    Cron schedule for drift detection (e.g., "0 0 * * *" for daily)
 .EXAMPLE
-    Enable-TfcDriftDetection -WorkspaceId "ws-123" -Schedule "0 0 * * *"
+    Enable-TfcDriftDetection -WorkspaceId "ws-123"
 .OUTPUTS
     PSCustomObject representing drift detection configuration
 #>
@@ -16,10 +14,7 @@ function Enable-TfcDriftDetection {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='Medium')]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$WorkspaceId,
-
-        [Parameter(Mandatory = $true)]
-        [string]$Schedule
+        [string]$WorkspaceId
     )
 
     try {
@@ -27,17 +22,16 @@ function Enable-TfcDriftDetection {
 
         $body = @{
             data = @{
-                type = "drift-detection-settings"
+                type = "workspaces"
                 attributes = @{
-                    enabled = $true
-                    schedule = $Schedule
+                    "assessments-enabled" = $true
                 }
             }
         } | ConvertTo-Json -Depth 10
 
         if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Enable drift detection")) {
             Write-Verbose "Enabling drift detection for workspace: $WorkspaceId"
-            return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/drift-detection" -Method POST -Body $body
+            return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId" -Method PATCH -Body $body
         }
     }
     catch {

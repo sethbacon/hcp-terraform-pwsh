@@ -6,16 +6,20 @@
     This allows validating the configuration parameters without creating the resource.
 .PARAMETER Organization
     The name of the organization
-.PARAMETER KeyProviderId
-    The ID of the key provider
-.PARAMETER KeyName
-    The name of the encryption key
-.PARAMETER KeyVersion
-    The version of the encryption key (optional)
+.PARAMETER Name
+    The name of the HYOK configuration
+.PARAMETER KekId
+    The name or identifier of the key encryption key in your key management service
+.PARAMETER AgentPoolId
+    The ID of the agent pool that reaches the key management service
+.PARAMETER OidcConfigurationType
+    The key management service of the OIDC configuration: 'aws', 'azure', 'gcp' or 'vault'
+.PARAMETER OidcConfiguration
+    The attributes of the OIDC configuration, for example address, role and namespace for Vault
+.PARAMETER KmsOptions
+    Additional options of some key management services, for example key_region for AWS
 .EXAMPLE
-    Test-TfcHYOKConfigurationNew -Organization "my-org" -KeyProviderId "kp-abc123" -KeyName "my-key"
-.EXAMPLE
-    Test-TfcHYOKConfigurationNew -Organization "my-org" -KeyProviderId "kp-abc123" -KeyName "my-key" -KeyVersion "1"
+    Test-TfcHYOKConfigurationNew -Organization "my-org" -Name "prod-key" -KekId "my-key" -AgentPoolId "apool-abc123" -OidcConfigurationType "vault" -OidcConfiguration @{ address = "https://vault.example.com:8200"; role = "hyok"; namespace = "admin" }
 .OUTPUTS
     PSCustomObject representing the test result
 #>
@@ -26,28 +30,48 @@ function Test-TfcHYOKConfigurationNew {
         [string]$Organization,
 
         [Parameter(Mandatory = $true)]
-        [string]$KeyProviderId,
+        [string]$Name,
 
         [Parameter(Mandatory = $true)]
-        [string]$KeyName,
+        [string]$KekId,
+
+        [Parameter(Mandatory = $true)]
+        [string]$AgentPoolId,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('aws', 'azure', 'gcp', 'vault')]
+        [string]$OidcConfigurationType,
+
+        [Parameter(Mandatory = $true)]
+        [hashtable]$OidcConfiguration,
 
         [Parameter(Mandatory = $false)]
-        [string]$KeyVersion
+        [hashtable]$KmsOptions = @{}
     )
 
-    $attributes = @{
-        'key-provider-id' = $KeyProviderId
-        'key-name'       = $KeyName
-    }
-
-    if ($KeyVersion) {
-        $attributes['key-version'] = $KeyVersion
-    }
-
+    $organizationData = @{ data = @{ type = "organizations"; id = $Organization } }
     $body = @{
-        data = @{
-            type       = "hyok-configurations"
-            attributes = $attributes
+        'hyok-configuration' = @{
+            data = @{
+                type          = "hyok-configurations"
+                attributes    = @{
+                    name          = $Name
+                    primary       = $false
+                    'kek-id'      = $KekId
+                    'kms-options' = $KmsOptions
+                }
+                relationships = @{
+                    organization = $organizationData
+                    'agent-pool' = @{ data = @{ type = "agent-pools"; id = $AgentPoolId } }
+                }
+            }
+        }
+        'oidc-configuration' = @{
+            data = @{
+                type          = "$OidcConfigurationType-oidc-configurations"
+                attributes    = $OidcConfiguration
+                relationships = @{ organization = $organizationData }
+            }
         }
     } | ConvertTo-Json -Depth 10
 

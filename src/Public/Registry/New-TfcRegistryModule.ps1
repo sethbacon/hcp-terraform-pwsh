@@ -41,7 +41,7 @@ function New-TfcRegistryModule {
     } | ConvertTo-Json -Depth 10
 
     Write-Verbose "Creating registry module from VCS: $VcsRepoIdentifier"
-    if ($PSCmdlet.ShouldProcess("Organization: $Organization", "Create registry module: $Name")) {
-        return Invoke-TfcApi -Uri "/organizations/$Organization/registry-modules" -Method POST -Body $body
+    if ($PSCmdlet.ShouldProcess("Organization: $Organization", "Create registry module: $VcsRepoIdentifier")) {
+        return Invoke-TfcApi -Uri "/organizations/$Organization/registry-modules/vcs" -Method POST -Body $body
     }
 }

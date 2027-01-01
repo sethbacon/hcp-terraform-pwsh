@@ -19,6 +19,6 @@ function Grant-TfcAdminPrivilege {
 
     if ($PSCmdlet.ShouldProcess("User: $UserId", "Grant admin privileges")) {
         Write-Verbose "Granting admin privileges to user: $UserId"
-        return Invoke-TfcApi -Uri "/admin/users/$UserId/actions/grant-admin" -Method POST
+        return Invoke-TfcApi -Uri "/admin/users/$UserId/actions/grant_admin" -Method POST
     }
 }

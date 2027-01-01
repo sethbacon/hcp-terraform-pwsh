@@ -31,9 +31,13 @@ Describe 'Find-TfcRegistryProvider' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'searches in the registry of the organization' {
+            Find-TfcRegistryProvider -OrganizationName 'my-org' -Query 'v pc'
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -clike '/organizations/my-org/registry-providers`?q=v%20pc&*' }
+        }
+
+        It 'needs an organization, because the API has no search without one' {
+            (Get-Command Find-TfcRegistryProvider).Parameters['OrganizationName'].Attributes.Mandatory | Should -BeTrue
         }
     }
 }

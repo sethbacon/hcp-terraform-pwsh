@@ -31,9 +31,13 @@ Describe 'Update-TfcProjectTeamAccess' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should send the custom permissions in workspace-access' {
+            Update-TfcProjectTeamAccess -TeamProjectId 'tprj-1' -Access 'custom' -RunsAccess 'plan' -WorkspaceLockingAccess $false -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $attributes = ($Body | ConvertFrom-Json).data.attributes
+                $attributes.access -eq 'custom' -and $attributes.'workspace-access'.runs -eq 'plan' -and $attributes.'workspace-access'.locking -eq $false
+            }
         }
     }
 }

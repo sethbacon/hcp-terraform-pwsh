@@ -35,8 +35,8 @@ function New-TfcGPGKey {
         data = @{
             type       = "gpg-keys"
             attributes = @{
-                namespace   = $Namespace
-                ascii_armor = $AsciiArmor
+                namespace     = $Namespace
+                'ascii-armor' = $AsciiArmor
             }
         }
     } | ConvertTo-Json -Depth 5

@@ -73,7 +73,7 @@ function New-TfcRegistryProviderPlatform {
         } | ConvertTo-Json -Depth 10
 
         if ($PSCmdlet.ShouldProcess("Provider: $Namespace/$Name v$Version", "Create platform $Os/$Arch")) {
-            $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/$Version/platforms"
+            $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/versions/$Version/platforms"
             Write-Verbose "Creating provider platform: $Os/$Arch"
             return Invoke-TfcApi -Uri $uri -Method POST -Body $body
         }

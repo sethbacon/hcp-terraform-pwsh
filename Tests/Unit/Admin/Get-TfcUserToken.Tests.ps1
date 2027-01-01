@@ -31,9 +31,10 @@ Describe 'Get-TfcUserToken' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'asks for the tokens by the ID of the current user, because the API does not know "current"' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith { @{ data = @{ id = 'user-1' } } }
+            Get-TfcUserToken
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -ceq '/users/user-1/authentication-tokens' }
         }
     }
 }

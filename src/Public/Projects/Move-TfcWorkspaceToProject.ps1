@@ -33,7 +33,7 @@ function Move-TfcWorkspaceToProject {
     }
 
     $body = @{
-        data = $workspaceData
+        data = @($workspaceData)
     } | ConvertTo-Json -Depth 10
 
     if ($PSCmdlet.ShouldProcess("Project '$ProjectId'", "Move $($WorkspaceIds.Count) workspace(s)")) {

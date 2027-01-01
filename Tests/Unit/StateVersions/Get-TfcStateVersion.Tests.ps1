@@ -31,9 +31,16 @@ Describe 'Get-TfcStateVersion' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should list the state versions by the names of the workspace and the organization' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
+                return @{ data = @{ attributes = @{ name = 'web' }; relationships = @{ organization = @{ data = @{ id = 'test-org' } } } } }
+            }
+
+            Get-TfcStateVersion -WorkspaceId 'ws-abcdefghijklmnop'
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -like '/state-versions?filter%5Bworkspace%5D%5Bname%5D=web&filter%5Borganization%5D%5Bname%5D=test-org&*'
+            }
         }
     }
 }

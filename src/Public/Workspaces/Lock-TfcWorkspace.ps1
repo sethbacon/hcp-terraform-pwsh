@@ -32,5 +32,6 @@ function Lock-TfcWorkspace {
     } | ConvertTo-Json
 
     Write-Verbose "Locking workspace '$Name' in organization '$Organization'"
-    return Invoke-TfcApi -Uri "/organizations/$Organization/workspaces/$Name/actions/lock" -Method POST -Body $body
+    $workspace = Get-TfcWorkspace -Organization $Organization -Name $Name
+    return Invoke-TfcApi -Uri "/workspaces/$($workspace.data.id)/actions/lock" -Method POST -Body $body
 }

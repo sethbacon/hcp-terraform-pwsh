@@ -31,6 +31,11 @@ Describe 'Set-TfcProjectTagBinding' {
                 $Uri -eq '/projects/prj-abc123/tag-bindings' -and $Method -eq 'PATCH'
             }
         }
+
+        It 'sends a single tag as a list' {
+            Set-TfcProjectTagBinding -ProjectId 'prj-abc123' -TagBindings @{ key = 'env'; value = 'prod' } -Confirm:$false
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { ($Body | ConvertFrom-Json -NoEnumerate).data -is [array] }
+        }
     }
 
     Context 'ShouldProcess' {

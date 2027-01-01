@@ -8,7 +8,7 @@
 .PARAMETER WorkspaceName
     The name of the workspace
 .PARAMETER Include
-    Optional array of relationships to include (current-run, outputs, remote-state-consumers, etc.)
+    Optional array of relationships to include (current-run, outputs, readme, etc.)
 .EXAMPLE
     Show-TfcWorkspace -Organization "my-org" -WorkspaceName "my-workspace"
 .EXAMPLE
@@ -26,7 +26,7 @@ function Show-TfcWorkspace {
         [string]$WorkspaceName,
 
         [Parameter(Mandatory = $false)]
-        [ValidateSet('organization', 'current-run', 'latest-run', 'outputs', 'remote-state-consumers', 'current-state-version', 'current-configuration-version', 'agent-pool', 'readme')]
+        [ValidateSet('organization', 'current-run', 'latest-run', 'outputs', 'current-state-version', 'current-configuration-version', 'agent-pool', 'readme')]
         [string[]]$Include
     )
 

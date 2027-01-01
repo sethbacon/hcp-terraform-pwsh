@@ -18,5 +18,5 @@ function Get-TfcHYOKKeyVersionRefresh {
     )
 
     Write-Verbose "Refreshing HYOK key versions for configuration: $ConfigurationId"
-    return Invoke-TfcApi -Uri "/hyok-configurations/$ConfigurationId/key-versions?refresh"
+    return Invoke-TfcApi -Uri "/hyok-configurations/$ConfigurationId/hyok-customer-key-versions?refresh=true"
 }

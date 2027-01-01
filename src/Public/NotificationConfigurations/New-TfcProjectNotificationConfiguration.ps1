@@ -69,7 +69,6 @@ function New-TfcProjectNotificationConfiguration {
     if ($Url) { $attributes['url'] = $Url }
     if ($Triggers) { $attributes['triggers'] = $Triggers }
     if ($EmailAddresses) { $attributes['email-addresses'] = $EmailAddresses }
-    if ($EmailUserIds) { $attributes['email-user-ids'] = $EmailUserIds }
     if ($Token) { $attributes['token'] = $Token }
 
     $body = @{
@@ -77,10 +76,17 @@ function New-TfcProjectNotificationConfiguration {
             type = 'notification-configurations'
             attributes = $attributes
         }
-    } | ConvertTo-Json -Depth 10
+    }
+    if ($EmailUserIds) {
+        $body.data['relationships'] = @{
+            users = @{
+                data = @($EmailUserIds | ForEach-Object { @{ type = 'users'; id = $_ } })
+            }
+        }
+    }
 
     Write-Verbose "Creating project notification '$Name' for project: $ProjectId"
     if ($PSCmdlet.ShouldProcess("Project: $ProjectId", "Create notification: $Name")) {
-        return Invoke-TfcApi -Uri "/projects/$ProjectId/notification-configurations" -Method POST -Body $body
+        return Invoke-TfcApi -Uri "/projects/$ProjectId/notification-configurations" -Method POST -Body ($body | ConvertTo-Json -Depth 10)
     }
 }

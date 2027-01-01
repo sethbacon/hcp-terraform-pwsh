@@ -17,5 +17,5 @@ function Get-TfcGitHubAppInstallationDetails {
 
     Initialize-TfcConnection
     Write-Verbose "Getting detailed information for GitHub App installation: $InstallationId"
-    return Invoke-TfcApi -Uri "/github-app-installations/$InstallationId" -Method GET
+    return Invoke-TfcApi -Uri "/github-app/installation/$InstallationId" -Method GET
 }

@@ -31,9 +31,14 @@ Describe 'Get-TfcPolicyCheck' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'returns data for an answer that PowerShell leaves as text, because a name in it is empty' {
+            Mock Invoke-RestMethod -ModuleName TerraformCloud {
+                '{"data":[{"id":"polchk-1","attributes":{"status":"soft_failed","result":{"sentinel":{"data":{"":{"policies":[]}}}}}}]}'
+            }
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith (& (Get-Module TerraformCloud) { ${function:Invoke-TfcApi} })
+            $check = (Get-TfcPolicyCheck -RunId 'run-1').data[0]
+            $check.id | Should -Be 'polchk-1'
+            $check.attributes.status | Should -Be 'soft_failed'
         }
     }
 }

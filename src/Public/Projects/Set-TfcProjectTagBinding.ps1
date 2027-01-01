@@ -24,7 +24,7 @@ function Set-TfcProjectTagBinding {
 
     Initialize-TfcConnection
 
-    $tagBindingData = $TagBindings | ForEach-Object {
+    $tagBindingData = @($TagBindings | ForEach-Object {
         @{
             type = "tag-bindings"
             attributes = @{
@@ -32,7 +32,7 @@ function Set-TfcProjectTagBinding {
                 value = $_.value
             }
         }
-    }
+    })
 
     $body = @{
         data = $tagBindingData

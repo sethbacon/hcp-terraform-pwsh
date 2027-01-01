@@ -37,7 +37,7 @@ function Get-TfcPolicy {
     $uri = "/organizations/$OrganizationName/policies"
 
     if ($AllPages) {
-        return Get-AllPages -Uri $uri
+        return Invoke-TfcApi -Uri $uri -AllPages
     }
 
     return Invoke-TfcApi -Uri $uri

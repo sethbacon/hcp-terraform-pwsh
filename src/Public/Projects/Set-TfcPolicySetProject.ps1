@@ -32,7 +32,7 @@ function Set-TfcPolicySetProject {
     }
 
     $body = @{
-        data = $relationships
+        data = @($relationships)
     } | ConvertTo-Json -Depth 10
 
     if ($PSCmdlet.ShouldProcess("Policy Set '$PolicySetId'", "Set projects")) {

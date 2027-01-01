@@ -35,9 +35,18 @@ Describe 'Get-TfcCurrentStateVersion' {
     }
 
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should download the state with the token of the connection' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud {
+                return @{ data = @{ attributes = @{ 'hosted-state-download-url' = 'https://archivist.terraform.io/v1/object/abc' } } }
+            }
+            Mock Invoke-WebRequest -ModuleName TerraformCloud { }
+
+            Get-TfcCurrentStateVersion -WorkspaceId 'ws-abc123def456ghi7' -OutputPath './terraform.tfstate'
+
+            Should -Invoke Invoke-WebRequest -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq 'https://archivist.terraform.io/v1/object/abc' -and $OutFile -eq './terraform.tfstate' -and
+                [System.Net.NetworkCredential]::new('', $Token).Password -eq 'test-token-12345'
+            }
         }
     }
 }

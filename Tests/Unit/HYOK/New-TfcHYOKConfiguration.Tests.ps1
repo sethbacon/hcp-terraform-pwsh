@@ -33,23 +33,27 @@ Describe 'New-TfcHYOKConfiguration' {
 
     Context 'API Interaction' {
         It 'Should call correct API endpoint with POST' {
-            New-TfcHYOKConfiguration -Organization 'test-org' -Name 'test-config' -KeyProviderId 'kp-123' -KeyName 'my-key' -Confirm:$false
+            New-TfcHYOKConfiguration -Organization 'test-org' -Name 'test-config' -KekId 'my-key' -AgentPoolId 'apool-123' -OidcConfigurationId 'voidc-123' -OidcConfigurationType 'vault' -Confirm:$false
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/organizations/test-org/hyok-configurations' -and $Method -eq 'POST'
+                $data = ($Body | ConvertFrom-Json).data
+                $Uri -eq '/organizations/test-org/hyok-configurations' -and $Method -eq 'POST' -and
+                $data.attributes.'kek-id' -eq 'my-key' -and
+                $data.relationships.'agent-pool'.data.id -eq 'apool-123' -and
+                $data.relationships.'oidc-configuration'.data.type -eq 'vault-oidc-configurations'
             }
         }
     }
 
     Context 'ShouldProcess' {
         It 'Should not call API when WhatIf is specified' {
-            New-TfcHYOKConfiguration -Organization 'test-org' -Name 'test-config' -KeyProviderId 'kp-123' -KeyName 'my-key' -WhatIf
+            New-TfcHYOKConfiguration -Organization 'test-org' -Name 'test-config' -KekId 'my-key' -AgentPoolId 'apool-123' -OidcConfigurationId 'voidc-123' -OidcConfigurationType 'vault' -WhatIf
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
         }
     }
 
     Context 'Verbose Output' {
         It 'Should write verbose message' {
-            $verboseOutput = New-TfcHYOKConfiguration -Organization 'test-org' -Name 'test-config' -KeyProviderId 'kp-123' -KeyName 'my-key' -Confirm:$false -Verbose 4>&1
+            $verboseOutput = New-TfcHYOKConfiguration -Organization 'test-org' -Name 'test-config' -KekId 'my-key' -AgentPoolId 'apool-123' -OidcConfigurationId 'voidc-123' -OidcConfigurationType 'vault' -Confirm:$false -Verbose 4>&1
             $verboseOutput | Should -Not -BeNullOrEmpty
         }
     }

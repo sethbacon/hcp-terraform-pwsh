@@ -21,7 +21,7 @@ Describe 'Confirm-TfcNoCodeWorkspaceUpgrade' {
         It 'Should call correct API endpoint with POST' {
             Confirm-TfcNoCodeWorkspaceUpgrade -NoCodeModuleId 'nocode-abc123' -WorkspaceId 'ws-abc123' -UpgradeId 'upgrade-abc123' -Confirm:$false
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/no-code-modules/nocode-abc123/workspaces/ws-abc123/upgrade/upgrade-abc123/confirm' -and $Method -eq 'POST'
+                $Uri -eq '/no-code-modules/nocode-abc123/workspaces/ws-abc123/upgrade/upgrade-abc123' -and $Method -eq 'POST'
             }
         }
     }

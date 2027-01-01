@@ -31,9 +31,24 @@ Describe 'Get-TfcProject' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should return the project with exactly this name' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
+                return @{ data = @(
+                        [pscustomobject]@{ id = 'prj-1'; attributes = @{ name = 'web frontend' } }
+                        [pscustomobject]@{ id = 'prj-2'; attributes = @{ name = 'web' } }
+                    )
+                }
+            }
+
+            (Get-TfcProject -Organization 'test-org' -Name 'web').data.id | Should -Be 'prj-2'
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -eq '/organizations/test-org/projects?filter%5Bnames%5D=web' }
+        }
+
+        It 'Should fail for a name that does not exist' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith { return @{ data = @() } }
+
+            { Get-TfcProject -Organization 'test-org' -Name 'web' } | Should -Throw "*'web' not found*"
         }
     }
 }

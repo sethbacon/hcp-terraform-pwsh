@@ -19,6 +19,6 @@ function Disable-TfcUserTwoFactor {
 
     if ($PSCmdlet.ShouldProcess("User: $UserId", "Disable two-factor authentication")) {
         Write-Verbose "Disabling two-factor authentication for user: $UserId"
-        return Invoke-TfcApi -Uri "/admin/users/$UserId/actions/disable-two-factor" -Method POST
+        return Invoke-TfcApi -Uri "/admin/users/$UserId/actions/disable_two_factor" -Method POST
     }
 }

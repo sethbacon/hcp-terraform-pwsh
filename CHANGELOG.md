@@ -5,6 +5,14 @@ All notable changes to the TerraformCloud PowerShell module will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2](https://github.com/sethbacon/hcp-terraform-pwsh/compare/v1.5.1...v1.5.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* call the endpoints that HCP Terraform has ([#78](https://github.com/sethbacon/hcp-terraform-pwsh/issues/78)) ([4a581a8](https://github.com/sethbacon/hcp-terraform-pwsh/commit/4a581a89ff811f88ecdb4df7b41e9b698001e145))
+* show the help of every function ([#80](https://github.com/sethbacon/hcp-terraform-pwsh/issues/80)) ([719bfd0](https://github.com/sethbacon/hcp-terraform-pwsh/commit/719bfd07d36e99f364358ed983bbda2db5f5d314))
+
 ## [1.5.1](https://github.com/sethbacon/hcp-terraform-pwsh/compare/v1.5.0...v1.5.1) (2026-10-22)
 
 

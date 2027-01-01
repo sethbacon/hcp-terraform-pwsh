@@ -40,8 +40,9 @@ Describe 'Set-TfcWorkspaceSSHKey' {
             Set-TfcWorkspaceSSHKey -Organization 'test-org' -WorkspaceName 'web' @arguments -Confirm:$false
 
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                if ($Uri -ne '/workspaces/ws-1/relationships/ssh-key') { return $false }
                 $attributes = ($Body | ConvertFrom-Json -AsHashtable).data.attributes
-                $Uri -eq '/workspaces/ws-1/relationships/ssh-key' -and $attributes.ContainsKey('id') -and $attributes.id -eq $id
+                $attributes.ContainsKey('id') -and $attributes.id -eq $id
             }
         }
     }

@@ -79,10 +79,6 @@ BeforeAll {
         return '^' + [regex]::Escape($Name).Replace('\{}', '(?:(?:x|ws-)[\w.:-]*|private|public|organizations)') + '$'
     }
 
-    function Test-Listed([string]$Problem, [string]$Entry) {
-        return $Problem.StartsWith($Entry) -or $Problem -cmatch (ConvertTo-Pattern $Entry).TrimEnd('$')
-    }
-
     function Compare-Body($Endpoint, [string]$Body) {
         $expected = $Endpoint.details
         if (-not $expected -or -not $expected.ContainsKey('keys') -or -not $Body) { return }
@@ -195,12 +191,7 @@ AfterAll {
 
 Describe 'Requests match the HCP Terraform API' {
     It '<_>' -ForEach $functions {
-        $allowed = @($contract.Unresolved[$_] | Where-Object { $_ })
-        $unexpected = @($problems[$_] | Where-Object { $_ } | Where-Object {
-                $problem = $_
-                -not ($allowed | Where-Object { Test-Listed $problem $_ })
-            })
-        $unexpected | Should -BeNullOrEmpty
+        $problems[$_] | Should -BeNullOrEmpty
     }
 }
 
@@ -217,14 +208,5 @@ Describe 'The contract data is up to date' {
     It 'every endpoint in NotInSpec is used and is missing from the specification' {
         $used = @($matched.Values.name)
         @($contract.NotInSpec.Keys | Where-Object { $_ -cnotin $used -or $spec.endpoints.ContainsKey($_) }) | Should -BeNullOrEmpty
-    }
-
-    It 'every problem in Unresolved still exists' {
-        $solved = foreach ($name in $contract.Unresolved.Keys) {
-            foreach ($entry in $contract.Unresolved[$name]) {
-                if (-not ($problems[$name] | Where-Object { Test-Listed $_ $entry })) { "${name}: $entry" }
-            }
-        }
-        $solved | Should -BeNullOrEmpty -Because 'an entry must go when the function no longer sends the request'
     }
 }

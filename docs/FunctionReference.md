@@ -1,8 +1,50 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-Generated on: 2026-03-01
+This document describes the 346 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
-This document contains reference documentation for all 358 public functions in the HCP Terraform PowerShell module.
+---
+
+## Add-TfcIPAllowListAgentPool
+
+**Synopsis:** Associates agent pools with an IP allowlist
+
+**Description:** Adds one or more agent pools to an IP allowlist so that the allowlist enforces access for those pools
+
+**Parameters:**
+
+- **IPAllowListId** (string): The IP allowlist (CIDR range list) ID
+- **AgentPoolId** (string[]): Array of agent pool IDs to associate
+
+**Examples:**
+
+```powershell
+Add-TfcIPAllowListAgentPool -IPAllowListId "ial-abc123" -AgentPoolId @("apool-xyz789")
+```
+
+---
+
+## Add-TfcIPAllowListRange
+
+**Synopsis:** Adds CIDR ranges to an IP allowlist
+
+**Description:** Adds one or more CIDR ranges to an existing IP allowlist, one request per range
+
+**Parameters:**
+
+- **IPAllowListId** (string): The ID of the IP allowlist
+- **CidrRange** (string[]): One or more IPv4 CIDR ranges to add
+- **Description** (string): Optional description of the ranges
+- **Enabled** (bool): Whether the ranges are enforced (default: true)
+
+**Examples:**
+
+```powershell
+Add-TfcIPAllowListRange -IPAllowListId "crl-abc123" -CidrRange "192.168.1.0/24" -Description "Office network"
+```
+
+```powershell
+Add-TfcIPAllowListRange -IPAllowListId "crl-abc123" -CidrRange @("192.168.1.0/24", "10.0.0.0/8")
+```
 
 ---
 
@@ -158,21 +200,38 @@ Add-TfcWorkspaceTeamAccess -WorkspaceId "ws-123" -TeamId "team-abc" -Access "cus
 
 ---
 
-## Approve-TfcChangeRequest
+## Approve-TfcStackDeploymentGroupPlans
 
-**Synopsis:** Approve a change request
+**Synopsis:** Approves all plans in a stack deployment group
 
-**Description:** Approves a change request to allow it to proceed
+**Description:** Approves all pending plans for the deployments in a deployment group
 
 **Parameters:**
 
-- **ChangeRequestId** (string): The ID of the change request (format: chreq-xxxxx)
-- **Comment** (string): Optional comment for the approval
+- **StackDeploymentGroupId** (string): The deployment group ID
 
 **Examples:**
 
 ```powershell
-Approve-TfcChangeRequest -ChangeRequestId chreq-abc123 -Comment "Approved by team lead"
+Approve-TfcStackDeploymentGroupPlans -StackDeploymentGroupId "sdg-abc123"
+```
+
+---
+
+## Approve-TfcStackDeploymentRunPlans
+
+**Synopsis:** Approves all plans in a stack deployment run
+
+**Description:** Approves all pending plans for a stack deployment run
+
+**Parameters:**
+
+- **StackDeploymentRunId** (string): The deployment run ID
+
+**Examples:**
+
+```powershell
+Approve-TfcStackDeploymentRunPlans -StackDeploymentRunId "sdr-abc123"
 ```
 
 ---
@@ -212,25 +271,6 @@ Confirm-TfcNoCodeWorkspaceUpgrade -NoCodeModuleId "ncm-abc123" -WorkspaceId "ws-
 
 ```powershell
 Confirm-TfcRun -RunId "run-123" -Comment "Approved by admin"
-```
-
----
-
-## Deny-TfcChangeRequest
-
-**Synopsis:** Reject a change request
-
-**Description:** Rejects a change request to prevent it from proceeding
-
-**Parameters:**
-
-- **ChangeRequestId** (string): The ID of the change request (format: chreq-xxxxx)
-- **Comment** (string): Optional comment for the rejection
-
-**Examples:**
-
-```powershell
-Deny-TfcChangeRequest -ChangeRequestId chreq-abc123 -Comment "Does not meet security requirements"
 ```
 
 ---
@@ -393,20 +433,6 @@ Find-TfcWorkspace -ListOrganizations
 
 ```powershell
 Get-TfcAccount
-```
-
----
-
-## Get-TfcAdminSettings
-
-**Synopsis:** Get admin organization settings
-
-**Description:** Retrieves administrative settings for Terraform Cloud (requires admin access)
-
-**Examples:**
-
-```powershell
-Get-TfcAdminSettings
 ```
 
 ---
@@ -687,7 +713,8 @@ Get-TfcAssessmentResultLog -AssessmentResultId "asmtresult-abc123"
 
 **Synopsis:** Gets audit trail events
 
-**Description:** Retrieves the audit trail events of the organization that the token belongs to. HCP Terraform only accepts an organization token or an audit trail token here, not a user or team token.
+**Description:** Retrieves the audit trail events of the organization that the token belongs to.
+HCP Terraform only accepts an organization token or an audit trail token here, not a user or team token.
 
 **Parameters:**
 
@@ -698,24 +725,6 @@ Get-TfcAssessmentResultLog -AssessmentResultId "asmtresult-abc123"
 
 ```powershell
 Get-TfcAuditTrail -Since (Get-Date).AddDays(-1) -AllPages
-```
-
----
-
-## Get-TfcAuditTrailToken
-
-**Synopsis:** Gets audit trail tokens
-
-**Description:** Retrieves all audit trail tokens for an organization (admin only)
-
-**Parameters:**
-
-- **Organization** (string): The name of the organization
-
-**Examples:**
-
-```powershell
-Get-TfcAuditTrailToken -Organization "my-org"
 ```
 
 ---
@@ -734,24 +743,6 @@ Get-TfcAuditTrailToken -Organization "my-org"
 
 ```powershell
 Get-TfcChangeRequest -WorkspaceId ws-abc123
-```
-
----
-
-## Get-TfcChangeRequestComment
-
-**Synopsis:** Lists comments on a change request
-
-**Description:** Retrieves comments for a specific change request
-
-**Parameters:**
-
-- **ChangeRequestId** (string): The change request ID
-
-**Examples:**
-
-```powershell
-Get-TfcChangeRequestComment -ChangeRequestId "cr-abc123"
 ```
 
 ---
@@ -868,24 +859,6 @@ Get-TfcCostEstimate -RunId "run-abc123"
 
 ---
 
-## Get-TfcCostEstimateLog
-
-**Synopsis:** Download cost estimate logs
-
-**Description:** Downloads the logs for a cost estimate
-
-**Parameters:**
-
-- **CostEstimateId** (string): The ID of the cost estimate (format: ce-xxxxx)
-
-**Examples:**
-
-```powershell
-Get-TfcCostEstimateLog -CostEstimateId ce-abc123
-```
-
----
-
 ## Get-TfcCurrentStateVersion
 
 **Synopsis:** Gets the current state version for a workspace
@@ -980,24 +953,6 @@ Get-TfcDriftStatus -WorkspaceId "ws-123"
 
 ```powershell
 Get-TfcFeatureSet
-```
-
----
-
-## Get-TfcFeatureSetDetails
-
-**Synopsis:** Get detailed feature set information
-
-**Description:** Retrieves detailed information about a specific feature set
-
-**Parameters:**
-
-- **FeatureSetId** (string): The ID of the feature set (format: fs-xxxxx)
-
-**Examples:**
-
-```powershell
-Get-TfcFeatureSetDetails -FeatureSetId fs-abc123
 ```
 
 ---
@@ -1120,7 +1075,8 @@ Get-TfcGroupMemberRoleDetails -ResourceType "organizations" -ResourceId "org-abc
 
 **Synopsis:** Lists HYOK configurations for an organization
 
-**Description:** Retrieves Hold Your Own Key (HYOK) configurations for the specified organization. Supports pagination and retrieving all pages of results.
+**Description:** Retrieves Hold Your Own Key (HYOK) configurations for the specified organization.
+Supports pagination and retrieving all pages of results.
 
 **Parameters:**
 
@@ -1256,25 +1212,78 @@ Get-TfcInvoice -OrganizationName my-org
 
 ---
 
-## Get-TfcInvoiceDetails
+## Get-TfcIPAllowList
 
-**Synopsis:** Gets invoice details
+**Synopsis:** Lists IP allowlists for an organization
 
-**Description:** Retrieves invoice details for an organization (admin only)
+**Description:** Retrieves CIDR range lists (IP allowlists) for an organization
 
 **Parameters:**
 
-- **Organization** (string): The name of the organization
-- **InvoiceId** (string): Optional specific invoice ID to retrieve
+- **Organization** (string): The organization name
+- **Query** (string): Optional search query to filter allowlists by name
+- **PageNumber** (int): The page number (default: 1)
+- **PageSize** (int): Number of items per page (default: 20)
+- **AllPages** (switch): Return all pages of results
 
 **Examples:**
 
 ```powershell
-Get-TfcInvoiceDetails -Organization "my-org"
+Get-TfcIPAllowList -Organization "my-org"
 ```
 
+---
+
+## Get-TfcIPAllowListDetails
+
+**Synopsis:** Gets details for a specific IP allowlist
+
+**Description:** Retrieves an IP allowlist by ID, including its CIDR ranges and agent pool associations
+
+**Parameters:**
+
+- **IPAllowListId** (string): The IP allowlist (CIDR range list) ID
+
+**Examples:**
+
 ```powershell
-Get-TfcInvoiceDetails -Organization "my-org" -InvoiceId "inv-123"
+Get-TfcIPAllowListDetails -IPAllowListId "ial-abc123"
+```
+
+---
+
+## Get-TfcIPAllowListRange
+
+**Synopsis:** Lists CIDR ranges associated with an IP allowlist
+
+**Description:** Retrieves all CIDR ranges that belong to a given IP allowlist
+
+**Parameters:**
+
+- **IPAllowListId** (string): The IP allowlist (CIDR range list) ID
+
+**Examples:**
+
+```powershell
+Get-TfcIPAllowListRange -IPAllowListId "ial-abc123"
+```
+
+---
+
+## Get-TfcIPAllowListRangeDetails
+
+**Synopsis:** Gets details for a specific CIDR range
+
+**Description:** Retrieves a single CIDR range by ID
+
+**Parameters:**
+
+- **CidrRangeId** (string): The CIDR range ID
+
+**Examples:**
+
+```powershell
+Get-TfcIPAllowListRangeDetails -CidrRangeId "cidr-abc123"
 ```
 
 ---
@@ -1404,24 +1413,6 @@ Get-TfcOAuthClientDetails -OAuthClientId "oc-123"
 
 ```powershell
 Get-TfcOAuthClientDetails -OAuthClientId "oc-123" -Include "oauth_tokens,projects"
-```
-
----
-
-## Get-TfcOAuthClientOrganization
-
-**Synopsis:** Gets OAuth client organizations
-
-**Description:** Retrieves the organization associated with an OAuth client
-
-**Parameters:**
-
-- **OAuthClientId** (string): The ID of the OAuth client to get organization for
-
-**Examples:**
-
-```powershell
-Get-TfcOAuthClientOrganization -OAuthClientId "oc-123"
 ```
 
 ---
@@ -1608,14 +1599,14 @@ Get-TfcOrganizationSubscription -Organization "my-org"
 
 ## Get-TfcOrganizationTag
 
-**Synopsis:** Gets organization tags
+**Synopsis:** Lists the tags of an organization
 
-**Description:** Retrieves tags for an organization. Can list all tags or get a specific tag by ID.
+**Description:** Retrieves the tags that exist in an organization. Each one has its ID, its name and the number of workspaces that use it.
 
 **Parameters:**
 
 - **OrganizationName** (string): The organization name
-- **TagId** (string): Optional tag ID to get a specific tag
+- **AllPages** (switch): Retrieve all pages of results. Without it, HCP Terraform returns the first 20 tags.
 
 **Examples:**
 
@@ -1624,7 +1615,7 @@ Get-TfcOrganizationTag -OrganizationName "my-org"
 ```
 
 ```powershell
-Get-TfcOrganizationTag -OrganizationName "my-org" -TagId "tag-abc123"
+(Get-TfcOrganizationTag -OrganizationName "my-org" -AllPages).data | Where-Object { $_.attributes.name -eq "production" }
 ```
 
 ---
@@ -1782,29 +1773,6 @@ Get-TfcPolicyContent -PolicyId "pol-123"
 
 ```powershell
 Get-TfcPolicyContent -PolicyId "pol-123" -OutputPath "./policy.sentinel"
-```
-
----
-
-## Get-TfcPolicyEvaluation
-
-**Synopsis:** Gets policy evaluation information
-
-**Description:** Retrieves policy evaluation details for a run in Terraform Cloud
-
-**Parameters:**
-
-- **RunId** (string): The ID of the run to get policy evaluations for
-- **PolicyEvaluationId** (string): Optional specific policy evaluation ID to retrieve
-
-**Examples:**
-
-```powershell
-Get-TfcPolicyEvaluation -RunId "run-123"
-```
-
-```powershell
-Get-TfcPolicyEvaluation -RunId "run-123" -PolicyEvaluationId "poleval-456"
 ```
 
 ---
@@ -1993,6 +1961,24 @@ Get-TfcProjectEffectiveTagBinding -ProjectId "prj-abc123"
 
 ---
 
+## Get-TfcProjectNotificationConfiguration
+
+**Synopsis:** Lists notification configurations for a project
+
+**Description:** Retrieves the notification configurations attached to a project
+
+**Parameters:**
+
+- **ProjectId** (string): The project ID
+
+**Examples:**
+
+```powershell
+Get-TfcProjectNotificationConfiguration -ProjectId "prj-abc123"
+```
+
+---
+
 ## Get-TfcProjectTagBinding
 
 **Synopsis:** Gets tag bindings for a project
@@ -2072,6 +2058,45 @@ Get-TfcProjectVariableSet -ProjectId "prj-abc123" -AllPages
 
 ---
 
+## Get-TfcQuery
+
+**Synopsis:** Lists query runs for a workspace
+
+**Description:** Retrieves the query runs that have been created against a workspace
+
+**Parameters:**
+
+- **WorkspaceId** (string): The workspace ID
+- **PageNumber** (int): The page number (default: 1)
+- **PageSize** (int): Number of items per page (default: 20)
+- **AllPages** (switch): Return all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcQuery -WorkspaceId "ws-abc123"
+```
+
+---
+
+## Get-TfcQueryDetails
+
+**Synopsis:** Gets details for a specific query run
+
+**Description:** Retrieves a single query run by ID, including its current status and results
+
+**Parameters:**
+
+- **QueryId** (string): The query run ID
+
+**Examples:**
+
+```powershell
+Get-TfcQueryDetails -QueryId "qry-abc123"
+```
+
+---
+
 ## Get-TfcRegistryModule
 
 **Synopsis:** Gets registry modules
@@ -2095,74 +2120,6 @@ Get-TfcRegistryModule -Organization "my-org"
 
 ```powershell
 Get-TfcRegistryModule -Organization "my-org" -Name "vpc" -Provider "aws"
-```
-
----
-
-## Get-TfcRegistryModuleDependencies
-
-**Synopsis:** Get registry module dependencies
-
-**Description:** Retrieves dependencies for a module version
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **RegistryName** (string): The registry name
-- **Namespace** (string): The namespace of the module
-- **Name** (string): The name of the module
-- **Provider** (string): The provider name
-- **Version** (string): The version string
-
-**Examples:**
-
-```powershell
-Get-TfcRegistryModuleDependencies -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "vpc" -Provider "aws" -Version "1.0.0"
-```
-
----
-
-## Get-TfcRegistryModuleDownloadUrl
-
-**Synopsis:** Get registry module download URL
-
-**Description:** Retrieves the download URL for a module version
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **RegistryName** (string): The registry name
-- **Namespace** (string): The namespace of the module
-- **Name** (string): The name of the module
-- **Provider** (string): The provider name
-- **Version** (string): The version string
-
-**Examples:**
-
-```powershell
-Get-TfcRegistryModuleDownloadUrl -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "vpc" -Provider "aws" -Version "1.0.0"
-```
-
----
-
-## Get-TfcRegistryModuleStats
-
-**Synopsis:** Get registry module statistics
-
-**Description:** Retrieves download statistics for a module
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **RegistryName** (string): The registry name
-- **Namespace** (string): The namespace of the module
-- **Name** (string): The name of the module
-- **Provider** (string): The provider name
-
-**Examples:**
-
-```powershell
-Get-TfcRegistryModuleStats -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "vpc" -Provider "aws"
 ```
 
 ---
@@ -2246,29 +2203,6 @@ Get-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -Prov
 
 ```powershell
 Get-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "vpc" -Provider "aws"
-```
-
----
-
-## Get-TfcRegistryModuleVersionDetails
-
-**Synopsis:** Get registry module version details
-
-**Description:** Retrieves detailed information about a specific module version
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **RegistryName** (string): The registry name
-- **Namespace** (string): The namespace of the module
-- **Name** (string): The name of the module
-- **Provider** (string): The provider name
-- **Version** (string): The version string (e.g., "1.0.0")
-
-**Examples:**
-
-```powershell
-Get-TfcRegistryModuleVersionDetails -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "vpc" -Provider "aws" -Version "1.0.0"
 ```
 
 ---
@@ -2360,42 +2294,6 @@ Get-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "private
 
 ```powershell
 Get-TfcRegistryProviderVersionDetails -OrganizationName "my-org" -RegistryName "private" -Namespace "hashicorp" -Name "aws" -Version "5.0.0"
-```
-
----
-
-## Get-TfcRegistrySettings
-
-**Synopsis:** Get registry settings for an organization
-
-**Description:** Retrieves private registry settings for an organization
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-
-**Examples:**
-
-```powershell
-Get-TfcRegistrySettings -OrganizationName my-org
-```
-
----
-
-## Get-TfcRegistryWebhook
-
-**Synopsis:** List registry webhooks
-
-**Description:** Retrieves registry webhooks for an organization
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-
-**Examples:**
-
-```powershell
-Get-TfcRegistryWebhook -OrganizationName "my-org"
 ```
 
 ---
@@ -2530,24 +2428,6 @@ Get-TfcRunTaskDetails -TaskId "task-abc123"
 
 ---
 
-## Get-TfcRunTaskResult
-
-**Synopsis:** Get run task results for a run
-
-**Description:** Retrieves the results of run tasks that were executed for a specific run
-
-**Parameters:**
-
-- **RunId** (string): The ID of the run (format: run-xxxxx)
-
-**Examples:**
-
-```powershell
-Get-TfcRunTaskResult -RunId run-abc123
-```
-
----
-
 ## Get-TfcRunTaskResultDetails
 
 **Synopsis:** Get detailed run task result information
@@ -2608,24 +2488,6 @@ Get-TfcRunTrigger -WorkspaceId "ws-123" -Type outbound
 
 ---
 
-## Get-TfcSAMLSettings
-
-**Synopsis:** List SAML settings for an organization
-
-**Description:** Retrieves SAML SSO configuration for an organization (requires admin access)
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-
-**Examples:**
-
-```powershell
-Get-TfcSAMLSettings -OrganizationName my-org
-```
-
----
-
 ## Get-TfcSSHKey
 
 **Synopsis:** Gets SSH keys for an organization
@@ -2669,6 +2531,25 @@ Get-TfcStack -OrganizationName "my-org" -AllPages
 
 ---
 
+## Get-TfcStackApproval
+
+**Synopsis:** Gets details for a stack approval
+
+**Description:** Retrieves an approval record by ID. Approvals gate stack deployments that
+require manual sign-off before applying.
+
+**Parameters:**
+
+- **StackApprovalId** (string): The stack approval ID
+
+**Examples:**
+
+```powershell
+Get-TfcStackApproval -StackApprovalId "sa-abc123"
+```
+
+---
+
 ## Get-TfcStackConfiguration
 
 **Synopsis:** Get stack configurations
@@ -2683,6 +2564,42 @@ Get-TfcStack -OrganizationName "my-org" -AllPages
 
 ```powershell
 Get-TfcStackConfiguration -StackId "stack-123"
+```
+
+---
+
+## Get-TfcStackConfigurationDiagnostic
+
+**Synopsis:** Lists diagnostics for a stack configuration
+
+**Description:** Retrieves the diagnostic messages produced when parsing/validating a stack configuration
+
+**Parameters:**
+
+- **StackConfigurationId** (string): The stack configuration ID
+
+**Examples:**
+
+```powershell
+Get-TfcStackConfigurationDiagnostic -StackConfigurationId "stackcfg-abc123"
+```
+
+---
+
+## Get-TfcStackConfigurationUploadUrl
+
+**Synopsis:** Gets the upload URL for a stack configuration
+
+**Description:** Retrieves the URL used to upload the source bundle for a stack configuration
+
+**Parameters:**
+
+- **StackConfigurationId** (string): The stack configuration ID
+
+**Examples:**
+
+```powershell
+Get-TfcStackConfigurationUploadUrl -StackConfigurationId "stackcfg-abc123"
 ```
 
 ---
@@ -2708,43 +2625,160 @@ Get-TfcStackDeployment -StackId "stack-123"
 
 ---
 
-## Get-TfcStackDeploymentDetails
+## Get-TfcStackDeploymentGroup
 
-**Synopsis:** Get stack deployment details
+**Synopsis:** Lists deployment groups for a stack configuration
 
-**Description:** Retrieves detailed information about a specific stack deployment
+**Description:** Retrieves the deployment groups associated with a stack configuration. A
+deployment group ties one or more deployments together for coordinated execution.
 
 **Parameters:**
 
-- **DeploymentId** (string): The ID of the deployment
+- **StackConfigurationId** (string): The stack configuration ID
+- **Name** (string): Optional deployment group name to retrieve a specific group by name
 
 **Examples:**
 
 ```powershell
-Get-TfcStackDeploymentDetails -DeploymentId "sd-123"
+Get-TfcStackDeploymentGroup -StackConfigurationId "stackcfg-abc123"
+```
+
+```powershell
+Get-TfcStackDeploymentGroup -StackConfigurationId "stackcfg-abc123" -Name "prod-group"
 ```
 
 ---
 
-## Get-TfcStackDeploymentLog
+## Get-TfcStackDeploymentGroupDetails
 
-**Synopsis:** Get stack deployment logs
+**Synopsis:** Gets details for a specific stack deployment group
 
-**Description:** Retrieves logs for a stack deployment
+**Description:** Retrieves a deployment group by ID
 
 **Parameters:**
 
-- **DeploymentId** (string): The ID of the deployment
-- **OutputPath** (string): Optional file path to save logs
+- **StackDeploymentGroupId** (string): The deployment group ID
 
 **Examples:**
 
 ```powershell
-Get-TfcStackDeploymentLog -DeploymentId "sd-123"
+Get-TfcStackDeploymentGroupDetails -StackDeploymentGroupId "sdg-abc123"
+```
+
+---
+
+## Get-TfcStackDeploymentRun
+
+**Synopsis:** Lists deployment runs for a stack deployment group or deployment
+
+**Description:** Retrieves deployment runs scoped either to a deployment group (-StackDeploymentGroupId)
+or to a specific deployment within a stack (-StackId + -DeploymentName).
+
+**Parameters:**
+
+- **StackDeploymentGroupId** (string): The deployment group ID
+- **StackId** (string): The stack ID (use with -DeploymentName)
+- **DeploymentName** (string): The deployment name (use with -StackId)
+
+**Examples:**
+
+```powershell
+Get-TfcStackDeploymentRun -StackDeploymentGroupId "sdg-abc123"
 ```
 
 ```powershell
-Get-TfcStackDeploymentLog -DeploymentId "sd-123" -OutputPath "./deployment.log"
+Get-TfcStackDeploymentRun -StackId "stack-abc123" -DeploymentName "production"
+```
+
+---
+
+## Get-TfcStackDeploymentRunDetails
+
+**Synopsis:** Gets details for a stack deployment run
+
+**Description:** Retrieves a single deployment run by ID
+
+**Parameters:**
+
+- **StackDeploymentRunId** (string): The deployment run ID
+
+**Examples:**
+
+```powershell
+Get-TfcStackDeploymentRunDetails -StackDeploymentRunId "sdr-abc123"
+```
+
+---
+
+## Get-TfcStackDeploymentStep
+
+**Synopsis:** Lists deployment steps for a deployment run
+
+**Description:** Retrieves the individual steps that make up a stack deployment run
+
+**Parameters:**
+
+- **StackDeploymentRunId** (string): The deployment run ID
+
+**Examples:**
+
+```powershell
+Get-TfcStackDeploymentStep -StackDeploymentRunId "sdr-abc123"
+```
+
+---
+
+## Get-TfcStackDeploymentStepArtifact
+
+**Synopsis:** Gets an artifact produced by a stack deployment step
+
+**Description:** Retrieves an artifact emitted by a deployment step
+
+**Parameters:**
+
+- **StackDeploymentStepId** (string): The deployment step ID
+- **Name** (string): The artifact: 'plan-description', 'plan-debug-log', 'apply-description' or 'apply-debug-log'
+
+**Examples:**
+
+```powershell
+Get-TfcStackDeploymentStepArtifact -StackDeploymentStepId "sds-abc123" -Name plan-description
+```
+
+---
+
+## Get-TfcStackDeploymentStepDetails
+
+**Synopsis:** Gets details for a stack deployment step
+
+**Description:** Retrieves a single deployment step by ID
+
+**Parameters:**
+
+- **StackDeploymentStepId** (string): The deployment step ID
+
+**Examples:**
+
+```powershell
+Get-TfcStackDeploymentStepDetails -StackDeploymentStepId "sds-abc123"
+```
+
+---
+
+## Get-TfcStackDeploymentStepDiagnostic
+
+**Synopsis:** Lists diagnostics for a stack deployment step
+
+**Description:** Retrieves the diagnostic messages emitted while executing a deployment step
+
+**Parameters:**
+
+- **StackDeploymentStepId** (string): The deployment step ID
+
+**Examples:**
+
+```powershell
+Get-TfcStackDeploymentStepDiagnostic -StackDeploymentStepId "sds-abc123"
 ```
 
 ---
@@ -2763,42 +2797,6 @@ Get-TfcStackDeploymentLog -DeploymentId "sd-123" -OutputPath "./deployment.log"
 
 ```powershell
 Get-TfcStackDetails -StackId "stack-123"
-```
-
----
-
-## Get-TfcStackOutput
-
-**Synopsis:** Get stack outputs
-
-**Description:** Retrieves the outputs from a stack
-
-**Parameters:**
-
-- **StackId** (string): The ID of the stack
-
-**Examples:**
-
-```powershell
-Get-TfcStackOutput -StackId "stack-123"
-```
-
----
-
-## Get-TfcStackResource
-
-**Synopsis:** Get stack resources
-
-**Description:** Retrieves resources managed by a stack
-
-**Parameters:**
-
-- **StackId** (string): The ID of the stack
-
-**Examples:**
-
-```powershell
-Get-TfcStackResource -StackId "stack-123"
 ```
 
 ---
@@ -2979,39 +2977,20 @@ Get-TfcTeamMember -TeamId "team-abc123"
 
 ---
 
-## Get-TfcTeamMemberDetails
+## Get-TfcTeamNotificationConfiguration
 
-**Synopsis:** Gets details of a team member
+**Synopsis:** Lists notification configurations for a team
 
-**Description:** Retrieves details of a specific organization membership within a team
+**Description:** Retrieves the notification configurations attached to a team
 
 **Parameters:**
 
 - **TeamId** (string): The team ID
-- **OrganizationMembershipId** (string): The organization membership ID
 
 **Examples:**
 
 ```powershell
-Get-TfcTeamMemberDetails -TeamId "team-abc123" -OrganizationMembershipId "ou-xyz789"
-```
-
----
-
-## Get-TfcTwoFactorSettings
-
-**Synopsis:** Get two-factor authentication settings
-
-**Description:** Retrieves 2FA settings for an organization
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-
-**Examples:**
-
-```powershell
-Get-TfcTwoFactorSettings -OrganizationName my-org
+Get-TfcTeamNotificationConfiguration -TeamId "team-abc123"
 ```
 
 ---
@@ -3120,7 +3099,8 @@ Get-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xyz78
 
 **Synopsis:** Gets the VCS events of an organization
 
-**Description:** Retrieves version control system events for debugging VCS connections. Without a period, HCP Terraform returns the events of the last 10 days.
+**Description:** Retrieves version control system events for debugging VCS connections. Without a period,
+HCP Terraform returns the events of the last 10 days.
 
 **Parameters:**
 
@@ -3134,24 +3114,6 @@ Get-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xyz78
 
 ```powershell
 Get-TfcVCSEvent -Organization "my-org" -Level "error"
-```
-
----
-
-## Get-TfcVCSEventDetails
-
-**Synopsis:** Get detailed VCS event information
-
-**Description:** Retrieves detailed information about a specific VCS event
-
-**Parameters:**
-
-- **VCSEventId** (string): The ID of the VCS event (format: vcsev-xxxxx)
-
-**Examples:**
-
-```powershell
-Get-TfcVCSEventDetails -VCSEventId vcsev-abc123
 ```
 
 ---
@@ -3186,24 +3148,6 @@ Get-TfcWorkspace -Organization "my-org" -AllPages
 
 ---
 
-## Get-TfcWorkspaceReadme
-
-**Synopsis:** Gets workspace README content
-
-**Description:** Retrieves the README
-
-**Parameters:**
-
-- **WorkspaceId** (string): The ID of the workspace to get README for
-
-**Examples:**
-
-```powershell
-Get-TfcWorkspaceReadme -WorkspaceId "ws-123"
-```
-
----
-
 ## Get-TfcWorkspaceResource
 
 **Synopsis:** Gets workspace resources
@@ -3218,24 +3162,6 @@ Get-TfcWorkspaceReadme -WorkspaceId "ws-123"
 
 ```powershell
 Get-TfcWorkspaceResource -WorkspaceId "ws-123"
-```
-
----
-
-## Get-TfcWorkspaceResourceDetails
-
-**Synopsis:** Get detailed workspace resource information
-
-**Description:** Retrieves detailed information about a specific resource managed by a workspace
-
-**Parameters:**
-
-- **ResourceId** (string): The ID of the resource (format: wsres-xxxxx)
-
-**Examples:**
-
-```powershell
-Get-TfcWorkspaceResourceDetails -ResourceId wsres-abc123
 ```
 
 ---
@@ -3342,7 +3268,8 @@ Grant-TfcAdminPrivilege -UserId user-abc123
 
 **Synopsis:** Uploads configuration files to a configuration version
 
-**Description:** Uploads a tarball of Terraform configuration files to a configuration version. The tarball should be gzipped and contain
+**Description:** Uploads a tarball of Terraform configuration files to a configuration version.
+The tarball should be gzipped and contain .tf files at the root or in a subdirectory.
 
 **Parameters:**
 
@@ -3353,7 +3280,7 @@ Grant-TfcAdminPrivilege -UserId user-abc123
 
 ```powershell
 $cv = New-TfcConfigurationVersion -WorkspaceId "ws-abc123"
-    Invoke-TfcConfigurationUpload -UploadUrl $cv.data.attributes.'upload-url' -TarballPath "./config.tar.gz"
+Invoke-TfcConfigurationUpload -UploadUrl $cv.data.attributes.'upload-url' -TarballPath "./config.tar.gz"
 ```
 
 ---
@@ -3380,7 +3307,9 @@ Invoke-TfcConfigurationVersionArchive -ConfigurationVersionId "cv-abc123"
 
 **Synopsis:** Queries the explorer of an organization
 
-**Description:** Returns data about the workspaces, Terraform versions, providers or modules of an organization. HCP Terraform documents the fields and operators of each type: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/explorer
+**Description:** Returns data about the workspaces, Terraform versions, providers or modules of an organization.
+HCP Terraform documents the fields and operators of each type:
+https://developer.hashicorp.com/terraform/cloud-docs/api-docs/explorer
 
 **Parameters:**
 
@@ -3488,7 +3417,8 @@ Invoke-TfcRegistryModuleTestConfigUpload -UploadUrl "https://archivist.terraform
 
 **Synopsis:** Uploads a registry module version tarball
 
-**Description:** Uploads a tarball containing Terraform module source code to a registry module version. The upload URL is obtained from a previously created module version.
+**Description:** Uploads a tarball containing Terraform module source code to a registry module version.
+The upload URL is obtained from a previously created module version.
 
 **Parameters:**
 
@@ -3499,7 +3429,7 @@ Invoke-TfcRegistryModuleTestConfigUpload -UploadUrl "https://archivist.terraform
 
 ```powershell
 $version = New-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "private" -Namespace "my-org" -Name "vpc" -Provider "aws" -Version "1.0.0"
-    Invoke-TfcRegistryModuleVersionUpload -UploadUrl $version.data.links.upload -TarballPath "./module.tar.gz"
+Invoke-TfcRegistryModuleVersionUpload -UploadUrl $version.data.links.upload -TarballPath "./module.tar.gz"
 ```
 
 ---
@@ -3508,7 +3438,8 @@ $version = New-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName
 
 **Synopsis:** Uploads a registry provider platform binary
 
-**Description:** Uploads a provider platform binary to a registry provider platform. The upload URL is obtained from a previously created provider platform.
+**Description:** Uploads a provider platform binary to a registry provider platform.
+The upload URL is obtained from a previously created provider platform.
 
 **Parameters:**
 
@@ -3519,7 +3450,7 @@ $version = New-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName
 
 ```powershell
 $platform = New-TfcRegistryProviderPlatform -OrganizationName "my-org" -RegistryName "private" -Namespace "my-org" -Name "custom" -Version "1.0.0" -Os "linux" -Arch "amd64" -Shasum "abc123..." -Filename "terraform-provider-custom_1.0.0_linux_amd64.zip"
-    Invoke-TfcRegistryProviderPlatformUpload -UploadUrl $platform.data.links.'provider-binary-upload' -FilePath "./terraform-provider-custom_1.0.0_linux_amd64.zip"
+Invoke-TfcRegistryProviderPlatformUpload -UploadUrl $platform.data.links.'provider-binary-upload' -FilePath "./terraform-provider-custom_1.0.0_linux_amd64.zip"
 ```
 
 ---
@@ -3528,7 +3459,8 @@ $platform = New-TfcRegistryProviderPlatform -OrganizationName "my-org" -Registry
 
 **Synopsis:** Uploads a registry provider version binary
 
-**Description:** Uploads a provider binary to a registry provider version. The upload URL is obtained from a previously created provider version.
+**Description:** Uploads a provider binary to a registry provider version.
+The upload URL is obtained from a previously created provider version.
 
 **Parameters:**
 
@@ -3539,7 +3471,7 @@ $platform = New-TfcRegistryProviderPlatform -OrganizationName "my-org" -Registry
 
 ```powershell
 $version = New-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "private" -Namespace "my-org" -Name "custom" -Version "1.0.0" -KeyId "abc123" -Protocols @("5.0")
-    Invoke-TfcRegistryProviderVersionUpload -UploadUrl $version.data.links.'shasums-upload' -FilePath "./SHA256SUMS"
+Invoke-TfcRegistryProviderVersionUpload -UploadUrl $version.data.links.'shasums-upload' -FilePath "./SHA256SUMS"
 ```
 
 ---
@@ -3558,6 +3490,43 @@ $version = New-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryNa
 
 ```powershell
 Invoke-TfcRunForceExecute -RunId "run-abc123"
+```
+
+---
+
+## Invoke-TfcStackDeploymentStepAdvance
+
+**Synopsis:** Advances a stack deployment step
+
+**Description:** Signals a paused stack deployment step to proceed to the next stage
+
+**Parameters:**
+
+- **StackDeploymentStepId** (string): The deployment step ID
+
+**Examples:**
+
+```powershell
+Invoke-TfcStackDeploymentStepAdvance -StackDeploymentStepId "sds-abc123"
+```
+
+---
+
+## Invoke-TfcStackFetchLatestVCS
+
+**Synopsis:** Fetches the latest stack configuration from VCS
+
+**Description:** Triggers HCP Terraform to fetch the latest stack configuration from the
+connected VCS provider.
+
+**Parameters:**
+
+- **StackId** (string): The stack ID
+
+**Examples:**
+
+```powershell
+Invoke-TfcStackFetchLatestVCS -StackId "stack-abc123"
 ```
 
 ---
@@ -3595,25 +3564,6 @@ Invoke-TfcStateRollback -WorkspaceId ws-abc123 -StateVersionId sv-xyz789
 
 ```powershell
 Invoke-TfcWorkspaceForceUnlock -WorkspaceId "ws-abc123"
-```
-
----
-
-## Lock-TfcStateVersion
-
-**Synopsis:** Locks a state version
-
-**Description:** Locks a state version to prevent modifications
-
-**Parameters:**
-
-- **StateVersionId** (string): The ID of the state version to lock
-- **Reason** (string): Optional reason for locking the state version
-
-**Examples:**
-
-```powershell
-Lock-TfcStateVersion -StateVersionId "sv-123" -Reason "Maintenance window"
 ```
 
 ---
@@ -3661,18 +3611,26 @@ Move-TfcWorkspaceToProject -ProjectId "prj-abc123" -WorkspaceIds @("ws-123", "ws
 
 **Synopsis:** Creates an agent pool
 
-**Description:** Creates a new agent pool for self-hosted agents
+**Description:** Creates a new agent pool for self-hosted agents. Supports scoping the pool to
+specific projects (allowed-projects) and excluding specific workspaces from
+using it (excluded-workspaces).
 
 **Parameters:**
 
 - **Organization** (string): The organization name
 - **Name** (string): The agent pool name
 - **OrganizationScoped** (bool): Whether the pool is available to all workspaces (default: true)
+- **AllowedProjects** (string[]): Array of project IDs allowed to use this pool (only when -OrganizationScoped:$false)
+- **ExcludedWorkspaces** (string[]): Array of workspace IDs that should NOT use this pool
 
 **Examples:**
 
 ```powershell
 New-TfcAgentPool -Organization "my-org" -Name "production-agents"
+```
+
+```powershell
+New-TfcAgentPool -Organization "my-org" -Name "scoped-pool" -OrganizationScoped $false -AllowedProjects @("prj-abc123")
 ```
 
 ---
@@ -3692,29 +3650,6 @@ New-TfcAgentPool -Organization "my-org" -Name "production-agents"
 
 ```powershell
 New-TfcAgentToken -AgentPoolId "apool-abc123" -Description "Production agent token"
-```
-
----
-
-## New-TfcAuditTrailToken
-
-**Synopsis:** Creates an audit trail token
-
-**Description:** Generates a new audit trail token for streaming audit logs (admin only)
-
-**Parameters:**
-
-- **Organization** (string): The name of the organization
-- **ExpiresAt** (datetime): Optional expiration date for the token
-
-**Examples:**
-
-```powershell
-New-TfcAuditTrailToken -Organization "my-org"
-```
-
-```powershell
-New-TfcAuditTrailToken -Organization "my-org" -ExpiresAt (Get-Date).AddDays(90)
 ```
 
 ---
@@ -3829,6 +3764,27 @@ New-TfcHYOKConfiguration -Organization "my-org" -Name "prod-key" -KekId "my-key"
 
 ---
 
+## New-TfcIPAllowList
+
+**Synopsis:** Creates an IP allowlist (CIDR range list)
+
+**Description:** Creates a new IP allowlist in an organization to scope access by source IP
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Name** (string): The allowlist name
+- **Description** (string): Optional description
+- **EnforcementScope** (string): Where the allowlist is enforced: 'organization', 'all_agent_pools' or 'selected_agent_pools'. An allowlist for the organization blocks every address that it does not contain.
+
+**Examples:**
+
+```powershell
+New-TfcIPAllowList -Organization "my-org" -Name "office-network" -EnforcementScope "selected_agent_pools" -Description "Corporate office IPs"
+```
+
+---
+
 ## New-TfcNoCodeModule
 
 **Synopsis:** Create a no-code module
@@ -3854,7 +3810,8 @@ New-TfcNoCodeModule -OrganizationName my-org -RegistryModuleId rm-abc123 -Name "
 
 **Synopsis:** Creates a workspace from a no-code module
 
-**Description:** Creates a new workspace using a no-code module for self-service provisioning. Optionally allows setting variable values for the workspace.
+**Description:** Creates a new workspace using a no-code module for self-service provisioning.
+Optionally allows setting variable values for the workspace.
 
 **Parameters:**
 
@@ -3941,25 +3898,6 @@ New-TfcOAuthClient -Organization "my-org" -ServiceProvider "github" -HttpUrl "ht
 
 ```powershell
 New-TfcOrganization -Name "my-new-org" -Email "admin@example.com"
-```
-
----
-
-## New-TfcOrganizationTag
-
-**Synopsis:** Creates a new organization tag
-
-**Description:** Creates a new tag in an organization for categorizing workspaces
-
-**Parameters:**
-
-- **OrganizationName** (string): The organization name
-- **Name** (string): The name for the new tag
-
-**Examples:**
-
-```powershell
-New-TfcOrganizationTag -OrganizationName "my-org" -Name "production"
 ```
 
 ---
@@ -4078,18 +4016,75 @@ New-TfcPolicySetParameter -PolicySetId "polset-123" -Key "api_key" -Value "secre
 
 **Synopsis:** Creates a new project
 
-**Description:** Creates a new project in a Terraform Cloud organization
+**Description:** Creates a new project in a Terraform Cloud organization. Supports project-level
+defaults that inherit to workspaces (execution mode, agent pool, auto-destroy).
 
 **Parameters:**
 
 - **Organization** (string): The organization name
 - **Name** (string): The project name
 - **Description** (string): Optional description for the project
+- **DefaultExecutionMode** (string): Project-level default execution mode for workspaces: 'remote', 'local', or 'agent'
+- **DefaultAgentPoolId** (string): Default agent pool ID (required when DefaultExecutionMode is 'agent')
+- **AutoDestroyActivityDuration** (string): Inactivity duration before auto-destroy (e.g., "14d", "30d")
 
 **Examples:**
 
 ```powershell
 New-TfcProject -Organization "my-org" -Name "production" -Description "Production workspaces"
+```
+
+```powershell
+New-TfcProject -Organization "my-org" -Name "agent-project" -DefaultExecutionMode "agent" -DefaultAgentPoolId "apool-abc123"
+```
+
+---
+
+## New-TfcProjectNotificationConfiguration
+
+**Synopsis:** Creates a project-scoped notification configuration
+
+**Description:** Creates a notification configuration attached to a project. Use the existing
+Update/Remove/Test-TfcNotificationConfiguration cmdlets to manage the resource
+after creation (the underlying PATCH/DELETE/verify endpoints are shared with
+workspace notifications).
+
+**Parameters:**
+
+- **ProjectId** (string): The project ID
+- **DestinationType** (string): Type: 'slack', 'generic', 'email', or 'microsoft-teams'
+- **Name** (string): Configuration name
+- **Url** (string): Webhook URL (for slack, generic, microsoft-teams)
+- **Enabled** (bool): Whether enabled (default: true)
+- **Triggers** (string[]): Array of triggers
+- **EmailAddresses** (string[]): Email addresses (for email type)
+- **EmailUserIds** (string[]): User IDs to email (for email type)
+- **Token** (string): Optional secure token for authenticity verification
+
+**Examples:**
+
+```powershell
+New-TfcProjectNotificationConfiguration -ProjectId "prj-abc123" -DestinationType "slack" -Name "Project Alerts" -Url "https://hooks.slack.com/..." -Triggers @("run:completed")
+```
+
+---
+
+## New-TfcQuery
+
+**Synopsis:** Creates a new query run
+
+**Description:** Creates an asynchronous query run against a workspace to retrieve information about
+workspace resources and configurations. Queries do not change infrastructure.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The workspace ID
+- **ConfigurationVersionId** (string): Optional configuration version to query against (defaults to the latest)
+
+**Examples:**
+
+```powershell
+New-TfcQuery -WorkspaceId "ws-abc123"
 ```
 
 ---
@@ -4273,27 +4268,6 @@ New-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "private
 
 ---
 
-## New-TfcRegistryWebhook
-
-**Synopsis:** Create a registry webhook
-
-**Description:** Creates a new webhook for registry events
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **Url** (string): The webhook URL
-- **Events** (string[]): Array of events to trigger the webhook (e.g., @("module.published", "provider.published"))
-- **Enabled** (bool): Whether the webhook is enabled (default: true)
-
-**Examples:**
-
-```powershell
-New-TfcRegistryWebhook -OrganizationName "my-org" -Url "https://example.com/webhook" -Events @("module.published")
-```
-
----
-
 ## New-TfcReservedTagKey
 
 **Synopsis:** Creates a reserved tag key
@@ -4344,7 +4318,9 @@ New-TfcRun -WorkspaceId "ws-123" -IsDestroy -Message "Destroy test environment"
 
 **Synopsis:** Creates a run task
 
-**Description:** Creates a new run task in an organization
+**Description:** Creates a new run task in an organization. Optionally routes the run task
+through a self-hosted agent pool (requires HCP Terraform Premium plan and the
+private_run_tasks feature entitlement).
 
 **Parameters:**
 
@@ -4354,11 +4330,16 @@ New-TfcRun -WorkspaceId "ws-123" -IsDestroy -Message "Destroy test environment"
 - **HmacKey** (string): Optional HMAC key for request signing
 - **Enabled** (bool): Whether the task is enabled (default: true)
 - **Description** (string): Optional description
+- **AgentPoolId** (string): Optional agent pool ID — when set, requests for this run task are routed through the specified self-hosted agent pool (private run tasks)
 
 **Examples:**
 
 ```powershell
 New-TfcRunTask -Organization "my-org" -Name "security-scan" -Url "https://scanner.example.com/validate"
+```
+
+```powershell
+New-TfcRunTask -Organization "my-org" -Name "private-scan" -Url "https://internal.example.com/scan" -AgentPoolId "apool-abc123"
 ```
 
 ---
@@ -4398,7 +4379,7 @@ New-TfcRunTrigger -SourceWorkspaceId "ws-source123" -TargetWorkspaceId "ws-targe
 
 ```powershell
 $sshKey = Get-Content ~/.ssh/id_rsa -Raw
-    New-TfcSSHKey -Organization "my-org" -Name "GitHub Key" -Value $sshKey
+New-TfcSSHKey -Organization "my-org" -Name "GitHub Key" -Value $sshKey
 ```
 
 ---
@@ -4426,25 +4407,6 @@ New-TfcStack -OrganizationName "my-org" -Name "production-stack" -Description "P
 
 ---
 
-## New-TfcStackDeployment
-
-**Synopsis:** Create a new stack deployment
-
-**Description:** Triggers a new deployment for a stack
-
-**Parameters:**
-
-- **StackId** (string): The ID of the stack
-- **Message** (string): Optional message describing the deployment
-
-**Examples:**
-
-```powershell
-New-TfcStackDeployment -StackId "stack-123" -Message "Deploy production changes"
-```
-
----
-
 ## New-TfcStateVersion
 
 **Synopsis:** Creates a new state version
@@ -4464,7 +4426,7 @@ New-TfcStackDeployment -StackId "stack-123" -Message "Deploy production changes"
 
 ```powershell
 $stateJson = Get-Content ./terraform.tfstate -Raw
-    New-TfcStateVersion -WorkspaceId "ws-123" -StateData $stateJson -MD5 "abc123..." -Serial 1
+New-TfcStateVersion -WorkspaceId "ws-123" -StateData $stateJson -MD5 "abc123..." -Serial 1
 ```
 
 ---
@@ -4491,7 +4453,7 @@ New-TfcStateVersionJson -WorkspaceId "ws-123" -StateJson $stateContent
 
 ```powershell
 $state = Get-Content terraform.tfstate -Raw | ConvertFrom-Json
-    New-TfcStateVersionJson -WorkspaceId "ws-123" -StateJson $state -Force
+New-TfcStateVersionJson -WorkspaceId "ws-123" -StateJson $state -Force
 ```
 
 ---
@@ -4517,6 +4479,34 @@ New-TfcTeam -Organization "my-org" -Name "developers"
 
 ```powershell
 New-TfcTeam -Organization "my-org" -Name "admins" -OrganizationAccess @{ "manage-workspaces" = $true }
+```
+
+---
+
+## New-TfcTeamNotificationConfiguration
+
+**Synopsis:** Creates a team-scoped notification configuration
+
+**Description:** Creates a notification configuration attached to a team. Use the existing
+Update/Remove/Test-TfcNotificationConfiguration cmdlets to manage the resource
+after creation.
+
+**Parameters:**
+
+- **TeamId** (string): The team ID
+- **DestinationType** (string): Type: 'slack', 'generic', 'email', or 'microsoft-teams'
+- **Name** (string): Configuration name
+- **Url** (string): Webhook URL (for slack, generic, microsoft-teams)
+- **Enabled** (bool): Whether enabled (default: true)
+- **Triggers** (string[]): Array of triggers
+- **EmailAddresses** (string[]): Email addresses (for email type)
+- **EmailUserIds** (string[]): User IDs to email (for email type)
+- **Token** (string): Optional secure token for authenticity verification
+
+**Examples:**
+
+```powershell
+New-TfcTeamNotificationConfiguration -TeamId "team-abc123" -DestinationType "slack" -Name "Team Alerts" -Url "https://hooks.slack.com/..."
 ```
 
 ---
@@ -4655,55 +4645,6 @@ New-TfcWorkspace -Organization "my-org" -Name "new-workspace" -AutoApply -Terraf
 
 ---
 
-## Publish-TfcProviderVersion
-
-**Synopsis:** Publish a provider version binary
-
-**Description:** Uploads a provider binary for a specific platform
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **RegistryName** (string): The registry name
-- **Namespace** (string): The namespace of the provider
-- **Name** (string): The name of the provider
-- **Version** (string): The version string
-- **Os** (string): Operating system
-- **Arch** (string): Architecture
-- **FilePath** (string): Path to the provider binary (zip file)
-
-**Examples:**
-
-```powershell
-Publish-TfcProviderVersion -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "custom" -Version "1.0.0" -Os "linux" -Arch "amd64" -FilePath "./terraform-provider-custom_1.0.0_linux_amd64.zip"
-```
-
----
-
-## Publish-TfcRegistryModuleVersion
-
-**Synopsis:** Publish a registry module version
-
-**Description:** Uploads module content for a specific version
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **RegistryName** (string): The registry name
-- **Namespace** (string): The namespace of the module
-- **Name** (string): The name of the module
-- **Provider** (string): The provider name
-- **Version** (string): The version string
-- **FilePath** (string): Path to the module tarball (.tar.gz)
-
-**Examples:**
-
-```powershell
-Publish-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "vpc" -Provider "aws" -Version "1.0.0" -FilePath "./module.tar.gz"
-```
-
----
-
 ## Remove-TfcAgent
 
 **Synopsis:** Deletes an agent
@@ -4758,24 +4699,6 @@ Remove-TfcAgentToken -AgentTokenId "at-abc123"
 
 ---
 
-## Remove-TfcAuditTrailToken
-
-**Synopsis:** Removes an audit trail token
-
-**Description:** Deletes an audit trail token (admin only)
-
-**Parameters:**
-
-- **TokenId** (string): The ID of the audit trail token to remove
-
-**Examples:**
-
-```powershell
-Remove-TfcAuditTrailToken -TokenId "at-123"
-```
-
----
-
 ## Remove-TfcGPGKey
 
 **Synopsis:** Deletes a GPG key
@@ -4815,6 +4738,61 @@ Remove-TfcHYOKConfiguration -ConfigurationId "hyokc-abc123"
 
 ```powershell
 Remove-TfcHYOKConfiguration -ConfigurationId "hyokc-abc123" -Force
+```
+
+---
+
+## Remove-TfcIPAllowList
+
+**Synopsis:** Deletes an IP allowlist
+
+**Description:** Removes an IP allowlist and all of its CIDR range and agent pool associations
+
+**Parameters:**
+
+- **IPAllowListId** (string): The IP allowlist ID
+
+**Examples:**
+
+```powershell
+Remove-TfcIPAllowList -IPAllowListId "ial-abc123"
+```
+
+---
+
+## Remove-TfcIPAllowListAgentPool
+
+**Synopsis:** Removes agent pool associations from an IP allowlist
+
+**Description:** Detaches one or more agent pools from an IP allowlist
+
+**Parameters:**
+
+- **IPAllowListId** (string): The IP allowlist (CIDR range list) ID
+- **AgentPoolId** (string[]): Array of agent pool IDs to detach
+
+**Examples:**
+
+```powershell
+Remove-TfcIPAllowListAgentPool -IPAllowListId "ial-abc123" -AgentPoolId @("apool-xyz789")
+```
+
+---
+
+## Remove-TfcIPAllowListRange
+
+**Synopsis:** Deletes a CIDR range
+
+**Description:** Removes a CIDR range from its IP allowlist
+
+**Parameters:**
+
+- **CidrRangeId** (string): The CIDR range ID
+
+**Examples:**
+
+```powershell
+Remove-TfcIPAllowListRange -CidrRangeId "cidr-abc123"
 ```
 
 ---
@@ -5281,24 +5259,6 @@ Remove-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "priv
 
 ---
 
-## Remove-TfcRegistryWebhook
-
-**Synopsis:** Delete a registry webhook
-
-**Description:** Removes a registry webhook
-
-**Parameters:**
-
-- **WebhookId** (string): The ID of the webhook to delete
-
-**Examples:**
-
-```powershell
-Remove-TfcRegistryWebhook -WebhookId "webhook-123"
-```
-
----
-
 ## Remove-TfcReservedTagKey
 
 **Synopsis:** Deletes a reserved tag key
@@ -5622,7 +5582,8 @@ Remove-TfcWorkspaceRunTask -WorkspaceId "ws-123" -WorkspaceTaskId "wstask-abc123
 
 **Synopsis:** Safely removes a workspace after verifying it has no managed resources
 
-**Description:** Deletes a workspace only after confirming it has no managed resources in state. This prevents accidental deletion of workspaces managing active infrastructure.
+**Description:** Deletes a workspace only after confirming it has no managed resources in state.
+This prevents accidental deletion of workspaces managing active infrastructure.
 
 **Parameters:**
 
@@ -5697,6 +5658,24 @@ Remove-TfcWorkspaceVCS -WorkspaceId "ws-123"
 
 ---
 
+## Restart-TfcStackDeploymentGroup
+
+**Synopsis:** Reruns a stack deployment group
+
+**Description:** Reruns all deployments in a stack deployment group
+
+**Parameters:**
+
+- **StackDeploymentGroupId** (string): The deployment group ID
+
+**Examples:**
+
+```powershell
+Restart-TfcStackDeploymentGroup -StackDeploymentGroupId "sdg-abc123"
+```
+
+---
+
 ## Resume-TfcUser
 
 **Synopsis:** Reactivate a suspended user account
@@ -5751,24 +5730,6 @@ Revoke-TfcHYOKKeyVersion -KeyVersionId "hyokkv-abc123"
 
 ---
 
-## Revoke-TfcSAMLSettings
-
-**Synopsis:** Revoke SAML settings for an organization
-
-**Description:** Disables and removes SAML SSO configuration for an organization (requires admin access)
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-
-**Examples:**
-
-```powershell
-Revoke-TfcSAMLSettings -OrganizationName my-org
-```
-
----
-
 ## Save-TfcConfigurationVersion
 
 **Synopsis:** Downloads a configuration version
@@ -5803,6 +5764,26 @@ Save-TfcConfigurationVersion -ConfigurationVersionId "cv-abc123" -OutputPath "./
 
 ```powershell
 Save-TfcPlanExport -PlanExportId "pe-abc123" -OutputPath "./plan-export.tar.gz"
+```
+
+---
+
+## Save-TfcStackConfigurationSourceBundle
+
+**Synopsis:** Downloads the source bundle for a stack configuration
+
+**Description:** Retrieves the source bundle tarball for a stack configuration. If -OutputPath
+is provided, writes the bundle to disk; otherwise returns the raw bytes.
+
+**Parameters:**
+
+- **StackConfigurationId** (string): The stack configuration ID
+- **OutputPath** (string): Optional file path to write the source bundle to
+
+**Examples:**
+
+```powershell
+Save-TfcStackConfigurationSourceBundle -StackConfigurationId "stackcfg-abc123" -OutputPath ./bundle.tar.gz
 ```
 
 ---
@@ -6136,20 +6117,20 @@ Show-TfcWorkspaceTeamAccess -TeamWorkspaceId "tws-abc123"
 
 ---
 
-## Stop-TfcChangeRequest
+## Stop-TfcQuery
 
-**Synopsis:** Cancels a change request
+**Synopsis:** Cancels a running query
 
-**Description:** Cancels a specific change request
+**Description:** Cancels an in-progress query run
 
 **Parameters:**
 
-- **ChangeRequestId** (string): The change request ID to cancel
+- **QueryId** (string): The query run ID
 
 **Examples:**
 
 ```powershell
-Stop-TfcChangeRequest -ChangeRequestId "cr-abc123"
+Stop-TfcQuery -QueryId "qry-abc123"
 ```
 
 ---
@@ -6257,20 +6238,20 @@ Stop-TfcRunWithComment -RunId "run-123"
 
 ---
 
-## Stop-TfcStackDeployment
+## Stop-TfcStackDeploymentRun
 
-**Synopsis:** Cancel a stack deployment
+**Synopsis:** Cancels a stack deployment run
 
-**Description:** Cancels a running stack deployment
+**Description:** Cancels an in-progress stack deployment run
 
 **Parameters:**
 
-- **DeploymentId** (string): The ID of the deployment to cancel
+- **StackDeploymentRunId** (string): The deployment run ID
 
 **Examples:**
 
 ```powershell
-Stop-TfcStackDeployment -DeploymentId "sd-123"
+Stop-TfcStackDeploymentRun -StackDeploymentRunId "sdr-abc123"
 ```
 
 ---
@@ -6329,7 +6310,8 @@ Test-TfcHYOKConfiguration -ConfigurationId "hyokc-abc123"
 
 **Synopsis:** Tests an unpersisted HYOK configuration
 
-**Description:** Tests connectivity for a Hold Your Own Key (HYOK) configuration before saving it. This allows validating the configuration parameters without creating the resource.
+**Description:** Tests connectivity for a Hold Your Own Key (HYOK) configuration before saving it.
+This allows validating the configuration parameters without creating the resource.
 
 **Parameters:**
 
@@ -6367,24 +6349,6 @@ Test-TfcNotificationConfiguration -NotificationConfigurationId "nc-abc123"
 
 ---
 
-## Test-TfcStack
-
-**Synopsis:** Validate a stack
-
-**Description:** Validates the configuration of a stack
-
-**Parameters:**
-
-- **StackId** (string): The ID of the stack
-
-**Examples:**
-
-```powershell
-Test-TfcStack -StackId "stack-123"
-```
-
----
-
 ## Test-TfcWorkspaceId
 
 **Synopsis:** Tests if a workspace ID is valid
@@ -6399,24 +6363,6 @@ Test-TfcStack -StackId "stack-123"
 
 ```powershell
 Test-TfcWorkspaceId -WorkspaceId "ws-1234567890abcdef"
-```
-
----
-
-## Unlock-TfcStateVersion
-
-**Synopsis:** Unlocks a state version
-
-**Description:** Unlocks a state version to allow modifications
-
-**Parameters:**
-
-- **StateVersionId** (string): The ID of the state version to unlock
-
-**Examples:**
-
-```powershell
-Unlock-TfcStateVersion -StateVersionId "sv-123"
 ```
 
 ---
@@ -6479,36 +6425,20 @@ Update-TfcAccountPassword -CurrentPassword (ConvertTo-SecureString "old" -AsPlai
 
 ---
 
-## Update-TfcAdminSettings
-
-**Synopsis:** Update admin organization settings
-
-**Description:** Updates administrative settings for Terraform Cloud (requires admin access)
-
-**Parameters:**
-
-- **EnablePolicyEnforcement** (bool): Enable or disable policy enforcement globally
-- **EnableCostEstimation** (bool): Enable or disable cost estimation globally
-
-**Examples:**
-
-```powershell
-Update-TfcAdminSettings -EnablePolicyEnforcement $true
-```
-
----
-
 ## Update-TfcAgentPool
 
 **Synopsis:** Updates an agent pool
 
-**Description:** Updates an existing agent pool
+**Description:** Updates an existing agent pool. Supports updating allowed-projects and
+excluded-workspaces relationships.
 
 **Parameters:**
 
 - **AgentPoolId** (string): The agent pool ID
 - **Name** (string): New name for the pool
 - **OrganizationScoped** (bool): Whether the pool is available to all workspaces
+- **AllowedProjects** (string[]): Array of project IDs allowed to use this pool (replaces the existing list)
+- **ExcludedWorkspaces** (string[]): Array of workspace IDs that should NOT use this pool (replaces the existing list)
 
 **Examples:**
 
@@ -6516,24 +6446,8 @@ Update-TfcAdminSettings -EnablePolicyEnforcement $true
 Update-TfcAgentPool -AgentPoolId "apool-abc123" -Name "new-name"
 ```
 
----
-
-## Update-TfcChangeRequest
-
-**Synopsis:** Updates a change request
-
-**Description:** Updates a specific change request
-
-**Parameters:**
-
-- **ChangeRequestId** (string): The change request ID
-- **Status** (string): The new status for the change request
-- **Message** (string): An optional message for the change request update
-
-**Examples:**
-
 ```powershell
-Update-TfcChangeRequest -ChangeRequestId "cr-abc123" -Status "approved"
+Update-TfcAgentPool -AgentPoolId "apool-abc123" -AllowedProjects @("prj-xyz789")
 ```
 
 ---
@@ -6559,6 +6473,52 @@ Update-TfcGPGKey -RegistryName "private" -Namespace "my-org" -KeyId "12345" -New
 
 ---
 
+## Update-TfcIPAllowList
+
+**Synopsis:** Updates an IP allowlist
+
+**Description:** Updates an existing IP allowlist's name, description or scope
+
+**Parameters:**
+
+- **IPAllowListId** (string): The IP allowlist ID
+- **Name** (string): New name
+- **Description** (string): New description
+- **EnforcementScope** (string): Updated enforcement scope: 'organization', 'all_agent_pools' or 'selected_agent_pools'
+
+**Examples:**
+
+```powershell
+Update-TfcIPAllowList -IPAllowListId "crl-abc123" -Name "branch-offices"
+```
+
+---
+
+## Update-TfcIPAllowListRange
+
+**Synopsis:** Updates a CIDR range of an IP allowlist
+
+**Description:** Changes the range, the description or the enforcement of a CIDR range
+
+**Parameters:**
+
+- **CidrRangeId** (string): The ID of the CIDR range
+- **CidrRange** (string): The new IPv4 CIDR range
+- **Description** (string): The new description
+- **Enabled** (bool): Whether the range is enforced
+
+**Examples:**
+
+```powershell
+Update-TfcIPAllowListRange -CidrRangeId "cidr-abc123" -CidrRange "10.0.0.0/16"
+```
+
+```powershell
+Update-TfcIPAllowListRange -CidrRangeId "cidr-abc123" -Enabled $false
+```
+
+---
+
 ## Update-TfcNoCodeModule
 
 **Synopsis:** Update a no-code module
@@ -6575,24 +6535,6 @@ Update-TfcGPGKey -RegistryName "private" -Namespace "my-org" -KeyId "12345" -New
 
 ```powershell
 Update-TfcNoCodeModule -NoCodeModuleId ncm-abc123 -Enabled $false
-```
-
----
-
-## Update-TfcNoCodeModuleVariableOptions
-
-**Synopsis:** Update no-code module variable options
-
-**Description:** Upgrades the variable options for a no-code module
-
-**Parameters:**
-
-- **NoCodeModuleId** (string): The ID of the no-code module (format: ncm-xxxxx)
-
-**Examples:**
-
-```powershell
-Update-TfcNoCodeModuleVariableOptions -NoCodeModuleId ncm-abc123
 ```
 
 ---
@@ -6685,25 +6627,6 @@ Update-TfcOrganization -Organization "my-org" -Email "newemail@example.com"
 
 ---
 
-## Update-TfcOrganizationEntitlement
-
-**Synopsis:** Updates organization entitlements
-
-**Description:** Updates the entitlements/features enabled for an organization (admin only)
-
-**Parameters:**
-
-- **Organization** (string): The name of the organization
-- **Entitlements** (hashtable): Hashtable of entitlements to update (cost-estimation, sentinel, state-storage, etc.)
-
-**Examples:**
-
-```powershell
-Update-TfcOrganizationEntitlement -Organization "my-org" -Entitlements @{ "cost-estimation" = $true; "sentinel" = $true }
-```
-
----
-
 ## Update-TfcPolicy
 
 **Synopsis:** Updates an existing policy
@@ -6777,18 +6700,26 @@ Update-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456" -K
 
 **Synopsis:** Updates a project
 
-**Description:** Updates an existing project in Terraform Cloud
+**Description:** Updates an existing project in Terraform Cloud, including project-level
+defaults that inherit to workspaces.
 
 **Parameters:**
 
 - **ProjectId** (string): The project ID
 - **Name** (string): New name for the project
 - **Description** (string): New description for the project
+- **DefaultExecutionMode** (string): Updated default execution mode: 'remote', 'local', or 'agent'
+- **DefaultAgentPoolId** (string): Updated default agent pool ID (pass empty string to clear)
+- **AutoDestroyActivityDuration** (string): Updated auto-destroy inactivity duration (e.g., "14d")
 
 **Examples:**
 
 ```powershell
-Update-TfcProject -ProjectId "prj-123" -Name "new-name" -Description "Updated description"
+Update-TfcProject -ProjectId "prj-123" -Name "new-name"
+```
+
+```powershell
+Update-TfcProject -ProjectId "prj-123" -DefaultExecutionMode "agent" -DefaultAgentPoolId "apool-abc123"
 ```
 
 ---
@@ -6858,52 +6789,13 @@ Update-TfcRegistryModule -Organization "my-org" -Namespace "my-org" -Name "vpc" 
 - **VariableId** (string): The variable ID to update
 - **Key** (string): The variable key name
 - **Value** (string): The variable value
+- **HCL** (Nullable[bool]): Whether the value is HCL
+- **Sensitive** (Nullable[bool]): Whether the variable is sensitive
 
 **Examples:**
 
 ```powershell
 Update-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -VariableId "var-abc123" -Value "us-west-2"
-```
-
----
-
-## Update-TfcRegistrySettings
-
-**Synopsis:** Update registry settings for an organization
-
-**Description:** Updates private registry settings for an organization
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **ModuleConsumersEnabled** (bool): Allow other organizations to consume modules
-- **ProviderConsumersEnabled** (bool): Allow other organizations to consume providers
-
-**Examples:**
-
-```powershell
-Update-TfcRegistrySettings -OrganizationName my-org -ModuleConsumersEnabled $true
-```
-
----
-
-## Update-TfcRegistryWebhook
-
-**Synopsis:** Update a registry webhook
-
-**Description:** Updates an existing registry webhook
-
-**Parameters:**
-
-- **WebhookId** (string): The ID of the webhook
-- **Url** (string): New webhook URL
-- **Events** (string[]): New array of events
-- **Enabled** (bool): Whether the webhook is enabled
-
-**Examples:**
-
-```powershell
-Update-TfcRegistryWebhook -WebhookId "webhook-123" -Enabled $false
 ```
 
 ---
@@ -6931,7 +6823,7 @@ Update-TfcReservedTagKey -ReservedTagId "rtag-abc123" -Key "new-key-name"
 
 **Synopsis:** Updates a run task
 
-**Description:** Updates an existing run task
+**Description:** Updates an existing run task, including its optional agent-pool relationship.
 
 **Parameters:**
 
@@ -6941,6 +6833,7 @@ Update-TfcReservedTagKey -ReservedTagId "rtag-abc123" -Key "new-key-name"
 - **HmacKey** (string): New HMAC key
 - **Enabled** (bool): Whether the task is enabled
 - **Description** (string): New description
+- **AgentPoolId** (string): Agent pool ID for routing requests (pass empty string to clear)
 
 **Examples:**
 
@@ -6948,26 +6841,8 @@ Update-TfcReservedTagKey -ReservedTagId "rtag-abc123" -Key "new-key-name"
 Update-TfcRunTask -RunTaskId "task-abc123" -Enabled $false
 ```
 
----
-
-## Update-TfcSAMLSettings
-
-**Synopsis:** Update SAML settings for an organization
-
-**Description:** Updates SAML SSO configuration for an organization (requires admin access)
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **SSOEndpoint** (string): The SSO endpoint URL
-- **SLOEndpoint** (string): The single logout endpoint URL
-- **Certificate** (string): The X.509 certificate for SAML
-- **Enabled** (bool): Whether SAML is enabled
-
-**Examples:**
-
 ```powershell
-Update-TfcSAMLSettings -OrganizationName my-org -Enabled $true -SSOEndpoint "https://idp.example.com/sso"
+Update-TfcRunTask -RunTaskId "task-abc123" -AgentPoolId "apool-xyz789"
 ```
 
 ---
@@ -7011,25 +6886,6 @@ Update-TfcStack -StackId "stack-123" -Description "Updated production stack"
 
 ---
 
-## Update-TfcStackConfiguration
-
-**Synopsis:** Update stack configuration
-
-**Description:** Updates the configuration for a stack
-
-**Parameters:**
-
-- **StackId** (string): The ID of the stack
-- **ConfigurationData** (hashtable): The configuration data as a hashtable
-
-**Examples:**
-
-```powershell
-Update-TfcStackConfiguration -StackId "stack-123" -ConfigurationData @{key="value"}
-```
-
----
-
 ## Update-TfcTeam
 
 **Synopsis:** Updates an existing team
@@ -7051,25 +6907,6 @@ Update-TfcTeam -TeamId "team-abc123" -Name "new-name"
 
 ```powershell
 Update-TfcTeam -TeamId "team-abc123" -OrganizationAccess @{ "manage-policies" = $true }
-```
-
----
-
-## Update-TfcTwoFactorSettings
-
-**Synopsis:** Update two-factor authentication settings
-
-**Description:** Updates 2FA requirements for an organization
-
-**Parameters:**
-
-- **OrganizationName** (string): The name of the organization
-- **Required** (bool): Whether 2FA is required for all members
-
-**Examples:**
-
-```powershell
-Update-TfcTwoFactorSettings -OrganizationName my-org -Required $true
 ```
 
 ---

@@ -155,28 +155,6 @@ Describe 'Configuration Version Workflow Integration Test' -Tag 'Integration', '
         }
     }
 
-    Context 'VCS-Triggered Configuration Versions' {
-        It 'Should retrieve VCS event details' {
-            Mock Invoke-TfcApi -ModuleName TerraformCloud {
-                return @{
-                    data = @{
-                        id = 'vcsev-123'
-                        attributes = @{
-                            'commit-sha' = 'def789abc123'
-                            'commit-message' = 'Update infrastructure'
-                            'commit-url' = 'https://github.com/org/repo/commit/def789'
-                        }
-                    }
-                }
-            }
-
-            $event = Get-TfcVCSEventDetails -VCSEventId 'vcsev-123'
-
-            $event.data.attributes.'commit-sha' | Should -Be 'def789abc123'
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
-        }
-    }
-
     Context 'Auto-Queue Runs' {
         It 'Should trigger run when auto-queue is enabled' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud {

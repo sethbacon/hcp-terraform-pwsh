@@ -148,68 +148,6 @@ Describe 'Admin Operations Integration Test' -Tag 'Integration', 'Admin' {
         }
     }
 
-    Context 'SAML Settings' {
-        It 'Step 1: Get SAML settings' {
-            Mock Invoke-TfcApi -ModuleName TerraformCloud {
-                return @{
-                    data = @{
-                        id = 'saml-123'
-                        type = 'saml-settings'
-                        attributes = @{
-                            enabled = $true
-                            'idp-cert' = '-----BEGIN CERTIFICATE-----...'
-                            'slo-endpoint-url' = 'https://idp.test.com/slo'
-                            'sso-endpoint-url' = 'https://idp.test.com/sso'
-                        }
-                    }
-                }
-            }
-
-            $saml = Get-TfcSAMLSettings -Organization $testOrgName
-
-            $saml.data.attributes.enabled | Should -BeTrue
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
-        }
-
-        It 'Step 2: Update SAML settings' {
-            Mock Invoke-TfcApi -ModuleName TerraformCloud {
-                return @{
-                    data = @{
-                        id = 'saml-123'
-                        attributes = @{
-                            enabled = $true
-                            'slo-endpoint-url' = 'https://newidp.test.com/slo'
-                        }
-                    }
-                }
-            }
-
-            $updated = Update-TfcSAMLSettings -OrganizationName $testOrgName `
-                -SLOEndpoint 'https://newidp.test.com/slo' `
-                -Confirm:$false
-
-            $updated.data.attributes.'slo-endpoint-url' | Should -Be 'https://newidp.test.com/slo'
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
-        }
-
-        It 'Step 3: Revoke SAML previous token' {
-            Mock Invoke-TfcApi -ModuleName TerraformCloud {
-                return @{
-                    data = @{
-                        attributes = @{
-                            'previous-token-revoked-at' = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
-                        }
-                    }
-                }
-            }
-
-            $result = Revoke-TfcSAMLSettings -Organization $testOrgName -Confirm:$false
-
-            $result.data.attributes.'previous-token-revoked-at' | Should -Not -BeNullOrEmpty
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
-        }
-    }
-
     Context 'Organization Entitlements' {
         It 'Should get organization entitlements' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud {

@@ -107,64 +107,6 @@
         'PATCH /workspaces/{}/relationships/ssh-key' = @{ keys = @('data'); data = 'object'; attributes = @('id') }
     }
 
-    # Functions that cannot work, with the request they send. Nothing may be added here: a function
-    # that is fixed or removed must leave the list, and a new function must send a valid request.
-    Unresolved = @{
-        # Another endpoint has this, and the function needs more than another path to use it.
-        'Get-TfcAuditTrailToken' = 'GET /organizations/{}/audit-trail-tokens' # /organizations/{}/authentication-token?token=audit-trails
-        'New-TfcAuditTrailToken' = 'POST /organizations/{}/audit-trail-tokens'
-        'Remove-TfcAuditTrailToken' = 'DELETE /audit-trail-tokens/{}'
-        'Get-TfcPolicyEvaluation' = 'GET /runs/{}/policy-evaluations' # the task stages of the run
-        'Get-TfcRunTaskResult' = 'GET /runs/{}/task-results' # the task stages of the run
-        'Get-TfcWorkspaceReadme' = 'GET /workspaces/{}/readme' # /workspaces/{}?include=readme
-        'Get-TfcTeamMemberDetails' = 'GET /teams/{}/relationships/organization-memberships/{}' # /organization-memberships/{}
-        'Get-TfcOAuthClientOrganization' = 'GET /oauth-clients/{}/organization' # /oauth-clients/{}
-        'Get-TfcInvoiceDetails' = 'GET /organizations/{}/invoices/{}' # /organizations/{}/invoices
-        'Get-TfcOrganizationTag' = 'GET /organizations/{}/tags/{}' # /organizations/{}/tags
-        'Update-TfcNoCodeModuleVariableOptions' = 'POST /no-code-modules/{}/actions/upgrade-variable-options' # PATCH /no-code-modules/{}
-        'Get-TfcRegistryModuleVersionDetails' = 'GET /organizations/{}/registry-modules/{}/{}/{}/{}/{}' # /api/registry/v1/modules/{}/{}/{}/{}
-        'Get-TfcRegistryModuleDependencies' = 'GET /organizations/{}/registry-modules/{}/{}/{}/{}/{}/dependencies' # /api/registry/v1/modules/{}/{}/{}/{}
-        'Get-TfcRegistryModuleDownloadUrl' = 'GET /organizations/{}/registry-modules/{}/{}/{}/{}/{}/download' # /api/registry/v1/modules/{}/{}/{}/{}/download
-        'Publish-TfcRegistryModuleVersion' = 'GET /organizations/{}/registry-modules/{}/{}/{}/{}/{}/upload' # the upload link of the new version
-        'Publish-TfcProviderVersion' = 'GET /organizations/{}/registry-providers/{}/{}/{}/{}/platforms/{}/{}/upload' # the upload link of the new platform
-        'Get-TfcStackDeploymentDetails' = 'GET /stack-deployments/{}' # /stack-deployment-runs/{}
-        'Get-TfcStackDeploymentLog' = 'GET /stack-deployments/{}' # /stack-deployment-steps/{}
-        'Get-TfcStackOutput' = 'GET /stacks/{}/outputs' # /stack-states/{}
-        'Get-TfcStackResource' = 'GET /stacks/{}/resources' # /stack-states/{}
-        'Get-TfcTwoFactorSettings' = 'GET /organizations/{}/two-factor' # collaborator-auth-policy of /organizations/{}
-        'Update-TfcTwoFactorSettings' = 'PATCH /organizations/{}/two-factor'
-        'Get-TfcAdminSettings' = 'GET /admin/settings' # /admin/general-settings, only in Terraform Enterprise
-        'Update-TfcAdminSettings' = 'PATCH /admin/settings'
-        'Get-TfcSAMLSettings' = 'GET /organizations/{}/saml-settings' # /admin/saml-settings, only in Terraform Enterprise
-        'Update-TfcSAMLSettings' = 'PATCH /organizations/{}/saml-settings'
-        'Revoke-TfcSAMLSettings' = 'POST /organizations/{}/saml-settings/actions/revoke'
-
-        # The API has nothing like this.
-        'Approve-TfcChangeRequest' = 'POST /change-requests/{}/actions/approve'
-        'Deny-TfcChangeRequest' = 'POST /change-requests/{}/actions/reject'
-        'Stop-TfcChangeRequest' = 'POST /change-requests/{}/actions/cancel'
-        'Update-TfcChangeRequest' = 'PATCH /change-requests/{}'
-        'Get-TfcChangeRequestComment' = 'GET /change-requests/{}/comments'
-        'Get-TfcFeatureSetDetails' = 'GET /feature-sets/{}'
-        'Get-TfcVCSEventDetails' = 'GET /vcs-events/{}'
-        'Get-TfcWorkspaceResourceDetails' = 'GET /workspace-resources/{}'
-        'Get-TfcRegistryModuleStats' = 'GET /organizations/{}/registry-modules/{}/{}/{}/{}/stats'
-        'Get-TfcRegistrySettings' = 'GET /organizations/{}/registry-settings'
-        'Update-TfcRegistrySettings' = 'PATCH /organizations/{}/registry-settings'
-        'Get-TfcRegistryWebhook' = 'GET /organizations/{}/registry-webhooks'
-        'New-TfcRegistryWebhook' = 'POST /organizations/{}/registry-webhooks'
-        'Update-TfcRegistryWebhook' = 'PATCH /registry-webhooks/{}'
-        'Remove-TfcRegistryWebhook' = 'DELETE /registry-webhooks/{}'
-        'Lock-TfcStateVersion' = 'PATCH /state-versions/{}'
-        'Unlock-TfcStateVersion' = 'PATCH /state-versions/{}'
-        'New-TfcOrganizationTag' = 'POST /organizations/{}/tags'
-        'New-TfcStackDeployment' = 'POST /stack-deployments'
-        'Stop-TfcStackDeployment' = 'POST /stack-deployments/{}/actions/cancel'
-        'Test-TfcStack' = 'POST /stacks/{}/actions/validate'
-        'Update-TfcStackConfiguration' = 'PATCH /stacks/{}/configuration'
-        'Update-TfcOrganizationEntitlement' = 'PATCH /organizations/{}: ''entitlements'' is not one of the attributes'
-    }
-
     # Functions that only check their input.
     NoRequest = @('Test-TfcWorkspaceId')
 }

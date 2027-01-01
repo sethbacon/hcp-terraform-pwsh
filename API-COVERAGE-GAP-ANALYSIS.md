@@ -1,53 +1,44 @@
 # HCP Terraform API coverage
 
-Measured on 31 December 2026, with 396 exported functions.
+Measured on 1 January 2027, with 346 exported functions.
 
 | | Count |
 | --- | ---: |
 | Endpoints in HashiCorp's [API documentation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs) | 494 |
-| Called by the module | 307 (62%) |
-| Not called | 187 |
-| Functions that cannot work | 50 |
+| Called by the module | 306 (62%) |
+| Not called | 188 |
 
 Every function ran with generated arguments against a stand-in for the server, and its requests were compared with the documentation. Earlier versions of this page said about 98%. That number did not come from the requests that the functions send.
 
 The test in [Tests/Unit/ApiContract](Tests/Unit/ApiContract) repeats the comparison in every pull request, with HashiCorp's [OpenAPI specification](https://github.com/hashicorp/go-tfe/blob/main/v2/openapi/spec.json). It fails when a function sends a request that the API does not have. It does not show whether HCP Terraform accepts the values.
 
-## Functions that cannot work
+## Removed functions
 
-These functions are still exported, but HCP Terraform does not have the endpoint they call and answers with the error 404. `Update-TfcOrganizationEntitlement` is the exception: its endpoint exists, but entitlements are not among the settings it accepts. The list is `Unresolved` in [ApiContract.psd1](Tests/Unit/ApiContract/ApiContract.psd1), and the test fails when a function on it starts to work or a new one is missing from it.
+Version 1.5.2 still had 50 functions that could not do what their name says, and they are gone. Most of them called an endpoint that HCP Terraform does not have and got the error 404. `Get-TfcOrganizationTag` lost its `-TagId` parameter for the same reason, and still lists the tags.
 
-### The data is at another endpoint
+### Something else does this
 
-| Function | What the API has |
+| Removed | Use instead |
 | --- | --- |
-| `Get-TfcAuditTrailToken` | `/organizations/{}/authentication-token?token=audit-trails` |
-| `New-TfcAuditTrailToken` | `/organizations/{}/authentication-token?token=audit-trails` |
-| `Remove-TfcAuditTrailToken` | `/organizations/{}/authentication-token?token=audit-trails` |
-| `Get-TfcPolicyEvaluation` | the task stages of the run |
-| `Get-TfcRunTaskResult` | the task stages of the run |
-| `Get-TfcWorkspaceReadme` | `/workspaces/{}?include=readme` |
-| `Get-TfcTeamMemberDetails` | `/organization-memberships/{}` |
-| `Get-TfcOAuthClientOrganization` | `/oauth-clients/{}` |
-| `Get-TfcInvoiceDetails` | `/organizations/{}/invoices` |
-| `Get-TfcOrganizationTag` | `/organizations/{}/tags` |
-| `Update-TfcNoCodeModuleVariableOptions` | `PATCH /no-code-modules/{}` |
-| `Get-TfcRegistryModuleVersionDetails` | `/api/registry/v1/modules/{}/{}/{}/{}` |
-| `Get-TfcRegistryModuleDependencies` | `/api/registry/v1/modules/{}/{}/{}/{}` |
-| `Get-TfcRegistryModuleDownloadUrl` | `/api/registry/v1/modules/{}/{}/{}/{}/download` |
-| `Publish-TfcRegistryModuleVersion` | the upload link of the new version |
-| `Publish-TfcProviderVersion` | the upload link of the new platform |
-| `Get-TfcStackDeploymentDetails` | `/stack-deployment-runs/{}` |
-| `Get-TfcStackDeploymentLog` | `/stack-deployment-steps/{}` |
-| `Get-TfcStackOutput` | `/stack-states/{}` |
-| `Get-TfcStackResource` | `/stack-states/{}` |
-| `Get-TfcTwoFactorSettings` | collaborator-auth-policy of `/organizations/{}` |
-| `Update-TfcTwoFactorSettings` | collaborator-auth-policy of `/organizations/{}` |
-| `Get-TfcAdminSettings` | `/admin/general-settings`, only in Terraform Enterprise |
-| `Update-TfcAdminSettings` | `/admin/general-settings`, only in Terraform Enterprise |
-| `Get-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
-| `Update-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
-| `Revoke-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
+| `Get-TfcAuditTrailToken`, `New-TfcAuditTrailToken`, `Remove-TfcAuditTrailToken` | `/organizations/{}/authentication-token?token=audit-trails`, which no function calls yet |
+| `Get-TfcPolicyEvaluation` | `Get-TfcPolicyEvaluationTask` and `Get-TfcPolicyEvaluationDetails` |
+| `Get-TfcRunTaskResult` | `Get-TfcRunTaskStage` and `Get-TfcRunTaskResultDetails` |
+| `Get-TfcWorkspaceReadme` | `Show-TfcWorkspace` with `-Include readme` |
+| `Get-TfcTeamMemberDetails` | `Get-TfcOrganizationMembershipDetails` |
+| `Get-TfcOAuthClientOrganization` | `Get-TfcOAuthClientDetails` |
+| `Get-TfcInvoiceDetails` | `Get-TfcInvoice` |
+| `Get-TfcCostEstimateLog` | `Get-TfcCostEstimate` |
+| `Update-TfcNoCodeModuleVariableOptions` | `Update-TfcNoCodeModule` |
+| `Publish-TfcRegistryModuleVersion` | `Invoke-TfcRegistryModuleVersionUpload` with the upload link of the new version |
+| `Publish-TfcProviderVersion` | `Invoke-TfcRegistryProviderPlatformUpload` with the upload link of the new platform |
+| `Get-TfcRegistryModuleVersionDetails`, `Get-TfcRegistryModuleDependencies` | `/api/registry/v1/modules/{}/{}/{}/{}`, which no function calls yet |
+| `Get-TfcRegistryModuleDownloadUrl` | `/api/registry/v1/modules/{}/{}/{}/{}/download`, which no function calls yet |
+| `Get-TfcStackDeploymentDetails` | `Get-TfcStackDeploymentRunDetails` |
+| `Get-TfcStackDeploymentLog` | `Get-TfcStackDeploymentStepDetails` and `Get-TfcStackDeploymentStepArtifact` |
+| `Get-TfcStackOutput`, `Get-TfcStackResource` | `/stack-states/{}`, which no function calls yet |
+| `Get-TfcTwoFactorSettings`, `Update-TfcTwoFactorSettings` | `Get-TfcOrganization`, and `Update-TfcOrganization` with `-CollaboratorAuthPolicy` |
+| `Get-TfcAdminSettings`, `Update-TfcAdminSettings` | `/admin/general-settings`, only in Terraform Enterprise |
+| `Get-TfcSAMLSettings`, `Update-TfcSAMLSettings`, `Revoke-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
 
 ### The API has nothing like this
 
@@ -55,7 +46,7 @@ These functions are still exported, but HCP Terraform does not have the endpoint
 
 ## Endpoints that no function calls
 
-The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 187 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
+The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 188 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
 
 | Page | Called | Not called |
 | --- | ---: | --- |
@@ -63,6 +54,7 @@ The names are the pages of the API documentation, and `{}` stands for an ID or a
 | `assessment-results` | 4 of 7 | `POST /assessments/{}/actions/soft-delete-backing-data`<br>`POST /assessments/{}/actions/restore-backing-data`<br>`POST /assessments/{}/actions/permanently-delete-backing-data` |
 | `change-requests` | 2 of 4 | `GET /workspaces/change-requests/{}`<br>`POST /workspaces/change-requests/{}` |
 | `configuration-versions` | 6 of 10 | `GET /runs/{}/configuration-version/download`<br>`POST /configuration-versions/{}/actions/soft_delete_backing_data`<br>`POST /configuration-versions/{}/actions/restore_backing_data`<br>`POST /configuration-versions/{}/actions/permanently_delete_backing_data` |
+| `cost-estimates` | 0 of 1 | `GET /cost-estimates/{}` |
 | `explorer` | 1 of 9 | `GET /organizations/{}/explorer/export/csv`<br>`GET /organizations/{}/explorer/views`<br>`POST /organizations/{}/explorer/views`<br>`GET /organizations/{}/explorer/views/{}`<br>`PATCH /organizations/{}/explorer/views/{}`<br>`DELETE /organizations/{}/explorer/views/{}`<br>`GET /organizations/{}/explorer/views/{}/results`<br>`GET /organizations/{}/explorer/views/{}/csv` |
 | `feature-sets` | 1 of 2 | `GET /organizations/{}/feature-sets` |
 | `github-app-installations` | 1 of 2 | `GET /github-app/installations` |
@@ -112,4 +104,4 @@ The names are the pages of the API documentation, and `{}` stands for an ID or a
 | `variables` | 0 of 4 | `POST /vars`<br>`GET /vars`<br>`PATCH /vars/{}`<br>`DELETE /vars/{}` |
 | `workspaces` | 15 of 28 | `POST /workspaces/{}/actions/safe-delete`<br>`POST /organizations/{}/workspaces/{}/actions/safe-delete`<br>`GET /workspaces/{}/relationships/remote-state-consumers`<br>`PATCH /workspaces/{}/relationships/remote-state-consumers`<br>`POST /workspaces/{}/relationships/remote-state-consumers`<br>`DELETE /workspaces/{}/relationships/remote-state-consumers`<br>`GET /workspaces/{}/relationships/tag-bindings`<br>`GET /workspaces/{}/effective-tag-bindings`<br>`POST /workspaces/{}/relationships/tag-bindings`<br>`PATCH /workspaces/{}/relationships/tag-bindings`<br>`GET /workspaces/{}/relationships/data-retention-policy`<br>`POST /workspaces/{}/relationships/data-retention-policy`<br>`DELETE /workspaces/{}/relationships/data-retention-policy` |
 
-All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `cost-estimates`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `private-registry/modules/tests`, `private-registry/providers/gpg-keys`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `team-access`, `team-tokens`, `teams`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.
+All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `private-registry/modules/tests`, `private-registry/providers/gpg-keys`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `team-access`, `team-tokens`, `teams`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.

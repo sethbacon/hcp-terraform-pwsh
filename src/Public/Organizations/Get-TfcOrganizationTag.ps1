@@ -1,33 +1,28 @@
 <#
 .SYNOPSIS
-    Gets organization tags
+    Lists the tags of an organization
 .DESCRIPTION
-    Retrieves tags for an organization. Can list all tags or get a specific tag by ID.
+    Retrieves the tags that exist in an organization. Each one has its ID, its name and the number of workspaces that use it.
 .PARAMETER OrganizationName
     The organization name
-.PARAMETER TagId
-    Optional tag ID to get a specific tag
+.PARAMETER AllPages
+    Retrieve all pages of results. Without it, HCP Terraform returns the first 20 tags.
 .EXAMPLE
     Get-TfcOrganizationTag -OrganizationName "my-org"
 .EXAMPLE
-    Get-TfcOrganizationTag -OrganizationName "my-org" -TagId "tag-abc123"
+    (Get-TfcOrganizationTag -OrganizationName "my-org" -AllPages).data | Where-Object { $_.attributes.name -eq "production" }
 #>
 function Get-TfcOrganizationTag {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
         [string]$OrganizationName,
+
         [Parameter(Mandatory = $false)]
-        [string]$TagId
+        [switch]$AllPages
     )
 
     Initialize-TfcConnection
-
-    if ($TagId) {
-        Write-Verbose "Getting organization tag: $TagId"
-        return Invoke-TfcApi -Uri "/organizations/$OrganizationName/tags/$TagId" -Method GET
-    } else {
-        Write-Verbose "Listing all tags for organization: $OrganizationName"
-        return Invoke-TfcApi -Uri "/organizations/$OrganizationName/tags" -Method GET
-    }
+    Write-Verbose "Listing all tags for organization: $OrganizationName"
+    return Invoke-TfcApi -Uri "/organizations/$OrganizationName/tags" -AllPages:$AllPages
 }

@@ -145,25 +145,7 @@ Describe 'State Management Integration Test' -Tag 'Integration', 'State' {
     }
 
     Context 'State Locking' {
-        It 'Step 1: Lock state version' {
-            Mock Invoke-TfcApi -ModuleName TerraformCloud {
-                return @{
-                    data = @{
-                        id = 'sv-current-123'
-                        attributes = @{
-                            locked = $true
-                        }
-                    }
-                }
-            }
-
-            $locked = Lock-TfcStateVersion -StateVersionId 'sv-current-123' -Confirm:$false
-
-            $locked.data.attributes.locked | Should -BeTrue
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
-        }
-
-        It 'Step 2: Attempt operations while locked' {
+        It 'Should refuse a new state version while the state is locked' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud {
                 throw [System.Net.WebException]::new("State is locked")
             }
@@ -172,24 +154,6 @@ Describe 'State Management Integration Test' -Tag 'Integration', 'State' {
             $testMD5 = 'abc123'
             { New-TfcStateVersion -WorkspaceId $testWorkspaceId -StateData $testStateData -MD5 $testMD5 -ErrorAction Stop } |
                 Should -Throw "*locked*"
-        }
-
-        It 'Step 3: Unlock state version' {
-            Mock Invoke-TfcApi -ModuleName TerraformCloud {
-                return @{
-                    data = @{
-                        id = 'sv-current-123'
-                        attributes = @{
-                            locked = $false
-                        }
-                    }
-                }
-            }
-
-            $unlocked = Unlock-TfcStateVersion -StateVersionId 'sv-current-123' -Confirm:$false
-
-            $unlocked.data.attributes.locked | Should -BeFalse
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
         }
     }
 
@@ -286,26 +250,6 @@ Describe 'State Management Integration Test' -Tag 'Integration', 'State' {
 
             $resources.data.Count | Should -BeGreaterThan 0
             $resources.data[0].attributes.name | Should -Be 'aws_instance.web'
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
-        }
-
-        It 'Should get specific resource details' {
-            Mock Invoke-TfcApi -ModuleName TerraformCloud {
-                return @{
-                    data = @{
-                        id = 'wsres-123'
-                        attributes = @{
-                            name = 'aws_instance.web'
-                            'resource-type' = 'aws_instance'
-                            module = 'root'
-                        }
-                    }
-                }
-            }
-
-            $resource = Get-TfcWorkspaceResourceDetails -ResourceId 'wsres-123'
-
-            $resource.data.attributes.name | Should -Be 'aws_instance.web'
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
         }
     }

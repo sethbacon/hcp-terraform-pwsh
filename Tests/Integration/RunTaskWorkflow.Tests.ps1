@@ -284,28 +284,6 @@ Describe 'Run Task Workflow Integration Test' -Tag 'Integration', 'RunTasks' {
     }
 
     Context 'Run Task Results' {
-        It 'Should retrieve run task results' {
-            Mock Invoke-TfcApi -ModuleName TerraformCloud {
-                return @{
-                    data = @(
-                        @{
-                            id = 'taskrs-123'
-                            attributes = @{
-                                status = 'passed'
-                                message = 'Task completed successfully'
-                                url = 'https://example.com/results'
-                            }
-                        }
-                    )
-                }
-            }
-
-            $results = Get-TfcRunTaskResult -RunId 'run-test123'
-
-            $results.data[0].attributes.status | Should -Be 'passed'
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
-        }
-
         It 'Should retrieve specific task result details' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud {
                 return @{

@@ -566,17 +566,6 @@ function Initialize-MockData {
             )
         }
 
-        WorkspaceResourceDetails = @{
-            data = @{
-                id = "wsres-mocktest123"
-                attributes = @{
-                    name = "aws_instance.example"
-                    provider = "aws"
-                    type = "aws_instance"
-                }
-            }
-        }
-
         OAuthTokens = @{
             data = @(
                 @{
@@ -599,18 +588,6 @@ function Initialize-MockData {
                     }
                 }
             )
-        }
-
-        CostEstimateLogs = "Mock cost estimate logs content"
-
-        VCSEventDetails = @{
-            data = @{
-                id = "vcsev-mocktest123"
-                attributes = @{
-                    "commit-sha" = "abc123def456"
-                    "commit-message" = "Mock commit message"
-                }
-            }
         }
 
         # Phase 6 Mock Data
@@ -676,24 +653,6 @@ function Initialize-MockData {
         }
 
         # Phase 7 Mock Data
-        AdminSettings = @{
-            data = @{
-                attributes = @{
-                    "policy-enforcement" = $true
-                    "cost-estimation-enabled" = $true
-                }
-            }
-        }
-
-        SAMLSettings = @{
-            data = @{
-                attributes = @{
-                    enabled = $true
-                    "sso-endpoint-url" = "https://idp.example.com/sso"
-                }
-            }
-        }
-
         AdminUsers = @{
             data = @(
                 @{
@@ -705,15 +664,6 @@ function Initialize-MockData {
                     }
                 }
             )
-        }
-
-        RegistrySettings = @{
-            data = @{
-                attributes = @{
-                    "module-consumers-enabled" = $true
-                    "provider-consumers-enabled" = $true
-                }
-            }
         }
 
         Subscriptions = @{
@@ -735,14 +685,6 @@ function Initialize-MockData {
                     }
                 }
             )
-        }
-
-        TwoFactorSettings = @{
-            data = @{
-                attributes = @{
-                    required = $true
-                }
-            }
         }
     }
 }
@@ -1152,7 +1094,6 @@ function Invoke-MockTfcFunction {
         "Remove-TfcVariableSetVariable" { return $true }
         "Get-TfcTeamMember" { return $script:MockData.TeamMembers }
         "Add-TfcTeamMember" { return $true }
-        "Get-TfcTeamMemberDetails" { return @{ data = $script:MockData.TeamMembers.data[0] } }
         "Remove-TfcTeamMember" { return $true }
         "Add-TfcProjectTeamAccess" {
             return @{
@@ -1170,58 +1111,36 @@ function Invoke-MockTfcFunction {
         "Get-TfcOrganizationMembership" { return $script:MockData.OrganizationMemberships }
         "Remove-TfcOrganizationMembership" { return $true }
         "Get-TfcOrganizationTag" { return $script:MockData.OrganizationTags }
-        "New-TfcOrganizationTag" {
-            return @{
-                data = @{
-                    id = "tag-mockcreated$(Get-Random)"
-                    type = "tags"
-                    attributes = @{ name = $Parameters.Name }
-                }
-            }
-        }
         "Remove-TfcOrganizationTag" { return $true }
         "Add-TfcOrganizationTagRelationship" { return $true }
         "Remove-TfcOrganizationTagRelationship" { return $true }
 
         # Phase 5 Mock Handlers
         "Get-TfcRunDetails" { return $script:MockData.RunDetails }
-        "Get-TfcRunTaskResult" { return $script:MockData.RunTaskResults }
         "Get-TfcRunTaskResultDetails" { return $script:MockData.RunTaskResults.data[0] }
-        "Get-TfcWorkspaceResourceDetails" { return $script:MockData.WorkspaceResourceDetails }
         "Get-TfcOAuthToken" { return $script:MockData.OAuthTokens }
         "Get-TfcOAuthTokenDetails" { return $script:MockData.OAuthTokens.data[0] }
         "Update-TfcOAuthToken" { return $script:MockData.OAuthTokens.data[0] }
         "Remove-TfcOAuthToken" { return $true }
         "Get-TfcAssessmentResult" { return $script:MockData.AssessmentResults }
         "Get-TfcAssessmentResultDetails" { return $script:MockData.AssessmentResults.data[0] }
-        "Get-TfcCostEstimateLog" { return $script:MockData.CostEstimateLogs }
-        "Get-TfcVCSEventDetails" { return $script:MockData.VCSEventDetails }
         "Invoke-TfcStateRollback" { return @{ data = @{ id = "sv-rollback123"; attributes = @{ serial = 2 } } } }
 
         # Phase 6 Mock Handlers
         "Get-TfcChangeRequest" { return $script:MockData.ChangeRequests }
         "New-TfcChangeRequest" { return @{ data = @{ id = "chreq-new123"; attributes = @{ message = "New change request"; status = "pending" } } } }
         "Get-TfcChangeRequestDetails" { return @{ data = $script:MockData.ChangeRequests.data[0] } }
-        "Approve-TfcChangeRequest" { return $true }
-        "Deny-TfcChangeRequest" { return $true }
         "New-TfcNoCodeModule" { return @{ data = @{ id = "ncm-new123"; attributes = @{ enabled = $true } } } }
         "Get-TfcNoCodeModule" { return $script:MockData.NoCodeModules }
         "Update-TfcNoCodeModule" { return $script:MockData.NoCodeModules }
         "Remove-TfcNoCodeModule" { return $true }
-        "Update-TfcNoCodeModuleVariableOptions" { return $true }
         "Get-TfcGitHubAppInstallation" { return $script:MockData.GitHubAppInstallations }
         "Get-TfcGitHubAppInstallationDetails" { return @{ data = $script:MockData.GitHubAppInstallations.data[0] } }
         "Invoke-TfcExplorerQuery" { return $script:MockData.GraphQLResult }
         "Get-TfcIPRange" { return $script:MockData.IPRanges }
         "Get-TfcFeatureSet" { return $script:MockData.FeatureSets }
-        "Get-TfcFeatureSetDetails" { return @{ data = $script:MockData.FeatureSets.data[0] } }
 
         # Phase 7 Mock Handlers
-        "Get-TfcAdminSettings" { return $script:MockData.AdminSettings }
-        "Update-TfcAdminSettings" { return $script:MockData.AdminSettings }
-        "Get-TfcSAMLSettings" { return $script:MockData.SAMLSettings }
-        "Update-TfcSAMLSettings" { return $script:MockData.SAMLSettings }
-        "Revoke-TfcSAMLSettings" { return $true }
         "Get-TfcAdminUser" { return $script:MockData.AdminUsers }
         "Suspend-TfcUser" { return $true }
         "Resume-TfcUser" { return $true }
@@ -1229,12 +1148,8 @@ function Invoke-MockTfcFunction {
         "Revoke-TfcAdminPrivilege" { return $true }
         "Disable-TfcUserTwoFactor" { return $true }
         "New-TfcUserImpersonation" { return @{ data = @{ id = "at-imp123"; attributes = @{ token = "mock-impersonation-token" } } } }
-        "Get-TfcRegistrySettings" { return $script:MockData.RegistrySettings }
-        "Update-TfcRegistrySettings" { return $script:MockData.RegistrySettings }
         "Get-TfcSubscription" { return $script:MockData.Subscriptions }
         "Get-TfcInvoice" { return $script:MockData.Invoices }
-        "Get-TfcTwoFactorSettings" { return $script:MockData.TwoFactorSettings }
-        "Update-TfcTwoFactorSettings" { return $script:MockData.TwoFactorSettings }
 
         default {
             return @{
@@ -3240,22 +3155,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
     }
 
-    # Test 116: Get Team Member Details
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcTeamMemberDetails" -Parameters @{
-                TeamId = "team-mocktest123"
-                OrganizationMembershipId = "ou-mocktest123"
-            }
-            if ($result.data) {
-                Add-TestResult "Get Team Member Details" "MOCK" "Retrieved team member details in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get Team Member Details" "FAIL" $_.Exception.Message
-        }
-    }
-
     # Test 117: Remove Team Member
     if ($MockMode) {
         try {
@@ -3383,22 +3282,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
     }
 
-    # Test 126: Create Organization Tag
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "New-TfcOrganizationTag" -Parameters @{
-                OrganizationName = "mock-org"
-                Name = "production"
-            }
-            if ($result.data.id) {
-                Add-TestResult "Create Organization Tag" "MOCK" "Created organization tag in mock mode: $($result.data.id)"
-            }
-        }
-        catch {
-            Add-TestResult "Create Organization Tag" "FAIL" $_.Exception.Message
-        }
-    }
-
     # Test 127: Add Organization Tag Relationship
     if ($MockMode) {
         try {
@@ -3464,19 +3347,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
     }
 
-    # Test 131: Get Run Task Results
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcRunTaskResult" -Parameters @{ RunId = "run-mocktest123" }
-            if ($result.data) {
-                Add-TestResult "Get Run Task Results" "MOCK" "Retrieved run task results in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get Run Task Results" "FAIL" $_.Exception.Message
-        }
-    }
-
     # Test 132: Get Run Task Result Details
     if ($MockMode) {
         try {
@@ -3487,19 +3357,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
         catch {
             Add-TestResult "Get Run Task Result Details" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 133: Get Workspace Resource Details
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcWorkspaceResourceDetails" -Parameters @{ ResourceId = "wsres-mocktest123" }
-            if ($result.data.id) {
-                Add-TestResult "Get Workspace Resource Details" "MOCK" "Retrieved workspace resource details in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get Workspace Resource Details" "FAIL" $_.Exception.Message
         }
     }
 
@@ -3584,32 +3441,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
     }
 
-    # Test 140: Get Cost Estimate Logs
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcCostEstimateLog" -Parameters @{ CostEstimateId = "ce-mocktest123" }
-            if ($result) {
-                Add-TestResult "Get Cost Estimate Logs" "MOCK" "Retrieved cost estimate logs in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get Cost Estimate Logs" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 141: Get VCS Event Details
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcVCSEventDetails" -Parameters @{ VCSEventId = "vcsev-mocktest123" }
-            if ($result.data.id) {
-                Add-TestResult "Get VCS Event Details" "MOCK" "Retrieved VCS event details in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get VCS Event Details" "FAIL" $_.Exception.Message
-        }
-    }
-
     # Test 142: Invoke State Rollback
     if ($MockMode) {
         try {
@@ -3672,38 +3503,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
     }
 
-    # Test 146: Approve Change Request
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Approve-TfcChangeRequest" -Parameters @{
-                ChangeRequestId = "chreq-mocktest123"
-                Comment = "Approved for testing"
-            }
-            if ($result) {
-                Add-TestResult "Approve Change Request" "MOCK" "Approved change request in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Approve Change Request" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 147: Deny Change Request
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Deny-TfcChangeRequest" -Parameters @{
-                ChangeRequestId = "chreq-mocktest123"
-                Comment = "Denied for testing"
-            }
-            if ($result) {
-                Add-TestResult "Deny Change Request" "MOCK" "Denied change request in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Deny Change Request" "FAIL" $_.Exception.Message
-        }
-    }
-
     # Test 148: Create No-Code Module
     if ($MockMode) {
         try {
@@ -3760,19 +3559,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
         catch {
             Add-TestResult "Remove No-Code Module" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 152: Update No-Code Module Variable Options
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Update-TfcNoCodeModuleVariableOptions" -Parameters @{ NoCodeModuleId = "ncm-mocktest123" }
-            if ($result) {
-                Add-TestResult "Update No-Code Module Variable Options" "MOCK" "Updated variable options in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Update No-Code Module Variable Options" "FAIL" $_.Exception.Message
         }
     }
 
@@ -3844,92 +3630,9 @@ if ($RunDestructiveTests -or $MockMode) {
         }
     }
 
-    # Test 158: Get Feature Set Details
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcFeatureSetDetails" -Parameters @{ FeatureSetId = "fs-mocktest123" }
-            if ($result.data.id) {
-                Add-TestResult "Get Feature Set Details" "MOCK" "Retrieved feature set details in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get Feature Set Details" "FAIL" $_.Exception.Message
-        }
-    }
-
     #endregion
 
     #region Phase 7: Enterprise & Admin Features Tests
-
-    # Test 159: Get Admin Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcAdminSettings"
-            if ($result.data.attributes) {
-                Add-TestResult "Get Admin Settings" "MOCK" "Retrieved admin settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get Admin Settings" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 160: Update Admin Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Update-TfcAdminSettings" -Parameters @{
-                EnablePolicyEnforcement = $true
-            }
-            if ($result.data.attributes) {
-                Add-TestResult "Update Admin Settings" "MOCK" "Updated admin settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Update Admin Settings" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 161: Get SAML Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcSAMLSettings" -Parameters @{ OrganizationName = "mock-org" }
-            if ($result.data.attributes) {
-                Add-TestResult "Get SAML Settings" "MOCK" "Retrieved SAML settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get SAML Settings" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 162: Update SAML Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Update-TfcSAMLSettings" -Parameters @{
-                OrganizationName = "mock-org"
-                Enabled = $true
-            }
-            if ($result.data.attributes) {
-                Add-TestResult "Update SAML Settings" "MOCK" "Updated SAML settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Update SAML Settings" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 163: Revoke SAML Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Revoke-TfcSAMLSettings" -Parameters @{ OrganizationName = "mock-org" }
-            if ($result) {
-                Add-TestResult "Revoke SAML Settings" "MOCK" "Revoked SAML settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Revoke SAML Settings" "FAIL" $_.Exception.Message
-        }
-    }
 
     # Test 164: Get Admin Users
     if ($MockMode) {
@@ -4022,35 +3725,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
     }
 
-    # Test 171: Get Registry Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcRegistrySettings" -Parameters @{ OrganizationName = "mock-org" }
-            if ($result.data.attributes) {
-                Add-TestResult "Get Registry Settings" "MOCK" "Retrieved registry settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get Registry Settings" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 172: Update Registry Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Update-TfcRegistrySettings" -Parameters @{
-                OrganizationName = "mock-org"
-                ModuleConsumersEnabled = $true
-            }
-            if ($result.data.attributes) {
-                Add-TestResult "Update Registry Settings" "MOCK" "Updated registry settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Update Registry Settings" "FAIL" $_.Exception.Message
-        }
-    }
-
     # Test 173: Get Subscription
     if ($MockMode) {
         try {
@@ -4074,35 +3748,6 @@ if ($RunDestructiveTests -or $MockMode) {
         }
         catch {
             Add-TestResult "Get Invoices" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 175: Get Two-Factor Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Get-TfcTwoFactorSettings" -Parameters @{ OrganizationName = "mock-org" }
-            if ($result.data.attributes) {
-                Add-TestResult "Get Two-Factor Settings" "MOCK" "Retrieved 2FA settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Get Two-Factor Settings" "FAIL" $_.Exception.Message
-        }
-    }
-
-    # Test 176: Update Two-Factor Settings
-    if ($MockMode) {
-        try {
-            $result = Invoke-MockTfcFunction -FunctionName "Update-TfcTwoFactorSettings" -Parameters @{
-                OrganizationName = "mock-org"
-                Required = $true
-            }
-            if ($result.data.attributes) {
-                Add-TestResult "Update Two-Factor Settings" "MOCK" "Updated 2FA settings in mock mode"
-            }
-        }
-        catch {
-            Add-TestResult "Update Two-Factor Settings" "FAIL" $_.Exception.Message
         }
     }
 
@@ -4169,7 +3814,7 @@ Write-Host "   Test Organization Mode:     ./Test-TerraformCloudModule.ps1 -UseT
 Write-Host "   Production Safe Mode:       ./Test-TerraformCloudModule.ps1" -ForegroundColor Gray
 Write-Host "   Full Test Suite:            ./Test-TerraformCloudModule.ps1 -UseTestOrganization -RunDestructiveTests" -ForegroundColor Gray
 
-Write-Host "`n📊 Test Categories Covered (177 Total Tests):" -ForegroundColor Green
+Write-Host "`n📊 Test Categories Covered (158 Total Tests):" -ForegroundColor Green
 Write-Host "   ✓ Core Module Functions" -ForegroundColor Gray
 Write-Host "   ✓ Authentication & Account" -ForegroundColor Gray
 Write-Host "   ✓ Organization Management" -ForegroundColor Gray

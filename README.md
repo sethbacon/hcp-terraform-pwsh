@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **396 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **346 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -91,7 +91,7 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 ## Available Functions
 
-**396 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**346 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 ### Account & User Management (19)
 
@@ -99,19 +99,19 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 ### Organizations (22)
 
-`Get-TfcOrganization`, `New-TfcOrganization`, `Update-TfcOrganization`, `Remove-TfcOrganization`, `Get-TfcOrganizationEntitlements`, `Update-TfcOrganizationEntitlement`, `Get-TfcOrganizationMembership`, `Get-TfcOrganizationMembershipDetails`, `Invoke-TfcOrganizationMembershipInvite`, `Remove-TfcOrganizationMembership`, `New-TfcOrganizationToken`, `Remove-TfcOrganizationToken`, `Get-TfcOrganizationTag`, `New-TfcOrganizationTag`, `Remove-TfcOrganizationTag`, `Add-TfcOrganizationTagRelationship`, `Remove-TfcOrganizationTagRelationship`, `Add-TfcTagWorkspace`, `Get-TfcOrganizationTeamToken`, `Get-TfcOrganizationModuleProducer`, `Get-TfcReservedTagKey`, `New-TfcReservedTagKey`, `Remove-TfcReservedTagKey`, `Update-TfcReservedTagKey`
+`Get-TfcOrganization`, `New-TfcOrganization`, `Update-TfcOrganization`, `Remove-TfcOrganization`, `Get-TfcOrganizationEntitlements`, `Get-TfcOrganizationMembership`, `Get-TfcOrganizationMembershipDetails`, `Invoke-TfcOrganizationMembershipInvite`, `Remove-TfcOrganizationMembership`, `New-TfcOrganizationToken`, `Remove-TfcOrganizationToken`, `Get-TfcOrganizationTag`, `Remove-TfcOrganizationTag`, `Add-TfcOrganizationTagRelationship`, `Remove-TfcOrganizationTagRelationship`, `Add-TfcTagWorkspace`, `Get-TfcOrganizationTeamToken`, `Get-TfcOrganizationModuleProducer`, `Get-TfcReservedTagKey`, `New-TfcReservedTagKey`, `Remove-TfcReservedTagKey`, `Update-TfcReservedTagKey`
 
-### Workspaces (19)
+### Workspaces (17)
 
-`Get-TfcWorkspace`, `Show-TfcWorkspace`, `New-TfcWorkspace`, `Update-TfcWorkspace`, `Remove-TfcWorkspace`, `Remove-TfcWorkspaceSafely`, `Lock-TfcWorkspace`, `Unlock-TfcWorkspace`, `Invoke-TfcWorkspaceForceUnlock`, `Find-TfcWorkspace`, `Test-TfcWorkspaceId`, `Get-TfcWorkspaceTag`, `Set-TfcWorkspaceTag`, `Get-TfcWorkspaceResource`, `Get-TfcWorkspaceResourceDetails`, `Get-TfcWorkspaceReadme`, `Remove-TfcWorkspaceVCS`, `Set-TfcWorkspaceSSHKey`, `Move-TfcWorkspaceToProject`
+`Get-TfcWorkspace`, `Show-TfcWorkspace`, `New-TfcWorkspace`, `Update-TfcWorkspace`, `Remove-TfcWorkspace`, `Remove-TfcWorkspaceSafely`, `Lock-TfcWorkspace`, `Unlock-TfcWorkspace`, `Invoke-TfcWorkspaceForceUnlock`, `Find-TfcWorkspace`, `Test-TfcWorkspaceId`, `Get-TfcWorkspaceTag`, `Set-TfcWorkspaceTag`, `Get-TfcWorkspaceResource`, `Remove-TfcWorkspaceVCS`, `Set-TfcWorkspaceSSHKey`, `Move-TfcWorkspaceToProject`
 
 ### Projects (7)
 
 `Get-TfcProject`, `New-TfcProject`, `Update-TfcProject`, `Remove-TfcProject`, `Get-TfcProjectTagBinding`, `Get-TfcProjectEffectiveTagBinding`, `Set-TfcProjectTagBinding`
 
-### Variables & Variable Sets (22)
+### Variables & Variable Sets (21)
 
-`Get-TfcWorkspaceVariable`, `Set-TfcWorkspaceVariable`, `Update-TfcWorkspaceVariable`, `Remove-TfcWorkspaceVariable`, `Get-TfcVariableSet`, `Get-TfcVariableSetDetails`, `New-TfcVariableSet`, `Update-TfcVariableSet`, `Remove-TfcVariableSet`, `Get-TfcVariableSetVariable`, `New-TfcVariableSetVariable`, `Update-TfcVariableSetVariable`, `Remove-TfcVariableSetVariable`, `Set-TfcVariableSetWorkspace`, `Remove-TfcVariableSetWorkspace`, `Set-TfcVariableSetProject`, `Remove-TfcVariableSetProject`, `Set-TfcVariableSetStack`, `Remove-TfcVariableSetStack`, `Get-TfcWorkspaceVariableSet`, `Get-TfcProjectVariableSet`, `Update-TfcNoCodeModuleVariableOptions`
+`Get-TfcWorkspaceVariable`, `Set-TfcWorkspaceVariable`, `Update-TfcWorkspaceVariable`, `Remove-TfcWorkspaceVariable`, `Get-TfcVariableSet`, `Get-TfcVariableSetDetails`, `New-TfcVariableSet`, `Update-TfcVariableSet`, `Remove-TfcVariableSet`, `Get-TfcVariableSetVariable`, `New-TfcVariableSetVariable`, `Update-TfcVariableSetVariable`, `Remove-TfcVariableSetVariable`, `Set-TfcVariableSetWorkspace`, `Remove-TfcVariableSetWorkspace`, `Set-TfcVariableSetProject`, `Remove-TfcVariableSetProject`, `Set-TfcVariableSetStack`, `Remove-TfcVariableSetStack`, `Get-TfcWorkspaceVariableSet`, `Get-TfcProjectVariableSet`
 
 ### Runs (18)
 
@@ -125,33 +125,33 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `Get-TfcConfigurationVersionList`, `Get-TfcConfigurationVersion`, `Get-TfcConfigurationVersionIngressAttributes`, `New-TfcConfigurationVersion`, `Invoke-TfcConfigurationUpload`, `Invoke-TfcConfigurationVersionArchive`, `Save-TfcConfigurationVersion`
 
-### State Management (10)
+### State Management (8)
 
-`Get-TfcCurrentStateVersion`, `Get-TfcStateVersion`, `New-TfcStateVersion`, `New-TfcStateVersionJson`, `Get-TfcStateVersionOutput`, `Get-TfcStateVersionOutputDetails`, `Get-TfcStateFile`, `Invoke-TfcStateRollback`, `Lock-TfcStateVersion`, `Unlock-TfcStateVersion`
+`Get-TfcCurrentStateVersion`, `Get-TfcStateVersion`, `New-TfcStateVersion`, `New-TfcStateVersionJson`, `Get-TfcStateVersionOutput`, `Get-TfcStateVersionOutputDetails`, `Get-TfcStateFile`, `Invoke-TfcStateRollback`
 
-### Teams & Access Control (22)
+### Teams & Access Control (21)
 
-`Get-TfcTeam`, `Get-TfcTeamDetails`, `New-TfcTeam`, `Update-TfcTeam`, `Remove-TfcTeam`, `Get-TfcTeamAccess`, `Get-TfcTeamMember`, `Get-TfcTeamMemberDetails`, `Add-TfcTeamMember`, `Remove-TfcTeamMember`, `New-TfcTeamToken`, `Remove-TfcTeamToken`, `Show-TfcTeamToken`, `Add-TfcWorkspaceTeamAccess`, `Update-TfcWorkspaceTeamAccess`, `Remove-TfcWorkspaceTeamAccess`, `Show-TfcWorkspaceTeamAccess`, `Get-TfcProjectTeamAccess`, `Get-TfcProjectTeamAccessDetails`, `Add-TfcProjectTeamAccess`, `Update-TfcProjectTeamAccess`, `Remove-TfcProjectTeamAccess`
+`Get-TfcTeam`, `Get-TfcTeamDetails`, `New-TfcTeam`, `Update-TfcTeam`, `Remove-TfcTeam`, `Get-TfcTeamAccess`, `Get-TfcTeamMember`, `Add-TfcTeamMember`, `Remove-TfcTeamMember`, `New-TfcTeamToken`, `Remove-TfcTeamToken`, `Show-TfcTeamToken`, `Add-TfcWorkspaceTeamAccess`, `Update-TfcWorkspaceTeamAccess`, `Remove-TfcWorkspaceTeamAccess`, `Show-TfcWorkspaceTeamAccess`, `Get-TfcProjectTeamAccess`, `Get-TfcProjectTeamAccessDetails`, `Add-TfcProjectTeamAccess`, `Update-TfcProjectTeamAccess`, `Remove-TfcProjectTeamAccess`
 
-### Policy Management (27)
+### Policy Management (28)
 
-`Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluation`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`
+`Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`
 
-### Registry Modules (19)
+### Registry Modules (9)
 
-`Get-TfcRegistryModule`, `New-TfcRegistryModule`, `Update-TfcRegistryModule`, `Remove-TfcRegistryModule`, `Find-TfcRegistryModule`, `Get-TfcRegistryModuleVersion`, `Get-TfcRegistryModuleVersionDetails`, `New-TfcRegistryModuleVersion`, `Remove-TfcRegistryModuleVersion`, `Invoke-TfcRegistryModuleVersionUpload`, `Publish-TfcRegistryModuleVersion`, `Get-TfcRegistryModuleDownloadUrl`, `Get-TfcRegistryModuleDependencies`, `Get-TfcRegistryModuleStats`, `Get-TfcRegistrySettings`, `Update-TfcRegistrySettings`, `Get-TfcRegistryWebhook`, `New-TfcRegistryWebhook`, `Update-TfcRegistryWebhook`, `Remove-TfcRegistryWebhook`
+`Get-TfcRegistryModule`, `New-TfcRegistryModule`, `Update-TfcRegistryModule`, `Remove-TfcRegistryModule`, `Find-TfcRegistryModule`, `Get-TfcRegistryModuleVersion`, `New-TfcRegistryModuleVersion`, `Remove-TfcRegistryModuleVersion`, `Invoke-TfcRegistryModuleVersionUpload`
 
-### Registry Providers (12)
+### Registry Providers (13)
 
-`Get-TfcRegistryProvider`, `New-TfcRegistryProvider`, `Remove-TfcRegistryProvider`, `Find-TfcRegistryProvider`, `Get-TfcRegistryProviderVersion`, `Get-TfcRegistryProviderVersionDetails`, `New-TfcRegistryProviderVersion`, `Remove-TfcRegistryProviderVersion`, `Invoke-TfcRegistryProviderVersionUpload`, `Get-TfcRegistryProviderPlatform`, `New-TfcRegistryProviderPlatform`, `Remove-TfcRegistryProviderPlatform`, `Publish-TfcProviderVersion`
+`Get-TfcRegistryProvider`, `New-TfcRegistryProvider`, `Remove-TfcRegistryProvider`, `Find-TfcRegistryProvider`, `Get-TfcRegistryProviderVersion`, `Get-TfcRegistryProviderVersionDetails`, `New-TfcRegistryProviderVersion`, `Remove-TfcRegistryProviderVersion`, `Invoke-TfcRegistryProviderVersionUpload`, `Get-TfcRegistryProviderPlatform`, `New-TfcRegistryProviderPlatform`, `Remove-TfcRegistryProviderPlatform`, `Invoke-TfcRegistryProviderPlatformUpload`
 
 ### Registry Module Tests (11)
 
 `Get-TfcRegistryModuleTestRun`, `Get-TfcRegistryModuleTestRunDetails`, `New-TfcRegistryModuleTestRun`, `Stop-TfcRegistryModuleTestRun`, `Stop-TfcRegistryModuleTestRunForce`, `New-TfcRegistryModuleTestConfigVersion`, `Invoke-TfcRegistryModuleTestConfigUpload`, `Get-TfcRegistryModuleTestVariable`, `New-TfcRegistryModuleTestVariable`, `Update-TfcRegistryModuleTestVariable`, `Remove-TfcRegistryModuleTestVariable`
 
-### Run Tasks (11)
+### Run Tasks (10)
 
-`Get-TfcRunTask`, `Get-TfcRunTaskDetails`, `New-TfcRunTask`, `Update-TfcRunTask`, `Remove-TfcRunTask`, `Get-TfcWorkspaceRunTask`, `Add-TfcWorkspaceRunTask`, `Update-TfcWorkspaceRunTask`, `Remove-TfcWorkspaceRunTask`, `Get-TfcRunTaskResult`, `Get-TfcRunTaskResultDetails`
+`Get-TfcRunTask`, `Get-TfcRunTaskDetails`, `New-TfcRunTask`, `Update-TfcRunTask`, `Remove-TfcRunTask`, `Get-TfcWorkspaceRunTask`, `Add-TfcWorkspaceRunTask`, `Update-TfcWorkspaceRunTask`, `Remove-TfcWorkspaceRunTask`, `Get-TfcRunTaskResultDetails`
 
 ### Notification Configurations (9)
 
@@ -165,17 +165,17 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `Get-TfcSSHKey`, `New-TfcSSHKey`, `Update-TfcSSHKey`, `Remove-TfcSSHKey`, `Set-TfcWorkspaceSSHKey`
 
-### OAuth & VCS (10)
+### OAuth & VCS (9)
 
-`Get-TfcOAuthClient`, `Get-TfcOAuthClientDetails`, `Get-TfcOAuthClientOrganization`, `New-TfcOAuthClient`, `Update-TfcOAuthClient`, `Remove-TfcOAuthClient`, `Get-TfcOAuthToken`, `Get-TfcOAuthTokenDetails`, `Update-TfcOAuthToken`, `Remove-TfcOAuthToken`
+`Get-TfcOAuthClient`, `Get-TfcOAuthClientDetails`, `New-TfcOAuthClient`, `Update-TfcOAuthClient`, `Remove-TfcOAuthClient`, `Get-TfcOAuthToken`, `Get-TfcOAuthTokenDetails`, `Update-TfcOAuthToken`, `Remove-TfcOAuthToken`
 
-### Stacks & Deployments (37)
+### Stacks & Deployments (29)
 
-**Stacks core:** `Get-TfcStack`, `Get-TfcStackDetails`, `New-TfcStack`, `Update-TfcStack`, `Remove-TfcStack`, `Test-TfcStack`, `Get-TfcStackOutput`, `Get-TfcStackResource`
+**Stacks core:** `Get-TfcStack`, `Get-TfcStackDetails`, `New-TfcStack`, `Update-TfcStack`, `Remove-TfcStack`
 
-**Stack configurations:** `Get-TfcStackConfiguration`, `Update-TfcStackConfiguration`, `Invoke-TfcStackFetchLatestVCS`, `Get-TfcStackConfigurationDiagnostic`, `Get-TfcStackConfigurationUploadUrl`, `Save-TfcStackConfigurationSourceBundle`
+**Stack configurations:** `Get-TfcStackConfiguration`, `Invoke-TfcStackFetchLatestVCS`, `Get-TfcStackConfigurationDiagnostic`, `Get-TfcStackConfigurationUploadUrl`, `Save-TfcStackConfigurationSourceBundle`
 
-**Stack deployments:** `Get-TfcStackDeployment`, `Get-TfcStackDeploymentDetails`, `Get-TfcStackDeploymentLog`, `New-TfcStackDeployment`, `Stop-TfcStackDeployment`
+**Stack deployments:** `Get-TfcStackDeployment`
 
 **Deployment groups:** `Get-TfcStackDeploymentGroup`, `Get-TfcStackDeploymentGroupDetails`, `Approve-TfcStackDeploymentGroupPlans`, `Restart-TfcStackDeploymentGroup`
 
@@ -193,33 +193,33 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `Get-TfcAssessmentResult`, `Get-TfcAssessmentResultDetails`, `Get-TfcAssessmentResultJsonOutput`, `Get-TfcAssessmentResultJsonSchema`, `Get-TfcAssessmentResultLog`
 
-### Change Requests (8)
+### Change Requests (3)
 
-`Get-TfcChangeRequest`, `Get-TfcChangeRequestDetails`, `Get-TfcChangeRequestComment`, `New-TfcChangeRequest`, `Approve-TfcChangeRequest`, `Deny-TfcChangeRequest`, `Stop-TfcChangeRequest`, `Update-TfcChangeRequest`
+`Get-TfcChangeRequest`, `Get-TfcChangeRequestDetails`, `New-TfcChangeRequest`
 
 ### No-Code Provisioning (8)
 
 `Get-TfcNoCodeModule`, `New-TfcNoCodeModule`, `Update-TfcNoCodeModule`, `Remove-TfcNoCodeModule`, `New-TfcNoCodeWorkspace`, `Get-TfcNoCodeWorkspaceUpgrade`, `Invoke-TfcNoCodeWorkspaceUpgrade`, `Confirm-TfcNoCodeWorkspaceUpgrade`
 
-### Cost Estimates (2)
+### Cost Estimates (1)
 
-`Get-TfcCostEstimate`, `Get-TfcCostEstimateLog`
+`Get-TfcCostEstimate`
 
 ### Comments (2)
 
 `Get-TfcComment`, `New-TfcComment`
 
-### Audit Trail (4)
+### Audit Trail (1)
 
-`Get-TfcAuditTrail`, `Get-TfcAuditTrailToken`, `New-TfcAuditTrailToken`, `Remove-TfcAuditTrailToken`
+`Get-TfcAuditTrail`
 
 ### GPG Keys (5)
 
 `Get-TfcGPGKey`, `Get-TfcGPGKeyDetails`, `New-TfcGPGKey`, `Update-TfcGPGKey`, `Remove-TfcGPGKey`
 
-### Enterprise Admin (13)
+### Enterprise Admin (4)
 
-`Get-TfcAdminSettings`, `Update-TfcAdminSettings`, `Get-TfcSAMLSettings`, `Update-TfcSAMLSettings`, `Revoke-TfcSAMLSettings`, `Get-TfcTwoFactorSettings`, `Update-TfcTwoFactorSettings`, `Get-TfcInvoice`, `Get-TfcInvoiceDetails`, `Get-TfcNextInvoice`, `Get-TfcOrganizationSubscription`, `Get-TfcFeatureSet`, `Get-TfcFeatureSetDetails`
+`Get-TfcInvoice`, `Get-TfcNextInvoice`, `Get-TfcOrganizationSubscription`, `Get-TfcFeatureSet`
 
 ### IP Allow Lists (12)
 
@@ -229,9 +229,9 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 
 `New-TfcQuery`, `Get-TfcQuery`, `Get-TfcQueryDetails`, `Stop-TfcQuery`
 
-### Additional (7)
+### Additional (6)
 
-`Get-TfcVCSEvent`, `Get-TfcVCSEventDetails`, `Get-TfcGitHubAppInstallation`, `Get-TfcGitHubAppInstallationDetails`, `Get-TfcGroupMemberRole`, `Get-TfcGroupMemberRoleDetails`, `Invoke-TfcExplorerQuery`
+`Get-TfcVCSEvent`, `Get-TfcGitHubAppInstallation`, `Get-TfcGitHubAppInstallationDetails`, `Get-TfcGroupMemberRole`, `Get-TfcGroupMemberRoleDetails`, `Invoke-TfcExplorerQuery`
 
 ## Examples
 
@@ -358,8 +358,8 @@ New-TfcRunTask -Organization "my-org" -Name "security-scan" -Url "https://scanne
 # Attach run task to workspace
 Add-TfcWorkspaceRunTask -WorkspaceId "ws-123" -RunTaskId "task-123" -Stage "post_plan" -EnforcementLevel "advisory"
 
-# Get run task results
-Get-TfcRunTaskResult -RunId "run-abc123"
+# Get the result of a run task
+Get-TfcRunTaskResultDetails -TaskResultId "taskrs-abc123"
 ```
 
 ### Notifications

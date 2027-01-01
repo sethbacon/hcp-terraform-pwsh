@@ -185,10 +185,10 @@ The module contains **147 functions organized by category**:
 
 **Enhanced RBAC & Variables**:
 - Variable Set Variables: `Get-TfcVariableSetVariable`, `New-TfcVariableSetVariable`, `Update-TfcVariableSetVariable`, `Remove-TfcVariableSetVariable`
-- Team Membership: `Get-TfcTeamMember`, `Add-TfcTeamMember`, `Get-TfcTeamMemberDetails`, `Remove-TfcTeamMember`
+- Team Membership: `Get-TfcTeamMember`, `Add-TfcTeamMember`, `Remove-TfcTeamMember`
 - Project Team Access: `Add-TfcProjectTeamAccess`, `Get-TfcProjectTeamAccess`, `Get-TfcProjectTeamAccessDetails`, `Update-TfcProjectTeamAccess`, `Remove-TfcProjectTeamAccess`
 - Organization Memberships: `Get-TfcOrganizationMembership`, `Remove-TfcOrganizationMembership`
-- Organization Tags: `Get-TfcOrganizationTag`, `New-TfcOrganizationTag`, `Remove-TfcOrganizationTag`, `Add-TfcOrganizationTagRelationship`, `Remove-TfcOrganizationTagRelationship`
+- Organization Tags: `Get-TfcOrganizationTag`, `Remove-TfcOrganizationTag`, `Add-TfcOrganizationTagRelationship`, `Remove-TfcOrganizationTagRelationship`
 
 Functions return **JSON:API formatted responses** with `data`, `meta`, and `links` properties:
 
@@ -325,7 +325,6 @@ Remove-TfcVariableSetVariable -VariableSetId "varset-123" -VariableId "var-456"
 # Team Membership
 Get-TfcTeamMember -TeamId "team-123"
 Add-TfcTeamMember -TeamId "team-123" -OrganizationMembershipIds @("ou-456", "ou-789")
-Get-TfcTeamMemberDetails -TeamId "team-123" -OrganizationMembershipId "ou-456"
 Remove-TfcTeamMember -TeamId "team-123" -OrganizationMembershipIds @("ou-456")
 
 # Project Team Access
@@ -340,11 +339,10 @@ Get-TfcOrganizationMembership -OrganizationName "my-org" -MembershipId "ou-123"
 Remove-TfcOrganizationMembership -MembershipId "ou-123"
 
 # Organization Tags
-$tag = New-TfcOrganizationTag -OrganizationName "my-org" -Name "production"
-Add-TfcOrganizationTagRelationship -TagId $tag.data.id -WorkspaceIds @("ws-123", "ws-456")
 Get-TfcOrganizationTag -OrganizationName "my-org"
-Remove-TfcOrganizationTagRelationship -TagId $tag.data.id -WorkspaceIds @("ws-123")
-Remove-TfcOrganizationTag -OrganizationName "my-org" -TagId $tag.data.id
+Add-TfcOrganizationTagRelationship -TagId "tag-123" -WorkspaceIds @("ws-123", "ws-456")
+Remove-TfcOrganizationTagRelationship -TagId "tag-123" -WorkspaceIds @("ws-123")
+Remove-TfcOrganizationTag -OrganizationName "my-org" -TagId "tag-123"
 ```
 
 **Project Team Access Levels**: `read` (view only), `write` (modify), `maintain` (manage settings), `admin` (full control)

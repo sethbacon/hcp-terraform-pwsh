@@ -63,15 +63,7 @@ function Invoke-TfcApi {
             return Get-AllPages -Uri $fullUri -Headers $script:TfcHeaders -Token $script:TfcToken
         }
 
-        $response = Invoke-RestMethod @params
-
-        # PowerShell returns the text of an answer that an object cannot hold, such as the results of a policy
-        # check, where a name is empty. A hashtable can hold it, and its properties are read in the same way.
-        if ($response -is [string] -and $response -match '^\{.*\}\s*$') {
-            return $response | ConvertFrom-Json -AsHashtable
-        }
-
-        return $response
+        return ConvertFrom-ApiAnswer (Invoke-RestMethod @params)
     }
     catch {
         $errorMessage = "API call failed: $(Get-ApiErrorMessage -ErrorRecord $_)"

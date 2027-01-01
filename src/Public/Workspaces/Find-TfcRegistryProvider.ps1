@@ -11,6 +11,8 @@
     Number of results per page (default: 20)
 .PARAMETER PageNumber
     Page number to retrieve (default: 1)
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Find-TfcRegistryProvider -OrganizationName "my-org" -Query "aws"
 .OUTPUTS
@@ -29,7 +31,10 @@ function Find-TfcRegistryProvider {
         [int]$PageSize = 20,
 
         [Parameter(Mandatory = $false)]
-        [int]$PageNumber = 1
+        [int]$PageNumber = 1,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     try {
@@ -40,7 +45,7 @@ function Find-TfcRegistryProvider {
         $uri = "/organizations/$OrganizationName/registry-providers?$queryString"
 
         Write-Verbose "Searching for providers with query: $Query"
-        return Invoke-TfcApi -Uri $uri -Method GET
+        return Invoke-TfcApi -Uri $uri -Method GET -AllPages:$AllPages
     }
     catch {
         throw "Failed to search providers: $($_.Exception.Message)"

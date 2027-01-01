@@ -7,6 +7,8 @@
     The variable set ID
 .PARAMETER VariableId
     Optional variable ID to get a specific variable
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcVariableSetVariable -VariableSetId "varset-abc123"
 .EXAMPLE
@@ -18,7 +20,9 @@ function Get-TfcVariableSetVariable {
         [Parameter(Mandatory = $true)]
         [string]$VariableSetId,
         [Parameter(Mandatory = $false)]
-        [string]$VariableId
+        [string]$VariableId,
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     Initialize-TfcConnection
@@ -28,6 +32,6 @@ function Get-TfcVariableSetVariable {
         return Invoke-TfcApi -Uri "/varsets/$VariableSetId/relationships/vars/$VariableId" -Method GET
     } else {
         Write-Verbose "Listing all variables in variable set: $VariableSetId"
-        return Invoke-TfcApi -Uri "/varsets/$VariableSetId/relationships/vars" -Method GET
+        return Invoke-TfcApi -Uri "/varsets/$VariableSetId/relationships/vars" -Method GET -AllPages:$AllPages
     }
 }

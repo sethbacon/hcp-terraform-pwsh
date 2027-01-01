@@ -5,6 +5,8 @@
     Retrieves resources managed by a workspace from the latest state
 .PARAMETER WorkspaceId
     The workspace ID
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcWorkspaceResource -WorkspaceId "ws-123"
 .OUTPUTS
@@ -14,7 +16,10 @@ function Get-TfcWorkspaceResource {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$WorkspaceId
+        [string]$WorkspaceId,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
@@ -22,5 +27,5 @@ function Get-TfcWorkspaceResource {
     }
 
     Write-Verbose "Getting resources for workspace: $WorkspaceId"
-    return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/resources"
+    return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/resources" -AllPages:$AllPages
 }

@@ -5,6 +5,8 @@
     Retrieves run tasks attached to a workspace
 .PARAMETER WorkspaceId
     The workspace ID
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcWorkspaceRunTask -WorkspaceId "ws-123"
 .OUTPUTS
@@ -14,7 +16,10 @@ function Get-TfcWorkspaceRunTask {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$WorkspaceId
+        [string]$WorkspaceId,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
@@ -22,5 +27,5 @@ function Get-TfcWorkspaceRunTask {
     }
 
     Write-Verbose "Getting run tasks for workspace: $WorkspaceId"
-    return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/tasks"
+    return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/tasks" -AllPages:$AllPages
 }

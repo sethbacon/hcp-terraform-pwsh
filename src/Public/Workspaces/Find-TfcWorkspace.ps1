@@ -33,7 +33,7 @@ function Find-TfcWorkspace {
 
     if ($ListOrganizations) {
         Write-Output "Fetching organizations you have access to..."
-        $orgsResponse = Get-TfcOrganization
+        $orgsResponse = Get-TfcOrganization -AllPages
 
         Write-Output "`nOrganizations you have access to:"
         Write-Output "=================================="

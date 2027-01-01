@@ -15,16 +15,20 @@ function Get-AllPages {
     )
 
     $allResults = @()
+    $included = @()
     $currentUri = $Uri
 
     do {
-        $response = Invoke-RestMethod -Uri $currentUri -Headers $Headers -Authentication Bearer -Token $Token
+        $response = ConvertFrom-ApiAnswer (Invoke-RestMethod -Uri $currentUri -Headers $Headers -Authentication Bearer -Token $Token)
         $allResults += $response.data
+        if ($response.included) { $included += $response.included }
         $currentUri = $response.links.next
     } while ($currentUri)
 
-    return @{
+    $result = @{
         data = $allResults
         meta = $response.meta
     }
+    if ($included) { $result['included'] = @($included | Sort-Object type, id -Unique) }
+    return $result
 }

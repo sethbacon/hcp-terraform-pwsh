@@ -598,6 +598,7 @@ Export-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -OutputPath ".
 - **Provider** (string): Filter by provider (e.g., "aws", "azurerm")
 - **PageSize** (int): Number of results per page (default: 20)
 - **PageNumber** (int): Page number to retrieve (default: 1)
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -623,6 +624,7 @@ Find-TfcRegistryModule -OrganizationName "my-org" -Query "vpc" -Provider "aws"
 - **Query** (string): Search query string
 - **PageSize** (int): Number of results per page (default: 20)
 - **PageNumber** (int): Page number to retrieve (default: 1)
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -684,11 +686,18 @@ Get-TfcAccount
 
 - **Email** (string): Only list users with this email address
 - **Username** (string): Only list users with this username
+- **Admin** (Nullable[bool]): $true lists only site administrators, $false only the others
+- **Suspended** (Nullable[bool]): $true lists only suspended users, $false only the others
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
 ```powershell
 Get-TfcAdminUser
+```
+
+```powershell
+Get-TfcAdminUser -Suspended $true -AllPages
 ```
 
 ---
@@ -702,11 +711,17 @@ Get-TfcAdminUser
 **Parameters:**
 
 - **AgentPoolId** (string): The agent pool ID
+- **LastPingSince** (datetime): Only list agents that reported at this time or later
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
 ```powershell
 Get-TfcAgent -AgentPoolId "apool-abc123"
+```
+
+```powershell
+Get-TfcAgent -AgentPoolId "apool-123" -LastPingSince (Get-Date).AddHours(-1) -AllPages
 ```
 
 ---
@@ -739,11 +754,20 @@ Get-TfcAgentDetails -AgentId "agent-abc123"
 
 - **Organization** (string): The organization name
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Search** (string): Only list agent pools with this text in their name
+- **AllowedWorkspaceName** (string): Only list agent pools that this workspace may use
+- **AllowedProjectName** (string): Only list agent pools that this project may use
+- **AllowedStackName** (string): Only list agent pools that this Stack may use
+- **Sort** (string): The order of the list. A minus in front reverses the order
 
 **Examples:**
 
 ```powershell
 Get-TfcAgentPool -Organization "my-org"
+```
+
+```powershell
+Get-TfcAgentPool -Organization "my-org" -AllowedWorkspaceName "app-prod"
 ```
 
 ---
@@ -775,6 +799,8 @@ Get-TfcAgentPoolDetails -AgentPoolId "apool-abc123"
 **Parameters:**
 
 - **AgentPoolId** (string): The agent pool ID
+- **Sort** (string): The order of the list. A minus in front reverses the order
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -865,6 +891,7 @@ Get-TfcApplyLog -ApplyId "apply-abc123"
 **Parameters:**
 
 - **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1018,6 +1045,7 @@ Get-TfcChangeRequestDetails -ChangeRequestId chreq-abc123
 
 - **RunId** (string): The run ID
 - **CommentId** (string): Optional specific comment ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1261,6 +1289,7 @@ Get-TfcExplorerViewDetails -Organization "my-org" -ViewId "sq-abc123"
 **Parameters:**
 
 - **OrganizationName** (string): Only the feature sets that this organization can choose. Get-TfcSubscription shows the one that it has
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1286,6 +1315,7 @@ use in GitHub, for which HCP Terraform needs a user token.
 - **OrganizationName** (string): The name of the organization
 - **Name** (string): Only the installation of this GitHub organization or user
 - **GitHubInstallationId** (long): Only the installation with this number in GitHub. This is not the ID that HCP Terraform uses (ghain-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1327,6 +1357,8 @@ Get-TfcGitHubAppInstallationDetails -InstallationId ghain-abc123
 
 - **RegistryName** (string): The registry name (e.g., "private")
 - **Namespace** (string): The namespace (organization name)
+- **PageSize** (int): Number of items per page (1-100, default 20)
+- **PageNumber** (int): Page number to retrieve (default 1)
 
 **Examples:**
 
@@ -1366,6 +1398,9 @@ Get-TfcGPGKeyDetails -RegistryName "private" -Namespace "my-org" -KeyId "12345"
 
 - **ResourceType** (string): The resource type (e.g., "organizations", "projects", "workspaces")
 - **ResourceId** (string): The resource ID
+- **Search** (string): Only list groups with this text in their name
+- **Sort** (string): The order of the list. A minus in front reverses the order
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1386,6 +1421,7 @@ Get-TfcGroupMemberRole -ResourceType "organizations" -ResourceId "org-abc123"
 - **ResourceType** (string): The resource type (e.g., "organizations", "projects", "workspaces")
 - **ResourceId** (string): The resource ID
 - **GroupId** (string): The group ID to filter by
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1509,6 +1545,7 @@ Get-TfcHYOKKeyVersionDetails -KeyVersionId "hyokkv-abc123"
 **Parameters:**
 
 - **ConfigurationId** (string): The HYOK configuration ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1585,6 +1622,7 @@ Get-TfcIPAllowListDetails -IPAllowListId "ial-abc123"
 **Parameters:**
 
 - **IPAllowListId** (string): The IP allowlist (CIDR range list) ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1671,6 +1709,7 @@ Get-TfcNextInvoice -Organization "my-org"
 **Parameters:**
 
 - **NoCodeModuleId** (string): The ID of the no-code module (format: ncm-xxxxx)
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -1709,6 +1748,7 @@ Get-TfcNoCodeWorkspaceUpgrade -NoCodeModuleId "ncm-abc123" -WorkspaceId "ws-xyz7
 **Parameters:**
 
 - **WorkspaceId** (string): The workspace ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1745,6 +1785,7 @@ Get-TfcNotificationConfigurationDetails -NotificationConfigurationId "nc-123"
 **Parameters:**
 
 - **Organization** (string): The organization name
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1786,6 +1827,7 @@ Get-TfcOAuthClientDetails -OAuthClientId "oc-123" -Include "oauth_tokens,project
 **Parameters:**
 
 - **OAuthClientId** (string): The ID of the OAuth client (format: oc-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1841,6 +1883,9 @@ Get-TfcOIDCConfiguration -OidcConfigurationId "awsoidc-123"
 
 - **Name** (string): Optional organization name to filter results
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Search** (string): Only list organizations with this text in their name or notification email address. HCP Terraform then ignores -SearchName and -SearchEmail
+- **SearchName** (string): Only list organizations with this text in their name
+- **SearchEmail** (string): Only list organizations with this text in their notification email address
 
 **Examples:**
 
@@ -1882,6 +1927,10 @@ Get-TfcOrganizationEntitlements -Organization "my-org"
 
 - **OrganizationName** (string): The organization name
 - **MembershipId** (string): Optional membership ID to get a specific membership
+- **Search** (string): Only list members with this text in their name or email address
+- **Status** (string): Only list members with this status
+- **Email** (string[]): Only list members with one of these email addresses
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1891,6 +1940,10 @@ Get-TfcOrganizationMembership -OrganizationName "my-org"
 
 ```powershell
 Get-TfcOrganizationMembership -OrganizationName "my-org" -MembershipId "ou-abc123"
+```
+
+```powershell
+Get-TfcOrganizationMembership -OrganizationName "my-org" -Status invited -AllPages
 ```
 
 ---
@@ -1927,6 +1980,7 @@ Get-TfcOrganizationMembershipDetails -MembershipId "om-123" -Include @('user', '
 **Parameters:**
 
 - **Organization** (string): The name of the organization
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -1948,11 +2002,25 @@ Get-TfcOrganizationModuleProducer -Organization "my-org"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Status** (string[]): Only list runs in one of these states, such as planned, applied or errored
+- **StatusGroup** (string): Only list runs in this group of states
+- **Operation** (string[]): Only list runs with one of these operations, such as plan_only, plan_and_apply, save_plan, refresh_only, destroy or empty_apply
+- **Source** (string[]): Only list runs from one of these sources, such as tfe-ui, tfe-api or tfe-configuration-version
+- **AgentPoolName** (string[]): Only list runs that used one of these agent pools
+- **WorkspaceName** (string[]): Only list runs of these workspaces
+- **Timeframe** (string): Only list runs of this year, such as 2027. The word year stands for the past year
+- **Search** (string): Only list runs with this text in the VCS user name, commit, run ID or message. HCP Terraform ignores it next to -SearchUser or -SearchCommit
+- **SearchUser** (string): Only list runs of this VCS user
+- **SearchCommit** (string): Only list runs of this commit
 
 **Examples:**
 
 ```powershell
 Get-TfcOrganizationRun -Organization "my-org"
+```
+
+```powershell
+Get-TfcOrganizationRun -Organization "my-org" -StatusGroup non_final -AllPages
 ```
 
 ---
@@ -1985,6 +2053,8 @@ Get-TfcOrganizationSubscription -Organization "my-org"
 
 - **OrganizationName** (string): The organization name
 - **AllPages** (switch): Retrieve all pages of results. Without it, HCP Terraform returns the first 20 tags.
+- **Search** (string): Only list tags with this text in their name
+- **ExcludeWorkspaceId** (string): Leave out the tags of this workspace
 
 **Examples:**
 
@@ -2007,11 +2077,19 @@ Get-TfcOrganizationTag -OrganizationName "my-org"
 **Parameters:**
 
 - **Organization** (string): The organization name
+- **Search** (string): Only list tokens of teams with this text in their name
+- **Status** (string[]): Only list tokens with one of these states
+- **Sort** (string): The order of the list. A minus in front reverses the order
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
 ```powershell
 Get-TfcOrganizationTeamToken -Organization "my-org"
+```
+
+```powershell
+Get-TfcOrganizationTeamToken -Organization "my-org" -Status expired, expiring_in_7_days -AllPages
 ```
 
 ---
@@ -2153,6 +2231,8 @@ Get-TfcPlanSanitized -RunId "run-123"
 - **OrganizationName** (string): The organization name
 - **PolicyId** (string): Optional specific policy ID to retrieve
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Search** (string): Only list policies with this text in their name
+- **Kind** (string): Only list policies of this kind
 
 **Examples:**
 
@@ -2162,6 +2242,10 @@ Get-TfcPolicy -OrganizationName "my-org"
 
 ```powershell
 Get-TfcPolicy -OrganizationName "my-org" -PolicyId "pol-123"
+```
+
+```powershell
+Get-TfcPolicy -OrganizationName "my-org" -Kind opa -AllPages
 ```
 
 ---
@@ -2176,6 +2260,7 @@ Get-TfcPolicy -OrganizationName "my-org" -PolicyId "pol-123"
 
 - **RunId** (string): The run ID
 - **PolicyCheckId** (string): Optional specific policy check ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -2235,6 +2320,7 @@ Get-TfcPolicyEvaluationDetails -PolicyEvaluationId "poleval-123"
 **Parameters:**
 
 - **TaskStageId** (string): The ID of the task stage to get policy tasks for
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -2273,6 +2359,10 @@ Get-TfcPolicyEvaluationTaskDetails -PolicyEvaluationId "poleval-123"
 - **OrganizationName** (string): The organization name
 - **PolicySetId** (string): Optional specific policy set ID to retrieve
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Search** (string): Only list policy sets with this text in their name
+- **Kind** (string): Only list policy sets of this kind
+- **Versioned** (Nullable[bool]): $true lists the policy sets whose policies come from a repository or an upload, $false those with individual policies
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -2282,6 +2372,10 @@ Get-TfcPolicySet -OrganizationName "my-org"
 
 ```powershell
 Get-TfcPolicySet -OrganizationName "my-org" -PolicySetId "polset-123"
+```
+
+```powershell
+Get-TfcPolicySet -OrganizationName "my-org" -Kind opa -Include policies -AllPages
 ```
 
 ---
@@ -2298,11 +2392,17 @@ Get-TfcPolicySet -OrganizationName "my-org" -PolicySetId "polset-123"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Status** (string): Only list outcomes with this result
+- **EnforcementLevel** (string): Only list outcomes with this enforcement level. HCP Terraform uses it only together with -Status passed or failed
 
 **Examples:**
 
 ```powershell
 Get-TfcPolicySetOutcome -PolicyEvaluationId "poleval-abc123"
+```
+
+```powershell
+Get-TfcPolicySetOutcome -PolicyEvaluationId "poleval-123" -Status failed
 ```
 
 ---
@@ -2335,6 +2435,7 @@ Get-TfcPolicySetOutcomeDetails -PolicySetOutcomeId "psout-abc123"
 
 - **PolicySetId** (string): The ID of the policy set to get parameters for
 - **ParameterId** (string): Optional specific parameter ID to retrieve
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -2384,6 +2485,8 @@ Get-TfcPrewrittenPolicyFilterOption lists the values for the filters.
 - **Library** (string[]): Only list policies of these compliance frameworks, such as cis-aws
 - **ExcludePolicySetId** (string): Leave out the policies that this policy set already has
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Sort** (string): The order of the list. A minus in front reverses the order
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -2407,6 +2510,7 @@ Get-TfcPrewrittenPolicy -OrganizationName "my-org" -Kind sentinel -Provider aws 
 
 - **OrganizationName** (string): The name of the organization
 - **PolicyId** (string): The ID of the pre-written policy (format: ootbpol-xxxxx)
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -2453,6 +2557,12 @@ Get-TfcPrewrittenPolicyFilterOption -OrganizationName "my-org"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Search** (string): Only list projects with this text in their name
+- **CanCreateWorkspace** (switch): Only list projects in which you can create workspaces
+- **CanUpdate** (switch): Only list projects that you can change
+- **CanMoveStack** (switch): Only list projects between which you can move Stacks
+- **Tag** (hashtable): Only list projects with all of these tags: a hashtable with the keys and values, such as @{ env = "prod" }. An empty value stands for any value of that key
+- **Sort** (string): The order of the list. A minus in front reverses the order
 
 **Examples:**
 
@@ -2497,6 +2607,7 @@ Get-TfcProjectEffectiveTagBinding -ProjectId "prj-abc123"
 **Parameters:**
 
 - **ProjectId** (string): The project ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -2533,6 +2644,7 @@ Get-TfcProjectTagBinding -ProjectId "prj-abc123"
 **Parameters:**
 
 - **ProjectId** (string): The project ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -2572,6 +2684,7 @@ Get-TfcProjectTeamAccessDetails -TeamProjectId "tprj-abc123"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Search** (string): Only list variable sets with this text in their name
 
 **Examples:**
 
@@ -2596,6 +2709,7 @@ Provider sets are a beta feature of HCP Terraform.
 
 - **Organization** (string): The organization name
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Search** (string): Only list provider sets with this text in their name
 
 **Examples:**
 
@@ -2780,6 +2894,8 @@ Get-TfcRegistryComponentVersionTagBinding -ComponentVersionId "compver-123"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Search** (string): Only list modules with this text in their name, namespace or provider
+- **RegistryName** (string): Only list modules of this registry. public stands for the public modules that the organization curates
 
 **Examples:**
 
@@ -2789,6 +2905,10 @@ Get-TfcRegistryModule -Organization "my-org"
 
 ```powershell
 Get-TfcRegistryModule -Organization "my-org" -Name "vpc" -Provider "aws"
+```
+
+```powershell
+Get-TfcRegistryModule -Organization "my-org" -Provider "aws" -RegistryName private -AllPages
 ```
 
 ---
@@ -2823,6 +2943,8 @@ Get-TfcRegistryModuleTagBinding -ModuleId "mod-123"
 - **Organization** (string): The organization name
 - **ModuleName** (string): The module name
 - **ProviderName** (string): The provider name
+- **Source** (string[]): Only list test runs from one of these sources, such as tfe-api, tfe-cli or tfe-configuration-version
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -2886,6 +3008,8 @@ Get-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -Prov
 - **Namespace** (string): The namespace of the module
 - **Name** (string): The name of the module
 - **Provider** (string): The provider name
+- **Tag** (hashtable): Only list versions with all of these tags: a hashtable with the keys and values, such as @{ env = "prod" }. An empty value stands for any value of that key
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -2927,6 +3051,8 @@ Get-TfcRegistryModuleVersionTagBinding -ModuleVersionId "modver-123"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Search** (string): Only list providers with this text in their name or namespace
+- **RegistryName** (string): Only list providers of this registry. public stands for the public providers that the organization curates
 
 **Examples:**
 
@@ -3015,6 +3141,8 @@ Get-TfcRegistryProviderTagBinding -ProviderId "prov-123"
 - **RegistryName** (string): The registry name
 - **Namespace** (string): The namespace of the provider
 - **Name** (string): The name of the provider
+- **Tag** (hashtable): Only list versions with all of these tags: a hashtable with the keys and values, such as @{ env = "prod" }. An empty value stands for any value of that key
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3133,11 +3261,24 @@ Get-TfcReservedTagKey -Organization "my-org"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Status** (string[]): Only list runs in one of these states, such as planned, applied or errored
+- **StatusGroup** (string): Only list runs in this group of states
+- **Operation** (string[]): Only list runs with one of these operations, such as plan_only, plan_and_apply, save_plan, refresh_only, destroy or empty_apply
+- **Source** (string[]): Only list runs from one of these sources, such as tfe-ui, tfe-api or tfe-configuration-version
+- **AgentPoolName** (string[]): Only list runs that used one of these agent pools
+- **Timeframe** (string): Only list runs of this year, such as 2027. The word year stands for the past year
+- **Search** (string): Only list runs with this text in the VCS user name, commit, run ID or message. HCP Terraform ignores it next to -SearchUser or -SearchCommit
+- **SearchUser** (string): Only list runs of this VCS user
+- **SearchCommit** (string): Only list runs of this commit
 
 **Examples:**
 
 ```powershell
 Get-TfcRun -WorkspaceId "ws-123"
+```
+
+```powershell
+Get-TfcRun -WorkspaceId "ws-123" -Status errored, policy_soft_failed -AllPages
 ```
 
 ---
@@ -3206,6 +3347,7 @@ Get-TfcRunPermission -RunId "run-123"
 
 - **Organization** (string): The organization name
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -3244,6 +3386,7 @@ Get-TfcRunTaskConfig -Organization "my-org" -ProjectId "prj-123"
 **Parameters:**
 
 - **TaskId** (string): The run task ID
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -3280,6 +3423,7 @@ Get-TfcRunTaskResultDetails -TaskResultId taskrs-abc123
 **Parameters:**
 
 - **RunId** (string): The ID of the run
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3379,6 +3523,7 @@ Get-TfcSCIMToken -SCIMConfigurationId (Get-TfcSCIMConfiguration -Organization "m
 **Parameters:**
 
 - **Organization** (string): The organization name
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3418,6 +3563,7 @@ Get-TfcSSHKeyDetails -SSHKeyId "sshkey-123"
 - **PageSize** (int): Number of results per page (default: 20, max: 100)
 - **PageNumber** (int): Page number to retrieve (default: 1)
 - **AllPages** (switch): Retrieve all pages of results
+- **Sort** (string): The order of the list. A minus in front reverses the order
 
 **Examples:**
 
@@ -3459,6 +3605,7 @@ Get-TfcStackApproval -StackApprovalId "sa-abc123"
 **Parameters:**
 
 - **StackId** (string): The ID of the stack
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3495,6 +3642,7 @@ Get-TfcStackConfigurationDetails -StackConfigurationId "stc-123"
 **Parameters:**
 
 - **StackConfigurationId** (string): The stack configuration ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3553,6 +3701,8 @@ Get-TfcStackConfigurationUploadUrl -StackConfigurationId "stackcfg-abc123"
 - **PageSize** (int): Number of results per page (default: 20)
 - **PageNumber** (int): Page number to retrieve (default: 1)
 - **AllPages** (switch): Retrieve all pages of results
+- **Search** (string): Only list deployments with this text in their name
+- **Sort** (string): The order of the list. A minus in front reverses the order
 
 **Examples:**
 
@@ -3573,6 +3723,10 @@ deployment group ties one or more deployments together for coordinated execution
 
 - **StackConfigurationId** (string): The stack configuration ID
 - **Name** (string): Optional deployment group name to retrieve a specific group by name
+- **Status** (string[]): Only list groups with one of these states, such as pending, deploying, succeeded, failed or abandoned
+- **Search** (string): Only list groups with this text in their name
+- **Sort** (string): The order of the list. A minus in front reverses the order
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3638,6 +3792,8 @@ Get-TfcStackDeploymentGroupSummary -StackConfigurationId "stc-123"
 - **StackConfigurationId** (string): The ID of the Stack configuration (format: stc-xxxxx)
 - **Status** (string[]): Only list runs with one of these statuses. Running and pending also match the more detailed statuses, such as deploying and acquiring-lock
 - **LatestOnly** (switch): Only list the latest run of each deployment of the group
+- **Search** (string): Only list runs with this text in the name of their deployment, or of their deployment group with -StackConfigurationId
+- **Sort** (string): The order of the list: deployment, or deployment-group-name with -StackConfigurationId, or status-priority with -StackDeploymentGroupId. A minus in front reverses the order
 - **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
@@ -3684,6 +3840,8 @@ Get-TfcStackDeploymentRunDetails -StackDeploymentRunId "sdr-abc123"
 
 - **StackDeploymentRunId** (string): The deployment run ID
 - **Include** (string[]): Optional related data: stack_operation, stack_operation.policy_evaluation, stack_approval, stack_approval.user or stack_state. The policy evaluation has the ID that Get-TfcStackPolicyEvaluation needs
+- **Sort** (string): The order of the list. A minus in front reverses the order
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3748,6 +3906,7 @@ Get-TfcStackDeploymentStepDetails -StackDeploymentStepId "sds-abc123" -Include "
 **Parameters:**
 
 - **StackDeploymentStepId** (string): The deployment step ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3784,6 +3943,7 @@ Get-TfcStackDetails -StackId "stack-123"
 **Parameters:**
 
 - **StackPolicyEvaluationId** (string): The ID of the policy evaluation (format: speval-xxxxx)
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -3909,6 +4069,7 @@ Get-TfcStateFile -StateVersionId "sv-123"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Status** (string): Only list state versions with this status
 
 **Examples:**
 
@@ -3931,6 +4092,7 @@ Get-TfcStateVersion -StateVersionId "sv-abc123"
 **Parameters:**
 
 - **StateVersionId** (string): The state version ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -3991,11 +4153,17 @@ Get-TfcSubscription -SubscriptionId "sub-123"
 
 - **Organization** (string): The organization name
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Search** (string): Only list teams with this text in their name
+- **Name** (string[]): Only list teams with one of these names
 
 **Examples:**
 
 ```powershell
 Get-TfcTeam -Organization "my-org"
+```
+
+```powershell
+Get-TfcTeam -Organization "my-org" -Name "owners", "developers"
 ```
 
 ---
@@ -4009,6 +4177,7 @@ Get-TfcTeam -Organization "my-org"
 **Parameters:**
 
 - **WorkspaceId** (string): The workspace ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -4045,6 +4214,7 @@ Get-TfcTeamDetails -TeamId "team-abc123"
 **Parameters:**
 
 - **TeamId** (string): The team ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -4063,6 +4233,7 @@ Get-TfcTeamMember -TeamId "team-abc123"
 **Parameters:**
 
 - **TeamId** (string): The team ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -4250,6 +4421,7 @@ Get-TfcTerraformPolicyEvaluation -RunId "run-123"
 **Parameters:**
 
 - **EvaluationId** (string): The ID of the evaluation (format: tfpeval-xxxxx)
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -4346,6 +4518,10 @@ Get-TfcUserMembership
 
 **Description:** Retrieves API tokens for the current user
 
+**Parameters:**
+
+- **AllPages** (switch): Switch to retrieve all pages of results
+
 **Examples:**
 
 ```powershell
@@ -4366,6 +4542,7 @@ Get-TfcUserToken
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Search** (string): Only list variable sets with this text in their name
 
 **Examples:**
 
@@ -4407,6 +4584,7 @@ Get-TfcVariableSetDetails -VariableSetId "varset-abc123"
 
 - **VariableSetId** (string): The variable set ID
 - **VariableId** (string): Optional variable ID to get a specific variable
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -4434,6 +4612,8 @@ HCP Terraform returns the events of the last 10 days.
 - **To** (datetime): Optional end of the period
 - **Level** (string): Optional level of the events: 'info' or 'error'
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **OAuthClientId** (string[]): Only list events of these OAuth clients
+- **Include** (string[]): Related objects to add to the answer, under included
 
 **Examples:**
 
@@ -4456,6 +4636,14 @@ Get-TfcVCSEvent -Organization "my-org" -Level "error"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Search** (string): Only list workspaces with a name like this text
+- **NamePattern** (string): Only list workspaces whose name matches this pattern, with * at the start, the end or both, such as *-prod
+- **ProjectId** (string): Only list workspaces of this project
+- **Tag** (hashtable): Only list workspaces with all of these tags: a hashtable with the keys and values, such as @{ env = "prod" }. An empty value stands for any value of that key
+- **TagName** (string[]): Only list workspaces with all of these tags, for tags without a value
+- **ExcludeTagName** (string[]): Leave out workspaces with any of these tags
+- **CurrentRunStatus** (string[]): Only list workspaces whose current run is in one of these states
+- **Sort** (string): The order of the list. A minus in front reverses the order
 
 **Examples:**
 
@@ -4469,6 +4657,10 @@ Get-TfcWorkspace -Organization "my-org" -Name "my-workspace"
 
 ```powershell
 Get-TfcWorkspace -Organization "my-org" -AllPages
+```
+
+```powershell
+Get-TfcWorkspace -Organization "my-org" -Tag @{ env = "prod" } -CurrentRunStatus errored -AllPages
 ```
 
 ---
@@ -4500,6 +4692,7 @@ Get-TfcWorkspaceEffectiveTagBinding -WorkspaceId "ws-123"
 **Parameters:**
 
 - **WorkspaceId** (string): The workspace ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -4518,6 +4711,7 @@ Get-TfcWorkspaceResource -WorkspaceId "ws-123"
 **Parameters:**
 
 - **WorkspaceId** (string): The workspace ID
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
@@ -4619,6 +4813,7 @@ Get-TfcWorkspaceVariable -WorkspaceId "ws-1234567890abcdef"
 - **AllPages** (switch): Switch to retrieve all pages of results
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
+- **Search** (string): Only list variable sets with this text in their name
 
 **Examples:**
 

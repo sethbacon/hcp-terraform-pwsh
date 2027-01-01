@@ -14,6 +14,10 @@
     Optional level of the events: 'info' or 'error'
 .PARAMETER AllPages
     Switch to retrieve all pages of results
+.PARAMETER OAuthClientId
+    Only list events of these OAuth clients
+.PARAMETER Include
+    Related objects to add to the answer, under included
 .EXAMPLE
     Get-TfcVCSEvent -Organization "my-org" -Level "error"
 .OUTPUTS
@@ -35,7 +39,14 @@ function Get-TfcVCSEvent {
         [ValidateSet('info', 'error')]
         [string]$Level,
 
-        [switch]$AllPages
+        [switch]$AllPages,
+
+        [Parameter(Mandatory = $false)]
+        [string[]]$OAuthClientId,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('oauth_client')]
+        [string[]]$Include
     )
 
     $uri = "/organizations/$Organization/vcs-events"
@@ -47,6 +58,8 @@ function Get-TfcVCSEvent {
         }
     }
     if ($Level) { $filters += "filter%5Blevels%5D=$Level" }
+    if ($OAuthClientId) { $filters += "filter%5Boauth_client_external_ids%5D=$($OAuthClientId -join ',')" }
+    if ($Include) { $filters += "include=$($Include -join ',')" }
     if ($filters) { $uri += '?' + ($filters -join '&') }
 
     Write-Verbose "Getting VCS events for organization: $Organization"

@@ -7,6 +7,8 @@
     The name of the organization
 .PARAMETER PolicyId
     The ID of the pre-written policy (format: ootbpol-xxxxx)
+.PARAMETER Include
+    Related objects to add to the answer, under included
 .EXAMPLE
     Get-TfcPrewrittenPolicyDetails -OrganizationName "my-org" -PolicyId "ootbpol-123"
 #>
@@ -17,8 +19,12 @@ function Get-TfcPrewrittenPolicyDetails {
         [string]$OrganizationName,
 
         [Parameter(Mandatory = $true)]
-        [string]$PolicyId
+        [string]$PolicyId,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('ootb-policy-libraries')]
+        [string[]]$Include
     )
 
-    return Invoke-TfcApi -Uri "/ootb-policies/${PolicyId}?organization_name=$OrganizationName"
+    return Invoke-TfcApi -Uri "/ootb-policies/${PolicyId}?organization_name=$OrganizationName$(ConvertTo-FilterQuery -Append @{ include = $Include })"
 }

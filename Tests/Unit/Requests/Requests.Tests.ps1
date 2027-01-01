@@ -53,8 +53,8 @@ Describe 'Requests' {
         $confirm = if ((Get-Command $name).Parameters.ContainsKey('Confirm')) { @{ Confirm = $false } } else { @{} }
         $answer = & $name @arguments @confirm
 
-        $sent.request | Should -Be $request
-        Format-Json (-join $sent.body) | Should -Be (Format-Json $body)
+        $sent.request | Should -BeExactly $request
+        Format-Json (-join $sent.body) | Should -BeExactly (Format-Json $body)
         if ($result) { $answer | Should -BeTrue } else { $answer.data.id | Should -Be 'x-answer' }
     }
 
@@ -91,6 +91,57 @@ Describe 'Requests' {
     ) {
         $orders = (Get-Command $_.Name).ParameterSets | ForEach-Object { ($_.Parameters | Where-Object Position -GE 0 | Sort-Object Position).Name -join ' ' }
         $orders | Should -Contain $_.Value
+    }
+
+    It '<name> lists all pages' -ForEach @(
+        @{ name = 'Get-TfcRunTaskStage'; arguments = @{ RunId = 'run-1' }; last = '/runs/run-1/task-stages' }
+        @{ name = 'Get-TfcOrganizationModuleProducer'; arguments = @{ Organization = 'my-org' }; last = '/organizations/my-org/relationships/module-producers' }
+        @{ name = 'Get-TfcUserToken'; arguments = @{}; last = '/users/x-answer/authentication-tokens' }
+    ) {
+        $null = & $name @arguments -AllPages
+        $sent[-1].request | Should -Be "GET $last (all pages)"
+
+        $null = & $name @arguments
+        $sent[-1].request | Should -Be "GET $last"
+    }
+
+    It 'Find-TfcWorkspace -ListOrganizations reads all pages' {
+        $null = Find-TfcWorkspace -ListOrganizations
+
+        $sent.request | Should -Be 'GET /organizations (all pages)'
+    }
+
+    It 'Get-TfcAdminUser takes an email address or a user name' {
+        { Get-TfcAdminUser -Email 'a@example.com' -Username 'mona' } | Should -Throw '*not both*'
+
+        $sent | Should -BeNullOrEmpty
+    }
+
+    It 'lists the state versions of a workspace with one status' {
+        $current = @{ attributes = @{ name = 'app' }; relationships = @{ organization = @{ data = @{ id = 'my-org' } } } }
+        $null = Get-TfcStateVersion -WorkspaceId 'ws-abcdefghijklmnop' -Status finalized
+
+        $sent[-1].request | Should -Be 'GET /state-versions?filter%5Bworkspace%5D%5Bname%5D=app&filter%5Borganization%5D%5Bname%5D=my-org&page%5Bsize%5D=20&page%5Bnumber%5D=1&filter[status]=finalized'
+    }
+
+    # One object is asked for by its ID or name, and a filter next to it would have no effect.
+    It '<name> refuses <filters.Keys> next to <one.Keys>' -ForEach @(
+        foreach ($case in @(
+                @{ name = 'Get-TfcOrganizationMembership'; one = @{ MembershipId = 'ou-1' }; also = @{ OrganizationName = 'my-org' }; filters = @{ Search = 'a' }, @{ Status = 'active' }, @{ Email = 'a@example.com' } }
+                @{ name = 'Get-TfcOrganization'; one = @{ Name = 'my-org' }; also = @{}; filters = @{ Search = 'a' }, @{ SearchName = 'a' }, @{ SearchEmail = 'a' } }
+                @{ name = 'Get-TfcPolicy'; one = @{ PolicyId = 'pol-1' }; also = @{ OrganizationName = 'my-org' }; filters = @{ Search = 'a' }, @{ Kind = 'opa' } }
+                @{ name = 'Get-TfcPolicySet'; one = @{ PolicySetId = 'polset-1' }; also = @{ OrganizationName = 'my-org' }; filters = @{ Search = 'a' }, @{ Kind = 'opa' }, @{ Versioned = $false } }
+                @{ name = 'Get-TfcRegistryModule'; one = @{ Name = 'vpc' }; also = @{ Organization = 'my-org'; Provider = 'aws' }; filters = @{ Search = 'a' }, @{ RegistryName = 'public' } }
+                @{ name = 'Get-TfcRegistryProvider'; one = @{ Name = 'own' }; also = @{ Organization = 'my-org' }; filters = @{ Search = 'a' }, @{ RegistryName = 'public' } }
+                @{ name = 'Get-TfcStackDeploymentGroup'; one = @{ Name = 'a' }; also = @{ StackConfigurationId = 'stc-1' }; filters = @{ Status = 'failed' }, @{ Search = 'a' }, @{ Sort = 'name' } }
+                @{ name = 'Get-TfcStateVersion'; one = @{ StateVersionId = 'sv-1' }; also = @{}; filters = @{ Status = 'finalized' } }
+                @{ name = 'Get-TfcProject'; one = @{ Name = 'a' }; also = @{ Organization = 'my-org' }; filters = @{ Search = 'a' }, @{ CanCreateWorkspace = $true }, @{ CanUpdate = $true }, @{ CanMoveStack = $true }, @{ Tag = @{ a = 'b' } }, @{ Sort = 'name' } }
+                @{ name = 'Get-TfcWorkspace'; one = @{ Name = 'a' }; also = @{ Organization = 'my-org' }; filters = @{ Search = 'a' }, @{ NamePattern = 'a*' }, @{ ProjectId = 'prj-1' }, @{ Tag = @{ a = 'b' } }, @{ TagName = 'a' }, @{ ExcludeTagName = 'a' }, @{ CurrentRunStatus = 'applied' }, @{ Sort = 'name' } }
+            )) { foreach ($filter in $case.filters) { @{ name = $case.name; one = $case.one; also = $case.also; filters = $filter } } }
+    ) {
+        { & $name @also @one @filters } | Should -Throw "*without $($one.Keys)"
+
+        $sent | Should -BeNullOrEmpty
     }
 
     It '<_> changes nothing when the key does not say which variable is meant' -ForEach 'Update-TfcWorkspaceVariable', 'Remove-TfcWorkspaceVariable' {

@@ -10,6 +10,8 @@
     Only the installation of this GitHub organization or user
 .PARAMETER GitHubInstallationId
     Only the installation with this number in GitHub. This is not the ID that HCP Terraform uses (ghain-xxxxx)
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcGitHubAppInstallation -OrganizationName my-org
 .EXAMPLE
@@ -25,13 +27,16 @@ function Get-TfcGitHubAppInstallation {
         [string]$Name,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'User')]
-        [long]$GitHubInstallationId
+        [long]$GitHubInstallationId,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     Initialize-TfcConnection
     if ($OrganizationName) {
         Write-Verbose "Getting GitHub App installations for organization: $OrganizationName"
-        return Invoke-TfcApi -Uri "/organizations/$OrganizationName/github-app-installations" -Method GET
+        return Invoke-TfcApi -Uri "/organizations/$OrganizationName/github-app-installations" -Method GET -AllPages:$AllPages
     }
 
     $filters = @()
@@ -41,5 +46,5 @@ function Get-TfcGitHubAppInstallation {
     if ($filters) { $uri += "?$($filters -join '&')" }
 
     Write-Verbose "Getting GitHub App installations of the user"
-    return Invoke-TfcApi -Uri $uri -Method GET
+    return Invoke-TfcApi -Uri $uri -Method GET -AllPages:$AllPages
 }

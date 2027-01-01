@@ -13,6 +13,8 @@
     Number of items per page (1-100, default 20)
 .PARAMETER PageNumber
     Page number to retrieve (default 1)
+.PARAMETER Status
+    Only list state versions with this status
 .EXAMPLE
     Get-TfcStateVersion -WorkspaceId "ws-123"
 .EXAMPLE
@@ -37,10 +39,15 @@ function Get-TfcStateVersion {
         [int]$PageSize = 20,
 
         [Parameter(Mandatory = $false)]
-        [int]$PageNumber = 1
+        [int]$PageNumber = 1,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('pending', 'finalized', 'discarded')]
+        [string]$Status
     )
 
     if ($StateVersionId) {
+        if ($Status) { throw "Status only works in a list, without StateVersionId" }
         Write-Verbose "Getting state version: $StateVersionId"
         return Invoke-TfcApi -Uri "/state-versions/$StateVersionId"
     }
@@ -53,7 +60,8 @@ function Get-TfcStateVersion {
         $workspace = (Invoke-TfcApi -Uri "/workspaces/$WorkspaceId").data
         $uri = "/state-versions?filter%5Bworkspace%5D%5Bname%5D=$([uri]::EscapeDataString($workspace.attributes.name))" +
             "&filter%5Borganization%5D%5Bname%5D=$([uri]::EscapeDataString($workspace.relationships.organization.data.id))" +
-            "&page%5Bsize%5D=$PageSize&page%5Bnumber%5D=$PageNumber"
+            "&page%5Bsize%5D=$PageSize&page%5Bnumber%5D=$PageNumber" +
+            (ConvertTo-FilterQuery -Append @{ 'filter[status]' = $Status })
         Write-Verbose "Getting state versions for workspace: $WorkspaceId"
         return Invoke-TfcApi -Uri $uri -AllPages:$AllPages
     }

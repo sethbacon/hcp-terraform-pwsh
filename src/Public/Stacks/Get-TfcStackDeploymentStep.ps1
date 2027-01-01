@@ -8,6 +8,10 @@
 .PARAMETER Include
     Optional related data: stack_operation, stack_operation.policy_evaluation, stack_approval, stack_approval.user or
     stack_state. The policy evaluation has the ID that Get-TfcStackPolicyEvaluation needs
+.PARAMETER Sort
+    The order of the list. A minus in front reverses the order
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcStackDeploymentStep -StackDeploymentRunId "sdr-abc123"
 .EXAMPLE
@@ -23,11 +27,18 @@ function Get-TfcStackDeploymentStep {
 
         [Parameter(Mandatory = $false)]
         [ValidateSet('stack_operation', 'stack_operation.policy_evaluation', 'stack_approval', 'stack_approval.user', 'stack_state')]
-        [string[]]$Include
+        [string[]]$Include,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('order', '-order')]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     Write-Verbose "Listing deployment steps for run: $StackDeploymentRunId"
     $uri = "/stack-deployment-runs/$StackDeploymentRunId/stack-deployment-steps"
-    if ($Include) { $uri += "?include=$($Include -join ',')" }
-    return Invoke-TfcApi -Uri $uri
+    $uri += ConvertTo-FilterQuery ([ordered]@{ include = $Include; sort = $Sort })
+    return Invoke-TfcApi -Uri $uri -AllPages:$AllPages
 }

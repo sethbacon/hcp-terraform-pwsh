@@ -584,6 +584,18 @@ Get-TfcWorkspace -Organization "my-org" -AllPages
 Get-TfcWorkspace -Organization "my-org" -PageNumber 2 -PageSize 50
 ```
 
+### Filters
+
+Lists take the filters of the API, so that you do not have to read everything to find a few entries. `Get-Help <FunctionName> -Parameter *` shows them for each function.
+
+```powershell
+# Workspaces with a tag whose current run failed
+Get-TfcWorkspace -Organization "my-org" -Tag @{ env = "prod" } -CurrentRunStatus errored -AllPages
+
+# Runs that are not finished, in the whole organization
+Get-TfcOrganizationRun -Organization "my-org" -StatusGroup non_final -AllPages
+```
+
 ### Verbose Output
 
 ```powershell

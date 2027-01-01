@@ -34,6 +34,10 @@ function Set-TfcVariableSetStack {
         data = @($stackData)
     } | ConvertTo-Json -Depth 10
 
+    if (-not $PSCmdlet.ShouldProcess("Variable Set: $VariableSetId", "Assign to Stacks: $($StackIds -join ', ')")) {
+        return
+    }
+
     Write-Verbose "Assigning variable set $VariableSetId to $($StackIds.Count) stack(s)"
     try {
         Invoke-TfcApi -Uri "/varsets/$VariableSetId/relationships/stacks" -Method POST -Body $body

@@ -34,7 +34,7 @@ function Remove-TfcRegistryModule {
 
     $moduleId = "private/$Organization/$Name/$Provider"
 
-    if ($Force -or $PSCmdlet.ShouldProcess("Registry Module '$moduleId'", "Delete")) {
+    if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("Registry Module '$moduleId'", "Delete")) {
         Write-Verbose "Deleting registry module: $moduleId"
         Invoke-TfcApi -Uri "/organizations/$Organization/registry-modules/$moduleId" -Method DELETE
         Write-Output "Registry module '$moduleId' has been deleted"

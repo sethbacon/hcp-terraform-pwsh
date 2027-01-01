@@ -34,6 +34,10 @@ function Set-TfcVariableSetProject {
         data = @($projectData)
     } | ConvertTo-Json -Depth 10
 
+    if (-not $PSCmdlet.ShouldProcess("Variable Set: $VariableSetId", "Assign to projects: $($ProjectIds -join ', ')")) {
+        return
+    }
+
     Write-Verbose "Assigning variable set $VariableSetId to $($ProjectIds.Count) project(s)"
     try {
         Invoke-TfcApi -Uri "/varsets/$VariableSetId/relationships/projects" -Method POST -Body $body

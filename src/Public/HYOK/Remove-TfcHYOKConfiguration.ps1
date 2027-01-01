@@ -24,7 +24,7 @@ function Remove-TfcHYOKConfiguration {
         [switch]$Force
     )
 
-    if ($Force -or $PSCmdlet.ShouldProcess("HYOK Configuration: $ConfigurationId", "Delete HYOK configuration")) {
+    if (($Force -and -not $WhatIfPreference) -or $PSCmdlet.ShouldProcess("HYOK Configuration: $ConfigurationId", "Delete HYOK configuration")) {
         Write-Verbose "Deleting HYOK configuration: $ConfigurationId"
         Invoke-TfcApi -Uri "/hyok-configurations/$ConfigurationId" -Method DELETE
         Write-Output "HYOK configuration '$ConfigurationId' has been deleted"

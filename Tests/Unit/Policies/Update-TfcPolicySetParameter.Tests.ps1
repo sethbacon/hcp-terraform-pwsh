@@ -40,10 +40,10 @@ Describe 'Update-TfcPolicySetParameter' {
                 return @{ data = Get-MockPolicySetParameter }
             }
 
-            Update-TfcPolicySetParameter -ParameterId 'param-123' -Value 'new-value' -Confirm:$false
+            Update-TfcPolicySetParameter -PolicySetId 'polset-123' -ParameterId 'param-123' -Value 'new-value' -Confirm:$false
 
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/policy-set-parameters/param-123' -and $Method -eq 'Patch'
+                $Uri -eq '/policy-sets/polset-123/parameters/param-123' -and $Method -eq 'Patch'
             }
         }
 
@@ -55,13 +55,13 @@ Describe 'Update-TfcPolicySetParameter' {
                 return @{ data = Get-MockPolicySetParameter }
             }
 
-            Update-TfcPolicySetParameter -ParameterId 'param-123' -Value 'updated-value' -Confirm:$false
+            Update-TfcPolicySetParameter -PolicySetId 'polset-123' -ParameterId 'param-123' -Value 'updated-value' -Confirm:$false
         }
 
         It 'Should not call API when WhatIf is used' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud
 
-            Update-TfcPolicySetParameter -ParameterId 'param-123' -Value 'new' -WhatIf
+            Update-TfcPolicySetParameter -PolicySetId 'polset-123' -ParameterId 'param-123' -Value 'new' -WhatIf
 
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
         }

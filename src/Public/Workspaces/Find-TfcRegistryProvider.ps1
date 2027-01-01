@@ -40,7 +40,7 @@ function Find-TfcRegistryProvider {
         $queryString = "q=$([System.Uri]::EscapeDataString($Query))&page%5Bnumber%5D=$PageNumber&page%5Bsize%5D=$PageSize"
 
         if ($OrganizationName) {
-            $uri = "/organizations/$OrganizationName/registry-providers/search?$queryString"
+            $uri = "/organizations/$OrganizationName/registry-providers?$queryString"
         }
         else {
             $uri = "/registry-providers/search?$queryString"

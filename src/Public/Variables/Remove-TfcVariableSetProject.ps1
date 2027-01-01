@@ -32,7 +32,7 @@ function Remove-TfcVariableSetProject {
         }
 
         $body = @{
-            data = $projectData
+            data = @($projectData)
         } | ConvertTo-Json -Depth 10
 
         Write-Verbose "Removing variable set $VariableSetId from $($ProjectIds.Count) project(s)"

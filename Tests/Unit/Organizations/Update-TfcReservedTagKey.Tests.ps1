@@ -26,7 +26,7 @@ Describe 'Update-TfcReservedTagKey' {
         It 'Should call correct API endpoint with PATCH' {
             Update-TfcReservedTagKey -ReservedTagId 'rtag-abc123' -Key 'env'
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/reserved-tags/rtag-abc123' -and $Method -eq 'PATCH'
+                $Uri -eq '/reserved-tag-keys/rtag-abc123' -and $Method -eq 'PATCH'
             }
         }
     }

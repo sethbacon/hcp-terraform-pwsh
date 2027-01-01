@@ -2,7 +2,7 @@
 .SYNOPSIS
     Rollback workspace to previous state
 .DESCRIPTION
-    Rolls back a workspace to a previous state version
+    Rolls back a workspace to a previous state version. Lock the workspace first.
 .PARAMETER WorkspaceId
     The ID of the workspace (format: ws-xxxxx)
 .PARAMETER StateVersionId
@@ -24,14 +24,19 @@ function Invoke-TfcStateRollback {
     $body = @{
         data = @{
             type = "state-versions"
-            attributes = @{
-                serial = (Get-TfcStateVersion -StateVersionId $StateVersionId).data.attributes.serial
+            relationships = @{
+                "rollback-state-version" = @{
+                    data = @{
+                        type = "state-versions"
+                        id = $StateVersionId
+                    }
+                }
             }
         }
     } | ConvertTo-Json -Depth 10
 
     if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Rollback to state version: $StateVersionId")) {
         Write-Verbose "Rolling back workspace $WorkspaceId to state version: $StateVersionId"
-        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/state-versions" -Method POST -Body $body
+        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/state-versions" -Method PATCH -Body $body
     }
 }

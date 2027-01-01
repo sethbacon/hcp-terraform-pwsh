@@ -39,7 +39,7 @@ function Get-TfcRegistryProviderPlatform {
 
     try {
         Initialize-TfcConnection
-        $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/$Version/platforms"
+        $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/versions/$Version/platforms"
         Write-Verbose "Getting platforms for provider: $Namespace/$Name/$Version"
         return Invoke-TfcApi -Uri $uri -Method GET
     }

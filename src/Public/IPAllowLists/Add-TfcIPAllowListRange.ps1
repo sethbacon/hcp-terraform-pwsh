@@ -2,15 +2,21 @@
 .SYNOPSIS
     Adds CIDR ranges to an IP allowlist
 .DESCRIPTION
-    Adds one or more CIDR ranges (e.g., "192.168.1.0/24") to an existing IP allowlist
+    Adds one or more CIDR ranges to an existing IP allowlist, one request per range
 .PARAMETER IPAllowListId
-    The IP allowlist (CIDR range list) ID
+    The ID of the IP allowlist
 .PARAMETER CidrRange
-    Array of CIDR range strings to add (e.g., @("192.168.1.0/24", "10.0.0.0/8"))
+    One or more IPv4 CIDR ranges to add
+.PARAMETER Description
+    Optional description of the ranges
+.PARAMETER Enabled
+    Whether the ranges are enforced (default: true)
 .EXAMPLE
-    Add-TfcIPAllowListRange -IPAllowListId "ial-abc123" -CidrRange @("192.168.1.0/24")
+    Add-TfcIPAllowListRange -IPAllowListId "crl-abc123" -CidrRange "192.168.1.0/24" -Description "Office network"
+.EXAMPLE
+    Add-TfcIPAllowListRange -IPAllowListId "crl-abc123" -CidrRange @("192.168.1.0/24", "10.0.0.0/8")
 .OUTPUTS
-    PSCustomObject representing the added CIDR ranges
+    PSCustomObject for each range that was added
 #>
 function Add-TfcIPAllowListRange {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Low')]
@@ -19,22 +25,32 @@ function Add-TfcIPAllowListRange {
         [string]$IPAllowListId,
 
         [Parameter(Mandatory = $true)]
-        [string[]]$CidrRange
+        [string[]]$CidrRange,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Description,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$Enabled = $true
     )
 
-    $data = foreach ($range in $CidrRange) {
-        @{
-            type = 'cidr-ranges'
-            attributes = @{ 'cidr-range' = $range }
+    foreach ($range in $CidrRange) {
+        $attributes = @{
+            range = $range
+            enabled = $Enabled
         }
-    }
+        if ($Description) { $attributes['description'] = $Description }
 
-    $body = @{
-        data = @($data)
-    } | ConvertTo-Json -Depth 10
+        $body = @{
+            data = @{
+                type = 'cidr-ranges'
+                attributes = $attributes
+            }
+        } | ConvertTo-Json -Depth 10
 
-    Write-Verbose "Adding $($CidrRange.Count) CIDR range(s) to IP allowlist: $IPAllowListId"
-    if ($PSCmdlet.ShouldProcess("IP Allowlist: $IPAllowListId", "Add CIDR ranges")) {
-        return Invoke-TfcApi -Uri "/cidr-range-lists/$IPAllowListId/relationships/cidr-ranges" -Method POST -Body $body
+        if ($PSCmdlet.ShouldProcess("IP Allowlist: $IPAllowListId", "Add CIDR range: $range")) {
+            Write-Verbose "Adding CIDR range $range to IP allowlist: $IPAllowListId"
+            Invoke-TfcApi -Uri "/cidr-range-lists/$IPAllowListId/relationships/cidr-ranges" -Method POST -Body $body
+        }
     }
 }

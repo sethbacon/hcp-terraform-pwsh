@@ -32,7 +32,7 @@ function Remove-TfcVariableSetStack {
         }
 
         $body = @{
-            data = $stackData
+            data = @($stackData)
         } | ConvertTo-Json -Depth 10
 
         Write-Verbose "Removing variable set $VariableSetId from $($StackIds.Count) stack(s)"

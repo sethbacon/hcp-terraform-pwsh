@@ -39,7 +39,7 @@ function Get-TfcRegistryProviderVersionDetails {
 
     try {
         Initialize-TfcConnection
-        $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/$Version"
+        $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/versions/$Version"
         Write-Verbose "Getting details for provider version: $Namespace/$Name/$Version"
         return Invoke-TfcApi -Uri $uri -Method GET
     }

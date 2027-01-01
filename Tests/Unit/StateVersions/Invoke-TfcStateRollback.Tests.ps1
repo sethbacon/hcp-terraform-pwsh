@@ -31,9 +31,13 @@ Describe 'Invoke-TfcStateRollback' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should name the state version to roll back to' {
+            Invoke-TfcStateRollback -WorkspaceId 'ws-abcdefghijklmnop' -StateVersionId 'sv-1' -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/workspaces/ws-abcdefghijklmnop/state-versions' -and $Method -eq 'PATCH' -and
+                ($Body | ConvertFrom-Json).data.relationships.'rollback-state-version'.data.id -eq 'sv-1'
+            }
         }
     }
 }

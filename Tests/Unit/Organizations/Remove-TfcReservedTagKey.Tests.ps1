@@ -23,7 +23,7 @@ Describe 'Remove-TfcReservedTagKey' {
         It 'Should call correct API endpoint with DELETE' {
             Remove-TfcReservedTagKey -ReservedTagId 'rtag-abc123' -Confirm:$false
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/reserved-tags/rtag-abc123' -and $Method -eq 'DELETE'
+                $Uri -eq '/reserved-tag-keys/rtag-abc123' -and $Method -eq 'DELETE'
             }
         }
     }

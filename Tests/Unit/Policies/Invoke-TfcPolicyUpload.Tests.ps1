@@ -31,9 +31,13 @@ Describe 'Invoke-TfcPolicyUpload' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should upload the code to the policy' {
+            Invoke-TfcPolicyUpload -PolicyId 'pol-123' -PolicyCode 'main = rule { true }'
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/policies/pol-123/upload' -and $Method -eq 'PUT' -and
+                $Body -eq 'main = rule { true }' -and $ContentType -eq 'application/octet-stream'
+            }
         }
     }
 }

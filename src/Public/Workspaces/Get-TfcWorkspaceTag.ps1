@@ -24,15 +24,6 @@ function Get-TfcWorkspaceTag {
     )
 
     Write-Verbose "Getting tags for workspace: $Workspace in organization: $Organization"
-    $workspace = Invoke-TfcApi -Uri "/organizations/$Organization/workspaces/$Workspace"
-
-    if ($workspace.data.relationships.'tag-bindings'.data) {
-        $tagIds = $workspace.data.relationships.'tag-bindings'.data | ForEach-Object { $_.id }
-        Write-Verbose "Found $($tagIds.Count) tags"
-        return $tagIds
-    }
-    else {
-        Write-Verbose "No tags found on workspace"
-        return @()
-    }
+    $workspaceId = (Get-TfcWorkspace -Organization $Organization -Name $Workspace).data.id
+    return @((Invoke-TfcApi -Uri "/workspaces/$workspaceId/relationships/tags" -AllPages).data)
 }

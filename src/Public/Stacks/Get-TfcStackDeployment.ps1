@@ -35,7 +35,7 @@ function Get-TfcStackDeployment {
     try {
         Initialize-TfcConnection
 
-        $uri = "/stacks/$StackId/deployments?page%5Bnumber%5D=$PageNumber&page%5Bsize%5D=$PageSize"
+        $uri = "/stacks/$StackId/stack-deployments?page%5Bnumber%5D=$PageNumber&page%5Bsize%5D=$PageSize"
 
         Write-Verbose "Getting deployments for stack: $StackId"
 

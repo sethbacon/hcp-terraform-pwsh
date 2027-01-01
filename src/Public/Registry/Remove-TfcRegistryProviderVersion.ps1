@@ -39,7 +39,7 @@ function Remove-TfcRegistryProviderVersion {
         Initialize-TfcConnection
 
         if ($PSCmdlet.ShouldProcess("Provider: $Namespace/$Name", "Delete version $Version")) {
-            $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/$Version"
+            $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/versions/$Version"
             Write-Verbose "Deleting provider version: $Version"
             return Invoke-TfcApi -Uri $uri -Method DELETE
         }

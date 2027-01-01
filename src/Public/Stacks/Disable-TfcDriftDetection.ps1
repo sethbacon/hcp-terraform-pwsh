@@ -18,9 +18,18 @@ function Disable-TfcDriftDetection {
     try {
         Initialize-TfcConnection
 
+        $body = @{
+            data = @{
+                type = "workspaces"
+                attributes = @{
+                    "assessments-enabled" = $false
+                }
+            }
+        } | ConvertTo-Json -Depth 10
+
         if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Disable drift detection")) {
             Write-Verbose "Disabling drift detection for workspace: $WorkspaceId"
-            return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/drift-detection" -Method DELETE
+            return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId" -Method PATCH -Body $body
         }
     }
     catch {

@@ -64,7 +64,7 @@ function Find-TfcRegistryModule {
         $queryString = $queryParams -join "&"
 
         if ($OrganizationName) {
-            $uri = "/organizations/$OrganizationName/registry-modules/search?$queryString"
+            $uri = "/organizations/$OrganizationName/registry-modules?$queryString"
         }
         else {
             $uri = "/registry-modules/search?$queryString"

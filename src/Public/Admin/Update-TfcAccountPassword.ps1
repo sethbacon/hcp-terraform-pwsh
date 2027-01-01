@@ -35,9 +35,9 @@ function Update-TfcAccountPassword {
         data = @{
             type       = "users"
             attributes = @{
-                'current-password'      = $currentPwd
+                'current_password'      = $currentPwd
                 'password'              = $newPwd
-                'password-confirmation' = $confirmPwd
+                'password_confirmation' = $confirmPwd
             }
         }
     } | ConvertTo-Json -Depth 5

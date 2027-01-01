@@ -24,16 +24,7 @@ function Invoke-TfcPolicyUpload {
     Initialize-TfcConnection
 
     if ($PSCmdlet.ShouldProcess("Policy '$PolicyId'", "Upload code")) {
-        Write-Verbose "Getting upload URL for policy: $PolicyId"
-        $policy = Invoke-TfcApi -Uri "/policies/$PolicyId"
-
-        if ($policy.data.attributes.'upload-url') {
-            $uploadUri = $policy.data.attributes.'upload-url'
-            Write-Verbose "Uploading policy code to: $uploadUri"
-            Invoke-RestMethod -Uri $uploadUri -Method PUT -Body $PolicyCode -ContentType "application/octet-stream" | Out-Null
-        }
-        else {
-            throw "No upload URL available for policy: $PolicyId"
-        }
+        Write-Verbose "Uploading code of policy: $PolicyId"
+        Invoke-TfcApi -Uri "/policies/$PolicyId/upload" -Method PUT -Body $PolicyCode -ContentType "application/octet-stream" | Out-Null
     }
 }

@@ -24,7 +24,7 @@ function Update-TfcReservedTagKey {
 
     $body = @{
         data = @{
-            type       = "reserved-tags"
+            type       = "reserved-tag-keys"
             id         = $ReservedTagId
             attributes = @{
                 key = $Key
@@ -34,6 +34,6 @@ function Update-TfcReservedTagKey {
 
     Write-Verbose "Updating reserved tag key: $ReservedTagId"
     if ($PSCmdlet.ShouldProcess("Reserved tag '$ReservedTagId'", "Update reserved tag key")) {
-        return Invoke-TfcApi -Uri "/reserved-tags/$ReservedTagId" -Method PATCH -Body $body
+        return Invoke-TfcApi -Uri "/reserved-tag-keys/$ReservedTagId" -Method PATCH -Body $body
     }
 }

@@ -31,7 +31,7 @@ function Set-TfcVariableSetStack {
     }
 
     $body = @{
-        data = $stackData
+        data = @($stackData)
     } | ConvertTo-Json -Depth 10
 
     Write-Verbose "Assigning variable set $VariableSetId to $($StackIds.Count) stack(s)"

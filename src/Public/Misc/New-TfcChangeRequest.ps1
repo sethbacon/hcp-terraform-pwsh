@@ -1,54 +1,54 @@
 <#
 .SYNOPSIS
-    Create a new change request
+    Creates a change request
 .DESCRIPTION
-    Creates a new change request for structured approval workflows
+    Creates a change request on one or more workspaces of an organization
+.PARAMETER Organization
+    The organization name
 .PARAMETER WorkspaceId
-    The ID of the workspace (format: ws-xxxxx)
+    The IDs of the workspaces that the change request is for (format: ws-xxxxx)
+.PARAMETER Subject
+    The subject line of the change request
 .PARAMETER Message
-    The message describing the change request
-.PARAMETER ConfigurationVersionId
-    The ID of the configuration version (format: cv-xxxxx)
+    The message of the change request, as Markdown
 .EXAMPLE
-    New-TfcChangeRequest -WorkspaceId ws-abc123 -Message "Update production infrastructure" -ConfigurationVersionId cv-xyz789
+    New-TfcChangeRequest -Organization "my-org" -WorkspaceId "ws-abc123" -Subject "Pin the providers" -Message "Please pin every provider version."
+.OUTPUTS
+    PSCustomObject representing the bulk action that creates the change request
 #>
 function New-TfcChangeRequest {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='Medium')]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$WorkspaceId,
+        [string]$Organization,
+
         [Parameter(Mandatory = $true)]
-        [string]$Message,
-        [Parameter(Mandatory = $false)]
-        [string]$ConfigurationVersionId
+        [string[]]$WorkspaceId,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Subject,
+
+        [Parameter(Mandatory = $true)]
+        [string]$Message
     )
 
-    Initialize-TfcConnection
-
+    # HCP Terraform creates change requests through the explorer's bulk actions.
     $body = @{
         data = @{
-            type = "change-requests"
+            type = "bulk_actions"
             attributes = @{
-                message = $Message
-            }
-        }
-    }
-
-    if ($ConfigurationVersionId) {
-        $body.data.relationships = @{
-            "configuration-version" = @{
-                data = @{
-                    type = "configuration-versions"
-                    id = $ConfigurationVersionId
+                action_type = "change_requests"
+                action_inputs = @{
+                    subject = $Subject
+                    message = $Message
                 }
+                target_ids = $WorkspaceId
             }
         }
-    }
+    } | ConvertTo-Json -Depth 10
 
-    $bodyJson = $body | ConvertTo-Json -Depth 10
-
-    if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Create change request")) {
-        Write-Verbose "Creating change request for workspace: $WorkspaceId"
-        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/change-requests" -Method POST -Body $bodyJson
+    if ($PSCmdlet.ShouldProcess("Workspaces: $($WorkspaceId -join ', ')", "Create change request: $Subject")) {
+        Write-Verbose "Creating change request for $($WorkspaceId.Count) workspace(s)"
+        return Invoke-TfcApi -Uri "/organizations/$Organization/explorer/bulk-actions" -Method POST -Body $body
     }
 }

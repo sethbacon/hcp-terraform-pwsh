@@ -45,7 +45,7 @@ function Get-TfcIPAllowList {
 
     Write-Verbose "Listing IP allowlists for organization: $Organization"
     if ($AllPages) {
-        return Get-AllPages -InitialUri $uri
+        return Invoke-TfcApi -Uri $uri -AllPages
     }
     return Invoke-TfcApi -Uri $uri
 }

@@ -49,7 +49,11 @@ function Get-TfcStateVersion {
             throw "Invalid workspace ID format. Expected format: ws-xxxxxxxxxx"
         }
 
-        $uri = "/workspaces/$WorkspaceId/state-versions?page%5Bsize%5D=$PageSize&page%5Bnumber%5D=$PageNumber"
+        # The API lists state versions by the names of the workspace and its organization.
+        $workspace = (Invoke-TfcApi -Uri "/workspaces/$WorkspaceId").data
+        $uri = "/state-versions?filter%5Bworkspace%5D%5Bname%5D=$([uri]::EscapeDataString($workspace.attributes.name))" +
+            "&filter%5Borganization%5D%5Bname%5D=$([uri]::EscapeDataString($workspace.relationships.organization.data.id))" +
+            "&page%5Bsize%5D=$PageSize&page%5Bnumber%5D=$PageNumber"
         Write-Verbose "Getting state versions for workspace: $WorkspaceId"
         return Invoke-TfcApi -Uri $uri -AllPages:$AllPages
     }

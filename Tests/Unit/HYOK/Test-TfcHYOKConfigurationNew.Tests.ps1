@@ -25,24 +25,27 @@ Describe 'Test-TfcHYOKConfigurationNew' {
             $command.Parameters['Organization'].Attributes.Mandatory | Should -Be $true
         }
 
-        It 'Should have KeyProviderId parameter as mandatory' {
+        It 'Should have KekId parameter as mandatory' {
             $command = Get-Command Test-TfcHYOKConfigurationNew
-            $command.Parameters['KeyProviderId'].Attributes.Mandatory | Should -Be $true
+            $command.Parameters['KekId'].Attributes.Mandatory | Should -Be $true
         }
     }
 
     Context 'API Interaction' {
         It 'Should call correct API endpoint with POST' {
-            Test-TfcHYOKConfigurationNew -Organization 'test-org' -KeyProviderId 'kp-123' -KeyName 'my-key'
+            Test-TfcHYOKConfigurationNew -Organization 'test-org' -Name 'test-config' -KekId 'my-key' -AgentPoolId 'apool-123' -OidcConfigurationType 'vault' -OidcConfiguration @{ role = 'hyok' }
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/organizations/test-org/hyok-configurations/test' -and $Method -eq 'POST'
+                $sent = $Body | ConvertFrom-Json
+                $Uri -eq '/organizations/test-org/hyok-configurations/test' -and $Method -eq 'POST' -and
+                $sent.'hyok-configuration'.data.attributes.'kek-id' -eq 'my-key' -and
+                $sent.'oidc-configuration'.data.attributes.role -eq 'hyok'
             }
         }
     }
 
     Context 'Verbose Output' {
         It 'Should write verbose message' {
-            $verboseOutput = Test-TfcHYOKConfigurationNew -Organization 'test-org' -KeyProviderId 'kp-123' -KeyName 'my-key' -Verbose 4>&1
+            $verboseOutput = Test-TfcHYOKConfigurationNew -Organization 'test-org' -Name 'test-config' -KekId 'my-key' -AgentPoolId 'apool-123' -OidcConfigurationType 'vault' -OidcConfiguration @{ role = 'hyok' } -Verbose 4>&1
             $verboseOutput | Should -Not -BeNullOrEmpty
         }
     }

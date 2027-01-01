@@ -31,9 +31,14 @@ Describe 'New-TfcNotificationConfiguration' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should send the users as a relationship' {
+            New-TfcNotificationConfiguration -WorkspaceId 'ws-abcdefghijklmnop' -Name 'mail' -DestinationType 'email' -EmailUserIds 'user-1' -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $data = ($Body | ConvertFrom-Json -NoEnumerate).data
+                $data.relationships.users.data -is [array] -and $data.relationships.users.data[0].id -eq 'user-1' -and
+                $data.attributes.PSObject.Properties.Name -notcontains 'email-user-ids'
+            }
         }
     }
 }

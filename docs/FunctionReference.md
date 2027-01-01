@@ -54,12 +54,12 @@ Add-TfcPolicySetPolicy -PolicySetId "polset-123" -PolicyIds @("pol-1", "pol-2")
 
 - **ProjectId** (string): The project ID
 - **TeamId** (string): The team ID to grant access to
-- **Access** (string): Access level ('read', 'maintain', 'admin', or 'write')
-- **RunsAccess** (string): Custom permission for runs ('read', 'write', 'apply', or 'none')
-- **VariablesAccess** (string): Custom permission for variables ('read', 'write', or 'none')
-- **StateVersionsAccess** (string): Custom permission for state versions ('read', 'write', or 'none')
-- **SentinelMocksAccess** (string): Custom permission for sentinel mocks ('read', 'write', or 'none')
-- **WorkspaceLockingAccess** (string): Custom permission for workspace locking ('read', 'write', or 'none')
+- **Access** (string): Access level ('read', 'write', 'maintain', 'admin', or 'custom')
+- **RunsAccess** (string): Custom permission for runs ('read', 'plan', or 'apply'); this and the following ones need the access level 'custom'
+- **VariablesAccess** (string): Custom permission for variables ('none', 'read', or 'write')
+- **StateVersionsAccess** (string): Custom permission for state versions ('none', 'read-outputs', 'read', or 'write')
+- **SentinelMocksAccess** (string): Custom permission for sentinel mocks ('none' or 'read')
+- **WorkspaceLockingAccess** (bool): Whether the team may lock and unlock workspaces
 
 **Examples:**
 
@@ -299,12 +299,11 @@ Disable-TfcUserTwoFactor -UserId user-abc123
 **Parameters:**
 
 - **WorkspaceId** (string): The ID of the workspace
-- **Schedule** (string): Cron schedule for drift detection (e.g., "0 0 * * *" for daily)
 
 **Examples:**
 
 ```powershell
-Enable-TfcDriftDetection -WorkspaceId "ws-123" -Schedule "0 0 * * *"
+Enable-TfcDriftDetection -WorkspaceId "ws-123"
 ```
 
 ---
@@ -693,18 +692,17 @@ Get-TfcAssessmentResultLog -AssessmentResultId "asmtresult-abc123"
 
 **Synopsis:** Gets audit trail events
 
-**Description:** Retrieves audit trail events for compliance logging
+**Description:** Retrieves the audit trail events of the organization that the token belongs to. HCP Terraform only accepts an organization token or an audit trail token here, not a user or team token.
 
 **Parameters:**
 
-- **OrganizationName** (string): Optional organization name to filter events
-- **Since** (datetime): Optional start date for filtering
+- **Since** (datetime): Optional start date: only events after this time are returned
 - **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
 ```powershell
-Get-TfcAuditTrail -OrganizationName "my-org"
+Get-TfcAuditTrail -Since (Get-Date).AddDays(-1) -AllPages
 ```
 
 ---
@@ -942,7 +940,7 @@ Get-TfcCurrentUser -UserToken "user-token-here"
 
 **Synopsis:** Get drift detection runs
 
-**Description:** Retrieves drift detection runs for a workspace
+**Description:** Retrieves the health assessments of a workspace, which include the drift detection
 
 **Parameters:**
 
@@ -963,7 +961,7 @@ Get-TfcDriftDetection -WorkspaceId "ws-123"
 
 **Synopsis:** Get drift detection status
 
-**Description:** Retrieves the current drift detection status and configuration for a workspace
+**Description:** Retrieves the latest health assessment of a workspace, which shows whether its resources have drifted
 
 **Parameters:**
 
@@ -2679,9 +2677,9 @@ Get-TfcStack -OrganizationName "my-org" -AllPages
 
 ## Get-TfcStackConfiguration
 
-**Synopsis:** Get stack configuration
+**Synopsis:** Get stack configurations
 
-**Description:** Retrieves the configuration for a stack
+**Description:** Lists the configurations of a stack
 
 **Parameters:**
 
@@ -3126,18 +3124,22 @@ Get-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xyz78
 
 ## Get-TfcVCSEvent
 
-**Synopsis:** Gets VCS events for a workspace
+**Synopsis:** Gets the VCS events of an organization
 
-**Description:** Retrieves version control system events for debugging VCS connections
+**Description:** Retrieves version control system events for debugging VCS connections. Without a period, HCP Terraform returns the events of the last 10 days.
 
 **Parameters:**
 
-- **WorkspaceId** (string): The workspace ID
+- **Organization** (string): The organization name
+- **From** (datetime): Optional start of the period
+- **To** (datetime): Optional end of the period
+- **Level** (string): Optional level of the events: 'info' or 'error'
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
 ```powershell
-Get-TfcVCSEvent -WorkspaceId "ws-123"
+Get-TfcVCSEvent -Organization "my-org" -Level "error"
 ```
 
 ---
@@ -3382,19 +3384,27 @@ Invoke-TfcConfigurationVersionArchive -ConfigurationVersionId "cv-abc123"
 
 ## Invoke-TfcExplorerQuery
 
-**Synopsis:** Execute a GraphQL explorer query
+**Synopsis:** Queries the explorer of an organization
 
-**Description:** Executes a GraphQL query against the Terraform Cloud API
+**Description:** Returns data about the workspaces, Terraform versions, providers or modules of an organization. HCP Terraform documents the fields and operators of each type: https://developer.hashicorp.com/terraform/cloud-docs/api-docs/explorer
 
 **Parameters:**
 
-- **Query** (string): The GraphQL query to execute
-- **Variables** (hashtable): Optional variables for the GraphQL query
+- **Organization** (string): The organization name
+- **Type** (string): The view to query: 'workspaces', 'tf_versions', 'providers' or 'modules'
+- **Filter** (hashtable[]): Optional filters, each a hashtable with the keys Field, Operator and Value. A row must match all of them.
+- **Sort** (string): Optional field to sort by; a leading hyphen reverses the order
+- **Field** (string[]): Optional fields to return instead of all
+- **AllPages** (switch): Switch to retrieve all pages of results
 
 **Examples:**
 
 ```powershell
-Invoke-TfcExplorerQuery -Query "query { organization(name: \"my-org\") { name } }"
+Invoke-TfcExplorerQuery -Organization "my-org" -Type "workspaces" -Filter @{ Field = "workspace_name"; Operator = "contains"; Value = "prod" }
+```
+
+```powershell
+Invoke-TfcExplorerQuery -Organization "my-org" -Type "providers" -Sort "-workspace_count" -AllPages
 ```
 
 ---
@@ -3562,7 +3572,7 @@ Invoke-TfcRunForceExecute -RunId "run-abc123"
 
 **Synopsis:** Rollback workspace to previous state
 
-**Description:** Rolls back a workspace to a previous state version
+**Description:** Rolls back a workspace to a previous state version. Lock the workspace first.
 
 **Parameters:**
 
@@ -3717,20 +3727,21 @@ New-TfcAuditTrailToken -Organization "my-org" -ExpiresAt (Get-Date).AddDays(90)
 
 ## New-TfcChangeRequest
 
-**Synopsis:** Create a new change request
+**Synopsis:** Creates a change request
 
-**Description:** Creates a new change request for structured approval workflows
+**Description:** Creates a change request on one or more workspaces of an organization
 
 **Parameters:**
 
-- **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
-- **Message** (string): The message describing the change request
-- **ConfigurationVersionId** (string): The ID of the configuration version (format: cv-xxxxx)
+- **Organization** (string): The organization name
+- **WorkspaceId** (string[]): The IDs of the workspaces that the change request is for (format: ws-xxxxx)
+- **Subject** (string): The subject line of the change request
+- **Message** (string): The message of the change request, as Markdown
 
 **Examples:**
 
 ```powershell
-New-TfcChangeRequest -WorkspaceId ws-abc123 -Message "Update production infrastructure" -ConfigurationVersionId cv-xyz789
+New-TfcChangeRequest -Organization "my-org" -WorkspaceId "ws-abc123" -Subject "Pin the providers" -Message "Please pin every provider version."
 ```
 
 ---
@@ -3809,18 +3820,17 @@ New-TfcGPGKey -RegistryName "private" -Namespace "my-org" -AsciiArmor "-----BEGI
 
 - **Organization** (string): The name of the organization
 - **Name** (string): The name of the HYOK configuration
-- **KeyProviderId** (string): The ID of the key provider
-- **KeyName** (string): The name of the encryption key
-- **KeyVersion** (string): The version of the encryption key (optional)
+- **KekId** (string): The name or identifier of the key encryption key in your key management service
+- **AgentPoolId** (string): The ID of the agent pool that reaches the key management service
+- **OidcConfigurationId** (string): The ID of the OIDC configuration that gives access to the key management service
+- **OidcConfigurationType** (string): The key management service of the OIDC configuration: 'aws', 'azure', 'gcp' or 'vault'
+- **KmsOptions** (hashtable): Additional options of some key management services, for example key_region for AWS
+- **Primary** (switch): Use this configuration for the encryption. Only one configuration can be the primary one.
 
 **Examples:**
 
 ```powershell
-New-TfcHYOKConfiguration -Organization "my-org" -Name "prod-key" -KeyProviderId "kp-abc123" -KeyName "my-key"
-```
-
-```powershell
-New-TfcHYOKConfiguration -Organization "my-org" -Name "prod-key" -KeyProviderId "kp-abc123" -KeyName "my-key" -KeyVersion "1"
+New-TfcHYOKConfiguration -Organization "my-org" -Name "prod-key" -KekId "my-key" -AgentPoolId "apool-abc123" -OidcConfigurationId "voidc-abc123" -OidcConfigurationType "vault"
 ```
 
 ---
@@ -4016,7 +4026,7 @@ New-TfcPlanExport -PlanId "plan-abc123" -DataType "sentinel-mock-bundle-v0"
 **Examples:**
 
 ```powershell
-New-TfcPolicy -OrganizationName "my-org" -Name "require-tags" -Kind "sentinel" -Enforcement "soft-mandatory" -PolicyCode $code
+New-TfcPolicy -OrganizationName "my-org" -Name "require-tags" -Kind "sentinel" -EnforcementLevel "soft-mandatory" -PolicyCode $code
 ```
 
 ---
@@ -4412,7 +4422,7 @@ $sshKey = Get-Content ~/.ssh/id_rsa -Raw
 - **Description** (string): Optional description of the stack
 - **VcsRepoIdentifier** (string): VCS repository identifier (e.g., "org/repo")
 - **OAuthTokenId** (string): OAuth token ID for VCS integration
-- **ProjectId** (string): Optional project ID to associate with the stack
+- **ProjectId** (string): The project to create the stack in (default: the default project of the organization)
 
 **Examples:**
 
@@ -5041,12 +5051,13 @@ Remove-TfcPolicySet -PolicySetId "polset-123"
 
 **Parameters:**
 
+- **PolicySetId** (string): The ID of the policy set that owns the parameter
 - **ParameterId** (string): The ID of the parameter to remove
 
 **Examples:**
 
 ```powershell
-Remove-TfcPolicySetParameter -ParameterId "param-123"
+Remove-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456"
 ```
 
 ---
@@ -5602,12 +5613,13 @@ Remove-TfcWorkspace -Organization "my-org" -Name "old-workspace"
 
 **Parameters:**
 
+- **WorkspaceId** (string): The ID of the workspace that the task is attached to
 - **WorkspaceTaskId** (string): The workspace task ID to remove
 
 **Examples:**
 
 ```powershell
-Remove-TfcWorkspaceRunTask -WorkspaceTaskId "wstask-abc123"
+Remove-TfcWorkspaceRunTask -WorkspaceId "ws-123" -WorkspaceTaskId "wstask-abc123"
 ```
 
 ---
@@ -5943,7 +5955,7 @@ Set-TfcVariableSetWorkspace -VariableSetId "varset-abc123" -WorkspaceIds @("ws-1
 
 - **Organization** (string): The organization name
 - **WorkspaceName** (string): The workspace name
-- **SSHKeyId** (string): The SSH key ID to assign
+- **SSHKeyId** (string): The SSH key ID to assign. Without it, the key of the workspace is unassigned.
 
 **Examples:**
 
@@ -5957,7 +5969,7 @@ Set-TfcWorkspaceSSHKey -Organization "my-org" -WorkspaceName "my-workspace" -SSH
 
 **Synopsis:** Sets tags on a workspace
 
-**Description:** Adds or replaces tags on a workspace
+**Description:** Adds or replaces tags on a workspace. HCP Terraform creates a tag that the organization does not have yet.
 
 **Parameters:**
 
@@ -6328,18 +6340,17 @@ Test-TfcHYOKConfiguration -ConfigurationId "hyokc-abc123"
 **Parameters:**
 
 - **Organization** (string): The name of the organization
-- **KeyProviderId** (string): The ID of the key provider
-- **KeyName** (string): The name of the encryption key
-- **KeyVersion** (string): The version of the encryption key (optional)
+- **Name** (string): The name of the HYOK configuration
+- **KekId** (string): The name or identifier of the key encryption key in your key management service
+- **AgentPoolId** (string): The ID of the agent pool that reaches the key management service
+- **OidcConfigurationType** (string): The key management service of the OIDC configuration: 'aws', 'azure', 'gcp' or 'vault'
+- **OidcConfiguration** (hashtable): The attributes of the OIDC configuration, for example address, role and namespace for Vault
+- **KmsOptions** (hashtable): Additional options of some key management services, for example key_region for AWS
 
 **Examples:**
 
 ```powershell
-Test-TfcHYOKConfigurationNew -Organization "my-org" -KeyProviderId "kp-abc123" -KeyName "my-key"
-```
-
-```powershell
-Test-TfcHYOKConfigurationNew -Organization "my-org" -KeyProviderId "kp-abc123" -KeyName "my-key" -KeyVersion "1"
+Test-TfcHYOKConfigurationNew -Organization "my-org" -Name "prod-key" -KekId "my-key" -AgentPoolId "apool-abc123" -OidcConfigurationType "vault" -OidcConfiguration @{ address = "https://vault.example.com:8200"; role = "hyok"; namespace = "admin" }
 ```
 
 ---
@@ -6648,12 +6659,12 @@ Update-TfcOAuthClient -OAuthClientId "oc-123" -Key "new-key" -Secret "new-secret
 **Parameters:**
 
 - **OAuthTokenId** (string): The ID of the OAuth token (format: ot-xxxxx)
-- **SSHKeyId** (string): The ID of the SSH key to associate (format: sshkey-xxxxx)
+- **SSHKey** (string): The private SSH key that HCP Terraform uses to clone Git submodules
 
 **Examples:**
 
 ```powershell
-Update-TfcOAuthToken -OAuthTokenId ot-abc123 -SSHKeyId sshkey-xyz789
+Update-TfcOAuthToken -OAuthTokenId ot-abc123 -SSHKey (Get-Content ./id_ed25519 -Raw)
 ```
 
 ---
@@ -6750,6 +6761,7 @@ Update-TfcPolicySet -PolicySetId "polset-123" -Global
 
 **Parameters:**
 
+- **PolicySetId** (string): The ID of the policy set that owns the parameter
 - **ParameterId** (string): The ID of the parameter to update
 - **Key** (string): The new parameter key/name
 - **Value** (string): The new parameter value
@@ -6758,11 +6770,11 @@ Update-TfcPolicySet -PolicySetId "polset-123" -Global
 **Examples:**
 
 ```powershell
-Update-TfcPolicySetParameter -ParameterId "param-123" -Value "new-value"
+Update-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456" -Value "new-value"
 ```
 
 ```powershell
-Update-TfcPolicySetParameter -ParameterId "param-123" -Key "new-key" -Value "new-value" -Sensitive
+Update-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456" -Key "new-key" -Value "new-value" -Sensitive
 ```
 
 ---
@@ -6796,12 +6808,12 @@ Update-TfcProject -ProjectId "prj-123" -Name "new-name" -Description "Updated de
 **Parameters:**
 
 - **TeamProjectId** (string): The team project relationship ID
-- **Access** (string): Access level ('read', 'maintain', 'admin', or 'write')
-- **RunsAccess** (string): Custom permission for runs ('read', 'write', 'apply', or 'none')
-- **VariablesAccess** (string): Custom permission for variables ('read', 'write', or 'none')
-- **StateVersionsAccess** (string): Custom permission for state versions ('read', 'write', or 'none')
-- **SentinelMocksAccess** (string): Custom permission for sentinel mocks ('read', 'write', or 'none')
-- **WorkspaceLockingAccess** (string): Custom permission for workspace locking ('read', 'write', or 'none')
+- **Access** (string): Access level ('read', 'write', 'maintain', 'admin', or 'custom')
+- **RunsAccess** (string): Custom permission for runs ('read', 'plan', or 'apply'); this and the following ones need the access level 'custom'
+- **VariablesAccess** (string): Custom permission for variables ('none', 'read', or 'write')
+- **StateVersionsAccess** (string): Custom permission for state versions ('none', 'read-outputs', 'read', or 'write')
+- **SentinelMocksAccess** (string): Custom permission for sentinel mocks ('none' or 'read')
+- **WorkspaceLockingAccess** (bool): Whether the team may lock and unlock workspaces
 
 **Examples:**
 
@@ -7151,6 +7163,7 @@ Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -TerraformVersio
 
 **Parameters:**
 
+- **WorkspaceId** (string): The ID of the workspace that the task is attached to
 - **WorkspaceTaskId** (string): The workspace task ID
 - **EnforcementLevel** (string): New enforcement level: 'advisory' or 'mandatory'
 - **Stage** (string): New stage: 'pre_plan', 'post_plan', 'pre_apply', or 'post_apply'
@@ -7158,7 +7171,7 @@ Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -TerraformVersio
 **Examples:**
 
 ```powershell
-Update-TfcWorkspaceRunTask -WorkspaceTaskId "wstask-abc123" -EnforcementLevel "advisory"
+Update-TfcWorkspaceRunTask -WorkspaceId "ws-123" -WorkspaceTaskId "wstask-abc123" -EnforcementLevel "advisory"
 ```
 
 ---
@@ -7211,3 +7224,4 @@ Update-TfcWorkspaceVariable -WorkspaceId "ws-123" -Key "region" -Value "us-west-
 ```
 
 ---
+

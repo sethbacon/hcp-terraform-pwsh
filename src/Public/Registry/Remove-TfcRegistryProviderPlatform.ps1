@@ -49,7 +49,7 @@ function Remove-TfcRegistryProviderPlatform {
         Initialize-TfcConnection
 
         if ($PSCmdlet.ShouldProcess("Provider: $Namespace/$Name v$Version", "Delete platform $Os/$Arch")) {
-            $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/$Version/platforms/$Os/$Arch"
+            $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/versions/$Version/platforms/$Os/$Arch"
             Write-Verbose "Deleting provider platform: $Os/$Arch"
             return Invoke-TfcApi -Uri $uri -Method DELETE
         }

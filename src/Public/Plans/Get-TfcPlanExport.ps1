@@ -25,17 +25,8 @@ function Get-TfcPlanExport {
     Write-Verbose "Getting plan export: $PlanExportId"
     $export = Invoke-TfcApi -Uri "/plan-exports/$PlanExportId"
 
-    if ($OutputPath -and $export.data.attributes.'download-url') {
-        $downloadUrl = $export.data.attributes.'download-url'
-        Write-Verbose "Downloading plan export to: $OutputPath"
-
-        try {
-            Invoke-WebRequest -Uri $downloadUrl -OutFile $OutputPath
-            Write-Output "Plan export downloaded to: $OutputPath"
-        }
-        catch {
-            Write-Error "Failed to download plan export: $($_.Exception.Message)"
-        }
+    if ($OutputPath) {
+        Save-TfcPlanExport -PlanExportId $PlanExportId -OutputPath $OutputPath | Out-Null
     }
 
     return $export

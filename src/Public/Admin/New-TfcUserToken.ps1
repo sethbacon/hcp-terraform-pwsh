@@ -39,7 +39,8 @@ function New-TfcUserToken {
 
     if ($PSCmdlet.ShouldProcess("Current user", "Create user token: $Description")) {
         Write-Verbose "Creating user token: $Description"
-        $result = Invoke-TfcApi -Uri "/authentication-tokens" -Method POST -Body $body
+        $user = Invoke-TfcApi -Uri "/account/details"
+        $result = Invoke-TfcApi -Uri "/users/$($user.data.id)/authentication-tokens" -Method POST -Body $body
 
         Write-Warning "Save the token value from the response - it will not be shown again!"
         return $result

@@ -26,14 +26,9 @@ function Save-TfcConfigurationVersion {
 
     try {
         Write-Verbose "Downloading configuration version: $ConfigurationVersionId"
-        $downloadUrl = "$($env:TFE_HOSTNAME)/api/v2/configuration-versions/$ConfigurationVersionId/download"
+        $downloadUrl = "$script:TfcApiBaseUri/configuration-versions/$ConfigurationVersionId/download"
 
-        $authHeaders = @{
-            'Authorization' = "Bearer $($env:TFE_TOKEN)"
-            'Content-Type'  = 'application/json'
-        }
-
-        Invoke-WebRequest -Uri $downloadUrl -OutFile $OutputPath -Headers $authHeaders -ErrorAction Stop
+        Invoke-WebRequest -Uri $downloadUrl -OutFile $OutputPath -Authentication Bearer -Token $script:TfcToken -ErrorAction Stop
         Write-Output "Configuration version successfully downloaded to: $OutputPath"
     }
     catch {

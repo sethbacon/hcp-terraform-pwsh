@@ -42,7 +42,12 @@ function Get-TfcProject {
 
     if ($Name) {
         Write-Verbose "Getting project '$Name' from organization: $Organization"
-        return Invoke-TfcApi -Uri "/organizations/$Organization/projects/$Name"
+        $response = Invoke-TfcApi -Uri "/organizations/$Organization/projects?filter%5Bnames%5D=$([uri]::EscapeDataString($Name))"
+        $project = $response.data | Where-Object { $_.attributes.name -eq $Name } | Select-Object -First 1
+        if (-not $project) {
+            throw "Project '$Name' not found in organization '$Organization'"
+        }
+        return [PSCustomObject]@{ data = $project }
     }
     else {
         $uri = "/organizations/$Organization/projects?page%5Bsize%5D=$PageSize&page%5Bnumber%5D=$PageNumber"

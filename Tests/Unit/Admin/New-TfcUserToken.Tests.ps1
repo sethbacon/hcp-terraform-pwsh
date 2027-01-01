@@ -31,9 +31,12 @@ Describe 'New-TfcUserToken' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should create the token for the current user' {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith { return @{ data = @{ id = 'user-1'; attributes = @{ token = 'x' } } } }
+
+            New-TfcUserToken -Description 'test' -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -eq '/users/user-1/authentication-tokens' -and $Method -eq 'POST' }
         }
     }
 }

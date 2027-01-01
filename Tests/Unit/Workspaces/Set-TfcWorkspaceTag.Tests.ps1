@@ -31,9 +31,34 @@ Describe 'Set-TfcWorkspaceTag' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        BeforeEach {
+            Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
+                if ($Uri -like '/organizations/*') { return @{ data = @{ id = 'ws-abc123' } } }
+                return @{ data = @(
+                        @{ id = 'tag-old'; attributes = @{ name = 'old' } }
+                        @{ id = 'tag-new'; attributes = @{ name = 'new' } }
+                    )
+                }
+            }
+        }
+
+        It 'Should add the tags by name' {
+            Set-TfcWorkspaceTag -Organization 'test-org' -Workspace 'test-workspace' -Tags 'new' | Should -Be $true
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/workspaces/ws-abc123/relationships/tags' -and $Method -eq 'POST' -and
+                ($Body | ConvertFrom-Json).data[0].attributes.name -eq 'new'
+            }
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0 -ParameterFilter { $Method -eq 'DELETE' }
+        }
+
+        It 'Should remove only the other tags with -Replace' {
+            Set-TfcWorkspaceTag -Organization 'test-org' -Workspace 'test-workspace' -Tags 'new' -Replace | Should -Be $true
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/workspaces/ws-abc123/relationships/tags' -and $Method -eq 'DELETE' -and
+                (($Body | ConvertFrom-Json).data.id -join ',') -eq 'tag-old'
+            }
         }
     }
 }

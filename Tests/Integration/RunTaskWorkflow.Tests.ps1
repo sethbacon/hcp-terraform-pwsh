@@ -155,7 +155,7 @@ Describe 'Run Task Workflow Integration Test' -Tag 'Integration', 'RunTasks' {
                 }
             }
 
-            $updated = Update-TfcWorkspaceRunTask -WorkspaceTaskId 'wstask-123' `
+            $updated = Update-TfcWorkspaceRunTask -WorkspaceId $testWorkspaceId -WorkspaceTaskId 'wstask-123' `
                 -EnforcementLevel 'mandatory'
 
             $updated.data.attributes.'enforcement-level' | Should -Be 'mandatory'
@@ -188,7 +188,7 @@ Describe 'Run Task Workflow Integration Test' -Tag 'Integration', 'RunTasks' {
                 return $null
             }
 
-            $result = Remove-TfcWorkspaceRunTask -WorkspaceTaskId 'wstask-123' -Confirm:$false
+            $result = Remove-TfcWorkspaceRunTask -WorkspaceId $testWorkspaceId -WorkspaceTaskId 'wstask-123' -Confirm:$false
 
             $result | Should -BeTrue
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1

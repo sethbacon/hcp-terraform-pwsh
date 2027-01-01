@@ -2,7 +2,7 @@
 .SYNOPSIS
     Updates an IP allowlist
 .DESCRIPTION
-    Updates an existing IP allowlist's name, description, scope, or enabled state
+    Updates an existing IP allowlist's name, description or scope
 .PARAMETER IPAllowListId
     The IP allowlist ID
 .PARAMETER Name
@@ -10,11 +10,9 @@
 .PARAMETER Description
     New description
 .PARAMETER EnforcementScope
-    Updated enforcement scope: 'api' | 'agent' | 'all'
-.PARAMETER Enabled
-    Updated enabled state
+    Updated enforcement scope: 'organization', 'all_agent_pools' or 'selected_agent_pools'
 .EXAMPLE
-    Update-TfcIPAllowList -IPAllowListId "ial-abc123" -Enabled $false
+    Update-TfcIPAllowList -IPAllowListId "crl-abc123" -Name "branch-offices"
 .OUTPUTS
     PSCustomObject representing the updated IP allowlist
 #>
@@ -31,18 +29,14 @@ function Update-TfcIPAllowList {
         [string]$Description,
 
         [Parameter(Mandatory = $false)]
-        [ValidateSet('api', 'agent', 'all')]
-        [string]$EnforcementScope,
-
-        [Parameter(Mandatory = $false)]
-        [bool]$Enabled
+        [ValidateSet('organization', 'all_agent_pools', 'selected_agent_pools')]
+        [string]$EnforcementScope
     )
 
     $attributes = @{}
     if ($PSBoundParameters.ContainsKey('Name')) { $attributes['name'] = $Name }
     if ($PSBoundParameters.ContainsKey('Description')) { $attributes['description'] = $Description }
     if ($PSBoundParameters.ContainsKey('EnforcementScope')) { $attributes['enforcement-scope'] = $EnforcementScope }
-    if ($PSBoundParameters.ContainsKey('Enabled')) { $attributes['enabled'] = $Enabled }
 
     if ($attributes.Count -eq 0) {
         throw "At least one attribute must be specified for update"

@@ -19,6 +19,6 @@ function Revoke-TfcAdminPrivilege {
 
     if ($PSCmdlet.ShouldProcess("User: $UserId", "Revoke admin privileges")) {
         Write-Verbose "Revoking admin privileges from user: $UserId"
-        return Invoke-TfcApi -Uri "/admin/users/$UserId/actions/revoke-admin" -Method POST
+        return Invoke-TfcApi -Uri "/admin/users/$UserId/actions/revoke_admin" -Method POST
     }
 }

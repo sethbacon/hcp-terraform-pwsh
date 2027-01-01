@@ -31,9 +31,16 @@ Describe 'Invoke-TfcExplorerQuery' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should encode the filters, the sort order and the fields' {
+            Invoke-TfcExplorerQuery -Organization 'test-org' -Type 'workspaces' -Sort '-drifted' -Field 'workspace_name', 'drifted' -Filter @(
+                @{ Field = 'workspace_name'; Operator = 'contains'; Value = 'a&b' }
+                @{ Field = 'drifted'; Operator = 'is'; Value = 'true' }
+            )
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                [uri]::UnescapeDataString($Uri) -eq ('/organizations/test-org/explorer?type=workspaces&sort=-drifted&fields=workspace_name,drifted' +
+                    '&filter[0][workspace_name][contains][0]=a&b&filter[1][drifted][is][0]=true') -and $Uri -like '*=a%26b&*'
+            }
         }
     }
 }

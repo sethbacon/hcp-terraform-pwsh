@@ -1,0 +1,212 @@
+# Runs every exported function with generated arguments, records the requests that reach
+# Invoke-RestMethod/Invoke-WebRequest, and compares them with HashiCorp's API (api-spec.json,
+# rebuilt by Update-ApiSpec.ps1, plus the hand-written ApiContract.psd1). No request is sent.
+
+BeforeDiscovery {
+    Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'Output' 'TerraformCloud' 'TerraformCloud.psd1') -Force
+    $functions = @((Get-Command -Module TerraformCloud -CommandType Function).Name)
+}
+
+BeforeAll {
+    Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'Output' 'TerraformCloud' 'TerraformCloud.psd1') -Force
+    $contract = Import-PowerShellDataFile (Join-Path $PSScriptRoot 'ApiContract.psd1')
+    $spec = Get-Content (Join-Path $PSScriptRoot 'api-spec.json') -Raw | ConvertFrom-Json -AsHashtable
+
+    function Get-Argument($Parameter) {
+        $name = $Parameter.Name
+        $type = $Parameter.ParameterType
+        $set = $Parameter.Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateSetAttribute] }
+        $range = $Parameter.Attributes | Where-Object { $_ -is [System.Management.Automation.ValidateRangeAttribute] }
+        $text = switch -Regex ($name) {
+            { $set } { @($set)[0].ValidValues[0]; break }
+            'WorkspaceIds?$' { 'ws-abcdefghijklmnop'; break }
+            '^(Output|Destination)' { Join-Path $script:folder 'out'; break }
+            '^(?!Policies|Terraform).*(Path|File)$' { Join-Path $script:folder 'input.json'; break }
+            'Ur[il]$' { 'https://example.com/hook'; break }
+            'Email$' { 'someone@example.com'; break }
+            '(At|Since)$' { '2027-01-01T00:00:00Z'; break }
+            'StateData|Json' { Get-Content (Join-Path $script:folder 'input.json') -Raw; break }
+            default { 'x-' + $name.ToLowerInvariant() }
+        }
+        switch ($type) {
+            ([switch]) { $true; break }
+            ([bool]) { $true; break }
+            ([System.Nullable[bool]]) { $true; break }
+            ([int]) { if ($range) { $range.MinRange } else { 1 }; break }
+            ([datetime]) { [datetime]::new(2027, 1, 1, 0, 0, 0, [System.DateTimeKind]::Utc); break }
+            ([hashtable]) { @{ name = 'x' }; break }
+            ([hashtable[]]) { , @(@{ name = 'x' }); break }
+            ([securestring]) { [System.Net.NetworkCredential]::new('', 'x-secret').SecurePassword; break }
+            { $_.IsArray } { , @($text); break }
+            default { $text }
+        }
+    }
+
+    function Get-Call($Command) {
+        $parameters = $Command.Parameters
+        $common = [System.Management.Automation.Cmdlet]::CommonParameters + [System.Management.Automation.Cmdlet]::OptionalCommonParameters
+        foreach ($set in $Command.ParameterSets) {
+            $own = @($set.Parameters | Where-Object Name -NotIn $common)
+            $mandatory = @($own | Where-Object IsMandatory)
+            $optional = @($own | Where-Object { -not $_.IsMandatory })
+            # The mandatory parameters alone, with each optional one, and with all of them.
+            $choices = @(, @()) + @($optional | ForEach-Object { , @($_) }) + @(, $optional)
+            foreach ($choice in $choices) {
+                $arguments = @{}
+                foreach ($parameter in $mandatory + $choice) {
+                    $arguments[$parameter.Name] = Get-Argument $parameters[$parameter.Name]
+                }
+                if ($parameters.ContainsKey('Confirm')) { $arguments['Confirm'] = $false }
+                $arguments
+            }
+        }
+    }
+
+    function Find-Endpoint([string]$Method, [string]$Path) {
+        $key = "$Method $Path"
+        if (-not $script:matched.ContainsKey($key)) {
+            $segments = $Path.Split('/').Count
+            # The endpoint with the fewest placeholders is the one that a server would choose.
+            $script:matched[$key] = $script:endpoints["$Method $segments"] | Where-Object { $key -cmatch $_.pattern } |
+                Sort-Object placeholders | Select-Object -First 1
+        }
+        return $script:matched[$key]
+    }
+
+    function ConvertTo-Pattern([string]$Name) {
+        # An ID or a name, but not an empty one and not a part of a query string.
+        return '^' + [regex]::Escape($Name).Replace('\{}', '[\w.:-]+') + '$'
+    }
+
+    function Test-Listed([string]$Problem, [string]$Entry) {
+        return $Problem.StartsWith($Entry) -or $Problem -cmatch (ConvertTo-Pattern $Entry).TrimEnd('$')
+    }
+
+    function Compare-Body($Endpoint, [string]$Body) {
+        $expected = $Endpoint.body
+        if (-not $expected -or -not $Body) { return }
+        $sent = $Body | ConvertFrom-Json -AsHashtable -NoEnumerate
+        foreach ($key in $sent.Keys | Where-Object { $_ -cnotin $expected.keys }) { "$($Endpoint.name): '$key' is not part of the body" }
+        if (-not $expected.data -or -not $sent.ContainsKey('data')) { return }
+        $shape = if ($sent.data -is [array]) { 'array' } else { 'object' }
+        if ($shape -ne $expected.data) { "$($Endpoint.name): data must be an $($expected.data), not an $shape" }
+        foreach ($item in $sent.data) {
+            foreach ($part in 'attributes', 'relationships') {
+                if (-not $item[$part]) { continue }
+                foreach ($key in $item[$part].Keys | Where-Object { $_ -cnotin $expected[$part] }) { "$($Endpoint.name): '$key' is not one of the $part" }
+            }
+        }
+    }
+
+    $script:matched = @{}
+    $script:endpoints = @{}
+    foreach ($name in @($spec.endpoints.Keys) + @($contract.NotInSpec.Keys)) {
+        $verb, $address = $name.Split(' ')
+        $expectedBody = if ($contract.Bodies.ContainsKey($name)) { $contract.Bodies[$name] } else { $spec.endpoints[$name] }
+        $script:endpoints["$verb $($address.Split('/').Count)"] += @([pscustomobject]@{
+                name = $name; body = $expectedBody; pattern = ConvertTo-Pattern $name; placeholders = $name.Split('{}').Count
+            })
+    }
+
+    # A stand-in for the server: every answer has the fields that some function reads before its next request.
+    # These are functions in the module rather than mocks, because they are called more than a thousand times.
+    $script:requests = [System.Collections.Generic.List[object]]::new()
+    & (Get-Module TerraformCloud) {
+        $script:contractRequests = $args[0]
+        function script:Invoke-RestMethod {
+            param($Uri, $Method = 'GET', $Body, $ContentType, [Parameter(ValueFromRemainingArguments)]$Rest)
+            $json = if (-not $ContentType) { $Body -as [string] } # a content type of its own means a file, not JSON
+            $contractRequests.Add([pscustomobject]@{ function = $null; method = "$Method".ToUpperInvariant(); uri = "$Uri"; body = $json })
+            [pscustomobject]@{
+                data = [pscustomobject]@{
+                    id            = 'x-abcdefghijklmnop'
+                    attributes    = [pscustomobject]@{
+                        name = 'x'; key = 'x-key'; serial = 1; 'log-read-url' = 'https://example.com/log'
+                        'hosted-state-download-url' = 'https://example.com/state'
+                    }
+                    relationships = [pscustomobject]@{
+                        organization      = [pscustomobject]@{ data = [pscustomobject]@{ id = 'x-org' } }
+                        'default-project' = [pscustomobject]@{ data = [pscustomobject]@{ id = 'prj-abcdefghijklmnop' } }
+                    }
+                }
+            }
+        }
+        function script:Invoke-WebRequest {
+            param($Uri, $Method = 'GET', [Parameter(ValueFromRemainingArguments)]$Rest)
+            $contractRequests.Add([pscustomobject]@{ function = $null; method = "$Method".ToUpperInvariant(); uri = "$Uri"; body = $null })
+            [pscustomobject]@{ Content = '{}'; StatusCode = 200 }
+        }
+        function script:Start-Sleep { }
+    } $requests
+
+    $script:folder = Join-Path $TestDrive 'contract'
+    New-Item $script:folder -ItemType Directory | Out-Null
+    Set-Content (Join-Path $script:folder 'input.json') '{"version":4,"serial":1,"lineage":"x"}'
+    $savedToken, $savedHost = $env:TFE_TOKEN, $env:TFE_HOSTNAME
+    $env:TFE_TOKEN = 'test-token-12345'
+    $env:TFE_HOSTNAME = $null
+
+    foreach ($command in Get-Command -Module TerraformCloud -CommandType Function) {
+        $first = $requests.Count
+        foreach ($arguments in Get-Call $command) {
+            # Some combinations are refused by the function itself; the last test checks that each function sent something.
+            try { & $command @arguments -ErrorAction Stop -WarningAction SilentlyContinue 6>$null | Out-Null } catch { Write-Debug "$_" }
+        }
+        for ($i = $first; $i -lt $requests.Count; $i++) { $requests[$i].function = $command.Name }
+    }
+
+    $script:api = 'https://app.terraform.io'
+    $script:problems = @{}
+    foreach ($request in $requests | Where-Object { $_.uri.StartsWith($api) }) {
+        $path = ($request.uri.Substring($api.Length) -replace '^/api/v2(?=/)').Split('?')[0]
+        $endpoint = Find-Endpoint $request.method $path
+        $differences = if ($endpoint) { Compare-Body $endpoint $request.body } else { "$($request.method) $path is not an endpoint" }
+        foreach ($problem in $differences) {
+            if ($problem -cnotin $problems[$request.function]) { $problems[$request.function] += @($problem) }
+        }
+    }
+    foreach ($request in $requests | Where-Object { $_.uri -notlike 'https://*' }) {
+        $problems[$request.function] += @("'$($request.uri)' is not a complete address")
+    }
+}
+
+AfterAll {
+    $env:TFE_TOKEN, $env:TFE_HOSTNAME = $savedToken, $savedHost
+    Remove-Module TerraformCloud -Force -ErrorAction SilentlyContinue
+}
+
+Describe 'Requests match the HCP Terraform API' {
+    It '<_>' -ForEach $functions {
+        $allowed = @($contract.Unresolved[$_] | Where-Object { $_ })
+        $unexpected = @($problems[$_] | Where-Object { $_ } | Where-Object {
+                $problem = $_
+                -not ($allowed | Where-Object { Test-Listed $problem $_ })
+            })
+        $unexpected | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'The contract data is up to date' {
+    It 'the specification was read' {
+        $spec.endpoints.Count | Should -BeGreaterThan 500
+    }
+
+    It 'every function sends a request' {
+        $silent = @((Get-Command -Module TerraformCloud -CommandType Function).Name | Where-Object { $_ -cnotin $requests.function })
+        $silent | Should -Be $contract.NoRequest
+    }
+
+    It 'every endpoint in NotInSpec is used and is missing from the specification' {
+        $used = @($matched.Values.name)
+        @($contract.NotInSpec.Keys | Where-Object { $_ -cnotin $used -or $spec.endpoints.ContainsKey($_) }) | Should -BeNullOrEmpty
+    }
+
+    It 'every problem in Unresolved still exists' {
+        $solved = foreach ($name in $contract.Unresolved.Keys) {
+            foreach ($entry in $contract.Unresolved[$name]) {
+                if (-not ($problems[$name] | Where-Object { Test-Listed $_ $entry })) { "${name}: $entry" }
+            }
+        }
+        $solved | Should -BeNullOrEmpty -Because 'an entry must go when the function no longer sends the request'
+    }
+}

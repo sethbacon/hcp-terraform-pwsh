@@ -32,7 +32,7 @@ function Remove-TfcVariableSetWorkspace {
         }
 
         $body = @{
-            data = $workspaceData
+            data = @($workspaceData)
         } | ConvertTo-Json -Depth 10
 
         Write-Verbose "Removing variable set $VariableSetId from $($WorkspaceIds.Count) workspace(s)"

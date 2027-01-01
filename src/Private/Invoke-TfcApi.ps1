@@ -9,6 +9,8 @@
     The HTTP method to use (GET, POST, PUT, PATCH, DELETE)
 .PARAMETER Body
     The request body for POST/PUT/PATCH requests
+.PARAMETER ContentType
+    The content type of a body that is not JSON API
 .PARAMETER AllPages
     Switch to retrieve all pages for paginated responses
 .EXAMPLE
@@ -30,6 +32,9 @@ function Invoke-TfcApi {
         [string]$Body,
 
         [Parameter(Mandatory = $false)]
+        [string]$ContentType,
+
+        [Parameter(Mandatory = $false)]
         [switch]$AllPages
     )
 
@@ -48,6 +53,10 @@ function Invoke-TfcApi {
 
         if ($Body) {
             $params['Body'] = $Body
+        }
+
+        if ($ContentType) {
+            $params['ContentType'] = $ContentType
         }
 
         if ($AllPages -and $Method -eq 'GET') {

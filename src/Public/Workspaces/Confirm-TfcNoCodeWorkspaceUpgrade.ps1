@@ -31,6 +31,6 @@ function Confirm-TfcNoCodeWorkspaceUpgrade {
 
     if ($PSCmdlet.ShouldProcess("Upgrade: $UpgradeId for Workspace: $WorkspaceId", "Confirm no-code module upgrade")) {
         Write-Verbose "Confirming upgrade $UpgradeId for workspace $WorkspaceId"
-        return Invoke-TfcApi -Uri "/no-code-modules/$NoCodeModuleId/workspaces/$WorkspaceId/upgrade/$UpgradeId/confirm" -Method POST
+        return Invoke-TfcApi -Uri "/no-code-modules/$NoCodeModuleId/workspaces/$WorkspaceId/upgrade/$UpgradeId" -Method POST
     }
 }

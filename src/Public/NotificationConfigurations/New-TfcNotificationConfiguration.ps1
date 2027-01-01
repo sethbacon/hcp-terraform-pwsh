@@ -75,27 +75,22 @@ function New-TfcNotificationConfiguration {
         $attributes['email-addresses'] = $EmailAddresses
     }
 
-    if ($EmailUserIds) {
-        $attributes['email-user-ids'] = $EmailUserIds
-    }
-
     $body = @{
         data = @{
             type = "notification-configurations"
             attributes = $attributes
-            relationships = @{
-                workspace = @{
-                    data = @{
-                        type = "workspaces"
-                        id = $WorkspaceId
-                    }
-                }
+        }
+    }
+    if ($EmailUserIds) {
+        $body.data['relationships'] = @{
+            users = @{
+                data = @($EmailUserIds | ForEach-Object { @{ type = 'users'; id = $_ } })
             }
         }
-    } | ConvertTo-Json -Depth 10
+    }
 
     Write-Verbose "Creating notification configuration '$Name' for workspace $WorkspaceId"
     if ($PSCmdlet.ShouldProcess("Workspace: $WorkspaceId", "Create notification: $Name")) {
-        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/notification-configurations" -Method POST -Body $body
+        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/notification-configurations" -Method POST -Body ($body | ConvertTo-Json -Depth 10)
     }
 }

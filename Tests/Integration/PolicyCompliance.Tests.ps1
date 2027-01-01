@@ -29,6 +29,7 @@ Describe 'Policy Compliance Integration Test' -Tag 'Integration', 'Policies', 'S
         It 'Step 1: Create policy' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud {
                 param($Uri, $Method, $Body)
+                if ($Uri -like '*/upload') { return }
                 $bodyObj = $Body | ConvertFrom-Json
                 return @{
                     data = @{
@@ -52,7 +53,7 @@ Describe 'Policy Compliance Integration Test' -Tag 'Integration', 'Policies', 'S
 
             $policy.data.id | Should -Be 'pol-integration-123'
             $policy.data.attributes.name | Should -Be $testPolicyName
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 2 # create, then upload the code
         }
 
         It 'Step 2: Update policy enforcement' {

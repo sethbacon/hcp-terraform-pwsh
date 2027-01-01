@@ -31,9 +31,15 @@ Describe 'New-TfcChangeRequest' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should create the change request with a bulk action' {
+            New-TfcChangeRequest -Organization 'test-org' -WorkspaceId 'ws-1' -Subject 'Pin' -Message 'Please' -Confirm:$false
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $attributes = ($Body | ConvertFrom-Json -NoEnumerate).data.attributes
+                $Uri -eq '/organizations/test-org/explorer/bulk-actions' -and $Method -eq 'POST' -and
+                $attributes.action_type -eq 'change_requests' -and $attributes.action_inputs.subject -eq 'Pin' -and
+                $attributes.target_ids -is [array] -and $attributes.target_ids[0] -eq 'ws-1'
+            }
         }
     }
 }

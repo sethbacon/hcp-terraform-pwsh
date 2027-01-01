@@ -3,6 +3,8 @@
     Updates a workspace run task
 .DESCRIPTION
     Updates the enforcement level or stage of a workspace run task
+.PARAMETER WorkspaceId
+    The ID of the workspace that the task is attached to
 .PARAMETER WorkspaceTaskId
     The workspace task ID
 .PARAMETER EnforcementLevel
@@ -10,13 +12,16 @@
 .PARAMETER Stage
     New stage: 'pre_plan', 'post_plan', 'pre_apply', or 'post_apply'
 .EXAMPLE
-    Update-TfcWorkspaceRunTask -WorkspaceTaskId "wstask-abc123" -EnforcementLevel "advisory"
+    Update-TfcWorkspaceRunTask -WorkspaceId "ws-123" -WorkspaceTaskId "wstask-abc123" -EnforcementLevel "advisory"
 .OUTPUTS
     PSCustomObject representing the updated workspace task
 #>
 function Update-TfcWorkspaceRunTask {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(
+        [Parameter(Mandatory = $true)]
+        [string]$WorkspaceId,
+
         [Parameter(Mandatory = $true)]
         [string]$WorkspaceTaskId,
 
@@ -52,6 +57,6 @@ function Update-TfcWorkspaceRunTask {
 
     if ($PSCmdlet.ShouldProcess("Workspace Task: $WorkspaceTaskId", "Update workspace run task")) {
         Write-Verbose "Updating workspace task: $WorkspaceTaskId"
-        return Invoke-TfcApi -Uri "/workspace-tasks/$WorkspaceTaskId" -Method PATCH -Body $body
+        return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/tasks/$WorkspaceTaskId" -Method PATCH -Body $body
     }
 }

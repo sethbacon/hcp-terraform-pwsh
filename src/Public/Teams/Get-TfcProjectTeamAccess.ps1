@@ -8,5 +8,5 @@ function Get-TfcProjectTeamAccess {
     Initialize-TfcConnection
 
     Write-Verbose "Listing team access for project: $ProjectId"
-    return Invoke-TfcApi -Uri "/projects/$ProjectId/relationships/team-projects" -Method GET
+    return Invoke-TfcApi -Uri "/team-projects?filter%5Bproject%5D%5Bid%5D=$ProjectId" -Method GET
 }

@@ -4,23 +4,22 @@ function Update-TfcProjectTeamAccess {
         [Parameter(Mandatory = $true)]
         [string]$TeamProjectId,
         [Parameter(Mandatory = $false)]
-        [ValidateSet('read', 'maintain', 'admin', 'write')]
+        [ValidateSet('read', 'write', 'maintain', 'admin', 'custom')]
         [string]$Access,
         [Parameter(Mandatory = $false)]
-        [ValidateSet('read', 'write', 'apply', 'none')]
+        [ValidateSet('read', 'plan', 'apply')]
         [string]$RunsAccess,
         [Parameter(Mandatory = $false)]
-        [ValidateSet('read', 'write', 'none')]
+        [ValidateSet('none', 'read', 'write')]
         [string]$VariablesAccess,
         [Parameter(Mandatory = $false)]
-        [ValidateSet('read', 'write', 'none')]
+        [ValidateSet('none', 'read-outputs', 'read', 'write')]
         [string]$StateVersionsAccess,
         [Parameter(Mandatory = $false)]
-        [ValidateSet('read', 'write', 'none')]
+        [ValidateSet('none', 'read')]
         [string]$SentinelMocksAccess,
         [Parameter(Mandatory = $false)]
-        [ValidateSet('read', 'write', 'none')]
-        [string]$WorkspaceLockingAccess
+        [bool]$WorkspaceLockingAccess
     )
 
     Initialize-TfcConnection
@@ -33,11 +32,15 @@ function Update-TfcProjectTeamAccess {
     }
 
     if ($Access) { $body.data.attributes.access = $Access }
-    if ($RunsAccess) { $body.data.attributes.'runs-access' = $RunsAccess }
-    if ($VariablesAccess) { $body.data.attributes.'variables-access' = $VariablesAccess }
-    if ($StateVersionsAccess) { $body.data.attributes.'state-versions-access' = $StateVersionsAccess }
-    if ($SentinelMocksAccess) { $body.data.attributes.'sentinel-mocks-access' = $SentinelMocksAccess }
-    if ($WorkspaceLockingAccess) { $body.data.attributes.'workspace-locking-access' = $WorkspaceLockingAccess }
+
+    # The API only accepts these with the access "custom".
+    $workspaceAccess = @{}
+    if ($RunsAccess) { $workspaceAccess['runs'] = $RunsAccess }
+    if ($VariablesAccess) { $workspaceAccess['variables'] = $VariablesAccess }
+    if ($StateVersionsAccess) { $workspaceAccess['state-versions'] = $StateVersionsAccess }
+    if ($SentinelMocksAccess) { $workspaceAccess['sentinel-mocks'] = $SentinelMocksAccess }
+    if ($PSBoundParameters.ContainsKey('WorkspaceLockingAccess')) { $workspaceAccess['locking'] = $WorkspaceLockingAccess }
+    if ($workspaceAccess.Count -gt 0) { $body.data.attributes.'workspace-access' = $workspaceAccess }
 
     $requestBody = $body | ConvertTo-Json -Depth 10
 

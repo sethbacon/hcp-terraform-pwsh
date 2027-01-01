@@ -31,9 +31,12 @@ Describe 'Get-TfcVCSEvent' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should send the filters' {
+            Get-TfcVCSEvent -Organization 'test-org' -From ([datetime]::new(2027, 1, 1, 0, 0, 0, [System.DateTimeKind]::Utc)) -Level 'error'
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $Uri -eq '/organizations/test-org/vcs-events?filter%5Bfrom%5D=2027-01-01T00%3A00%3A00Z&filter%5Blevels%5D=error'
+            }
         }
     }
 }

@@ -30,7 +30,7 @@ Describe 'Get-TfcHYOKKeyVersionRefresh' {
         It 'Should call correct API endpoint' {
             Get-TfcHYOKKeyVersionRefresh -ConfigurationId 'hyok-abc123'
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -like '/hyok-configurations/hyok-abc123/key-versions*'
+                $Uri -eq '/hyok-configurations/hyok-abc123/hyok-customer-key-versions?refresh=true'
             }
         }
     }

@@ -42,13 +42,13 @@ Describe 'Lock-TfcWorkspace' {
     Context 'Locking workspace' {
         It 'Should call correct API endpoint with POST method' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
-                return @{ data = Get-MockWorkspace -Locked $true }
+                return @{ data = @{ id = 'ws-abc123' } }
             }
 
             Lock-TfcWorkspace -Organization 'test-org' -Name 'test-workspace'
 
             Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -ParameterFilter {
-                $Uri -eq '/organizations/test-org/workspaces/test-workspace/actions/lock' -and
+                $Uri -eq '/workspaces/ws-abc123/actions/lock' -and
                 $Method -eq 'Post'
             }
         }
@@ -56,6 +56,7 @@ Describe 'Lock-TfcWorkspace' {
         It 'Should include custom reason in request body when provided' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
                 param($Uri, $Method, $Body)
+                if (-not $Body) { return @{ data = Get-MockWorkspace } }
                 $bodyObj = $Body | ConvertFrom-Json
                 $bodyObj.reason | Should -Be 'Emergency maintenance'
                 return @{ data = Get-MockWorkspace -Locked $true }
@@ -67,6 +68,7 @@ Describe 'Lock-TfcWorkspace' {
         It 'Should include default reason when not provided' {
             Mock Invoke-TfcApi -ModuleName TerraformCloud -MockWith {
                 param($Uri, $Method, $Body)
+                if (-not $Body) { return @{ data = Get-MockWorkspace } }
                 $bodyObj = $Body | ConvertFrom-Json
                 $bodyObj.reason | Should -Be 'Locked via API'
                 return @{ data = Get-MockWorkspace -Locked $true }
@@ -94,7 +96,7 @@ Describe 'Lock-TfcWorkspace' {
 
             $verboseOutput = Lock-TfcWorkspace -Organization 'test-org' -Name 'test-workspace' -Verbose 4>&1 | Where-Object { $_ -is [System.Management.Automation.VerboseRecord] }
 
-            $verboseOutput.Message | Should -Match "Locking workspace 'test-workspace' in organization 'test-org'"
+            $verboseOutput.Message -join "`n" | Should -Match "Locking workspace 'test-workspace' in organization 'test-org'"
         }
     }
 }

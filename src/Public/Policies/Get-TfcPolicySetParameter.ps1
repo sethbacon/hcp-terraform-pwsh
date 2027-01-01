@@ -26,7 +26,7 @@ function Get-TfcPolicySetParameter {
 
     if ($ParameterId) {
         Write-Verbose "Getting policy set parameter: $ParameterId"
-        return Invoke-TfcApi -Uri "/policy-set-parameters/$ParameterId"
+        return Invoke-TfcApi -Uri "/policy-sets/$PolicySetId/parameters/$ParameterId"
     }
     else {
         Write-Verbose "Getting parameters for policy set: $PolicySetId"

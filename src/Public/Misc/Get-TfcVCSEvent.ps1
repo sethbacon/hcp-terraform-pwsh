@@ -1,12 +1,21 @@
 <#
 .SYNOPSIS
-    Gets VCS events for a workspace
+    Gets the VCS events of an organization
 .DESCRIPTION
-    Retrieves version control system events for debugging VCS connections
-.PARAMETER WorkspaceId
-    The workspace ID
+    Retrieves version control system events for debugging VCS connections. Without a period,
+    HCP Terraform returns the events of the last 10 days.
+.PARAMETER Organization
+    The organization name
+.PARAMETER From
+    Optional start of the period
+.PARAMETER To
+    Optional end of the period
+.PARAMETER Level
+    Optional level of the events: 'info' or 'error'
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
-    Get-TfcVCSEvent -WorkspaceId "ws-123"
+    Get-TfcVCSEvent -Organization "my-org" -Level "error"
 .OUTPUTS
     PSCustomObject representing VCS events
 #>
@@ -14,13 +23,32 @@ function Get-TfcVCSEvent {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$WorkspaceId
+        [string]$Organization,
+
+        [Parameter(Mandatory = $false)]
+        [datetime]$From,
+
+        [Parameter(Mandatory = $false)]
+        [datetime]$To,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('info', 'error')]
+        [string]$Level,
+
+        [switch]$AllPages
     )
 
-    if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
-        throw "Invalid workspace ID format. Expected format: ws-xxxxxxxxxx"
+    $uri = "/organizations/$Organization/vcs-events"
+    $filters = @()
+    foreach ($bound in 'From', 'To') {
+        if ($PSBoundParameters.ContainsKey($bound)) {
+            $utc = $PSBoundParameters[$bound].ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', [cultureinfo]::InvariantCulture)
+            $filters += "filter%5B$($bound.ToLowerInvariant())%5D=$([uri]::EscapeDataString($utc))"
+        }
     }
+    if ($Level) { $filters += "filter%5Blevels%5D=$Level" }
+    if ($filters) { $uri += '?' + ($filters -join '&') }
 
-    Write-Verbose "Getting VCS events for workspace: $WorkspaceId"
-    return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/vcs-events"
+    Write-Verbose "Getting VCS events for organization: $Organization"
+    return Invoke-TfcApi -Uri $uri -AllPages:$AllPages
 }

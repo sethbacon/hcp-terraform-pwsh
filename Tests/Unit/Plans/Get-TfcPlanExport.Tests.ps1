@@ -31,9 +31,23 @@ Describe 'Get-TfcPlanExport' {
     }
     
     Context 'API Interaction' {
-        It 'Should call Invoke-TfcApi' {
-            # Function exists and can be mocked
-            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 0
+        It 'Should download the export when a path is given' {
+            Mock Save-TfcPlanExport -ModuleName TerraformCloud { return $true }
+
+            Get-TfcPlanExport -PlanExportId 'pe-123' -OutputPath './export.tar.gz'
+
+            Should -Invoke Invoke-TfcApi -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Uri -eq '/plan-exports/pe-123' }
+            Should -Invoke Save-TfcPlanExport -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter {
+                $PlanExportId -eq 'pe-123' -and $OutputPath -eq './export.tar.gz'
+            }
+        }
+
+        It 'Should not download anything without a path' {
+            Mock Save-TfcPlanExport -ModuleName TerraformCloud { return $true }
+
+            Get-TfcPlanExport -PlanExportId 'pe-123'
+
+            Should -Invoke Save-TfcPlanExport -ModuleName TerraformCloud -Times 0
         }
     }
 }

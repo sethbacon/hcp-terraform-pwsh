@@ -5,18 +5,18 @@
     Updates an OAuth token's SSH key
 .PARAMETER OAuthTokenId
     The ID of the OAuth token (format: ot-xxxxx)
-.PARAMETER SSHKeyId
-    The ID of the SSH key to associate (format: sshkey-xxxxx)
+.PARAMETER SSHKey
+    The private SSH key that HCP Terraform uses to clone Git submodules
 .EXAMPLE
-    Update-TfcOAuthToken -OAuthTokenId ot-abc123 -SSHKeyId sshkey-xyz789
+    Update-TfcOAuthToken -OAuthTokenId ot-abc123 -SSHKey (Get-Content ./id_ed25519 -Raw)
 #>
 function Update-TfcOAuthToken {
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact='Medium')]
     param(
         [Parameter(Mandatory = $true)]
         [string]$OAuthTokenId,
-        [Parameter(Mandatory = $false)]
-        [string]$SSHKeyId
+        [Parameter(Mandatory = $true)]
+        [string]$SSHKey
     )
 
     Initialize-TfcConnection
@@ -24,25 +24,14 @@ function Update-TfcOAuthToken {
     $body = @{
         data = @{
             type = "oauth-tokens"
-            attributes = @{}
-        }
-    }
-
-    if ($SSHKeyId) {
-        $body.data.relationships = @{
-            "ssh-key" = @{
-                data = @{
-                    type = "ssh-keys"
-                    id = $SSHKeyId
-                }
+            attributes = @{
+                "ssh-key" = $SSHKey
             }
         }
-    }
-
-    $bodyJson = $body | ConvertTo-Json -Depth 10
+    } | ConvertTo-Json -Depth 10
 
     if ($PSCmdlet.ShouldProcess("OAuth Token: $OAuthTokenId", "Update")) {
         Write-Verbose "Updating OAuth token: $OAuthTokenId"
-        return Invoke-TfcApi -Uri "/oauth-tokens/$OAuthTokenId" -Method PATCH -Body $bodyJson
+        return Invoke-TfcApi -Uri "/oauth-tokens/$OAuthTokenId" -Method PATCH -Body $body
     }
 }

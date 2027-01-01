@@ -1,220 +1,115 @@
-# HCP Terraform API Coverage — Gap Analysis
+# HCP Terraform API coverage
 
-**Analysis Date:** May 22, 2026 (post-implementation)
-**Module Version:** 1.3.0 (unreleased)
-**Exported Functions:** 396
-**API Reference:** [developer.hashicorp.com/terraform/cloud-docs/api-docs](https://developer.hashicorp.com/terraform/cloud-docs/api-docs)
+Measured on 31 December 2026, with 396 exported functions.
 
-## Executive Summary
+| | Count |
+| --- | ---: |
+| Endpoints in HashiCorp's [API documentation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs) | 494 |
+| Called by the module | 307 (62%) |
+| Not called | 187 |
+| Functions that cannot work | 50 |
 
-This analysis follows the May 22, 2026 implementation cycle that closed every P0–P2 gap identified in the prior analysis. The module gained **38 new functions** and **9 parameter additions** to existing functions:
+Every function ran with generated arguments against a stand-in for the server, and its requests were compared with the documentation. Earlier versions of this page said about 98%. That number did not come from the requests that the functions send.
 
-- **IP Allow Lists** — 12 new functions covering the full `/cidr-range-lists` API.
-- **Queries** — 4 new functions for async workspace-resource queries.
-- **Project + Team Notifications** — 4 new functions for the project- and team-scoped variants.
-- **Stack ecosystem expansion** — 18 new functions covering deployment groups, deployment runs, deployment steps, approvals, configuration diagnostics, upload URL, source bundle, and VCS refetch.
-- **Parameter additions** — Agent Pool scoping (`AllowedProjects` / `ExcludedWorkspaces`), Run Task agent-pool routing (`AgentPoolId`), Project defaults (`DefaultExecutionMode` / `DefaultAgentPoolId` / `AutoDestroyActivityDuration`).
+The test in [Tests/Unit/ApiContract](Tests/Unit/ApiContract) repeats the comparison in every pull request, with HashiCorp's [OpenAPI specification](https://github.com/hashicorp/go-tfe/blob/main/v2/openapi/spec.json). It fails when a function sends a request that the API does not have. It does not show whether HCP Terraform accepts the values.
 
-**Headline numbers**
+## Functions that cannot work
 
-| Metric                                              |        Value | Delta vs prior |
-| --------------------------------------------------- | -----------: | -------------: |
-| Exported functions                                  |          396 |            +38 |
-| Net-new categories missing entirely                 |            0 |             −4 |
-| Existing categories with enhancement gaps           |            0 |             −4 |
-| Estimated endpoint coverage                         |        ~98%  |          +10pp |
-| Unit tests passing                                  |       937/937|            +38 |
+These functions are still exported, but HCP Terraform does not have the endpoint they call and answers with the error 404. `Update-TfcOrganizationEntitlement` is the exception: its endpoint exists, but entitlements are not among the settings it accepts. The list is `Unresolved` in [ApiContract.psd1](Tests/Unit/ApiContract/ApiContract.psd1), and the test fails when a function on it starts to work or a new one is missing from it.
 
-The module is now substantially complete against the public HCP Terraform API surface. The remaining ~2% gap is limited to two HashiCorp release-note items whose public reference pages do not yet exist (see §3).
+### The data is at another endpoint
 
----
+| Function | What the API has |
+| --- | --- |
+| `Get-TfcAuditTrailToken` | `/organizations/{}/authentication-token?token=audit-trails` |
+| `New-TfcAuditTrailToken` | `/organizations/{}/authentication-token?token=audit-trails` |
+| `Remove-TfcAuditTrailToken` | `/organizations/{}/authentication-token?token=audit-trails` |
+| `Get-TfcPolicyEvaluation` | the task stages of the run |
+| `Get-TfcRunTaskResult` | the task stages of the run |
+| `Get-TfcWorkspaceReadme` | `/workspaces/{}?include=readme` |
+| `Get-TfcTeamMemberDetails` | `/organization-memberships/{}` |
+| `Get-TfcOAuthClientOrganization` | `/oauth-clients/{}` |
+| `Get-TfcInvoiceDetails` | `/organizations/{}/invoices` |
+| `Get-TfcOrganizationTag` | `/organizations/{}/tags` |
+| `Update-TfcNoCodeModuleVariableOptions` | `PATCH /no-code-modules/{}` |
+| `Get-TfcRegistryModuleVersionDetails` | `/api/registry/v1/modules/{}/{}/{}/{}` |
+| `Get-TfcRegistryModuleDependencies` | `/api/registry/v1/modules/{}/{}/{}/{}` |
+| `Get-TfcRegistryModuleDownloadUrl` | `/api/registry/v1/modules/{}/{}/{}/{}/download` |
+| `Publish-TfcRegistryModuleVersion` | the upload link of the new version |
+| `Publish-TfcProviderVersion` | the upload link of the new platform |
+| `Get-TfcStackDeploymentDetails` | `/stack-deployment-runs/{}` |
+| `Get-TfcStackDeploymentLog` | `/stack-deployment-steps/{}` |
+| `Get-TfcStackOutput` | `/stack-states/{}` |
+| `Get-TfcStackResource` | `/stack-states/{}` |
+| `Get-TfcTwoFactorSettings` | collaborator-auth-policy of `/organizations/{}` |
+| `Update-TfcTwoFactorSettings` | collaborator-auth-policy of `/organizations/{}` |
+| `Get-TfcAdminSettings` | `/admin/general-settings`, only in Terraform Enterprise |
+| `Update-TfcAdminSettings` | `/admin/general-settings`, only in Terraform Enterprise |
+| `Get-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
+| `Update-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
+| `Revoke-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
 
-## 1. Implemented in This Cycle
+### The API has nothing like this
 
-### 1.1 IP Allow Lists (CIDR Range Lists) — 12 / 12 endpoints
+`Approve-TfcChangeRequest`, `Deny-TfcChangeRequest`, `Stop-TfcChangeRequest`, `Update-TfcChangeRequest`, `Get-TfcChangeRequestComment`, `Get-TfcFeatureSetDetails`, `Get-TfcVCSEventDetails`, `Get-TfcWorkspaceResourceDetails`, `Get-TfcRegistryModuleStats`, `Get-TfcRegistrySettings`, `Update-TfcRegistrySettings`, `Get-TfcRegistryWebhook`, `New-TfcRegistryWebhook`, `Update-TfcRegistryWebhook`, `Remove-TfcRegistryWebhook`, `Lock-TfcStateVersion`, `Unlock-TfcStateVersion`, `New-TfcOrganizationTag`, `New-TfcStackDeployment`, `Stop-TfcStackDeployment`, `Test-TfcStack`, `Update-TfcStackConfiguration`, `Update-TfcOrganizationEntitlement`.
 
-| Method | Path                                                          | Function                                 |
-| ------ | ------------------------------------------------------------- | ---------------------------------------- |
-| GET    | `/organizations/:org/cidr-range-lists`                        | `Get-TfcIPAllowList`                     |
-| POST   | `/organizations/:org/cidr-range-lists`                        | `New-TfcIPAllowList`                     |
-| GET    | `/cidr-range-lists/:id`                                       | `Get-TfcIPAllowListDetails`              |
-| PATCH  | `/cidr-range-lists/:id`                                       | `Update-TfcIPAllowList`                  |
-| DELETE | `/cidr-range-lists/:id`                                       | `Remove-TfcIPAllowList`                  |
-| GET    | `/cidr-range-lists/:id/relationships/cidr-ranges`             | `Get-TfcIPAllowListRange`                |
-| POST   | `/cidr-range-lists/:id/relationships/cidr-ranges`             | `Add-TfcIPAllowListRange`                |
-| GET    | `/cidr-ranges/:id`                                            | `Get-TfcIPAllowListRangeDetails`         |
-| PATCH  | `/cidr-ranges/:id`                                            | `Update-TfcIPAllowListRange`             |
-| DELETE | `/cidr-ranges/:id`                                            | `Remove-TfcIPAllowListRange`             |
-| POST   | `/cidr-range-lists/:id/relationships/agent-pools`             | `Add-TfcIPAllowListAgentPool`            |
-| DELETE | `/cidr-range-lists/:id/relationships/agent-pools`             | `Remove-TfcIPAllowListAgentPool`         |
+## Endpoints that no function calls
 
-### 1.2 Queries — 4 / 4 endpoints
+The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 187 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
 
-| Method | Path                                       | Function               |
-| ------ | ------------------------------------------ | ---------------------- |
-| POST   | `/queries`                                 | `New-TfcQuery`         |
-| GET    | `/workspaces/:workspace_id/queries`        | `Get-TfcQuery`         |
-| GET    | `/queries/:query_id`                       | `Get-TfcQueryDetails`  |
-| POST   | `/queries/:query_id/actions/cancel`        | `Stop-TfcQuery`        |
+| Page | Called | Not called |
+| --- | ---: | --- |
+| `applies` | 2 of 5 | `POST /applies/{}/actions/soft-delete-backing-data`<br>`POST /applies/{}/actions/restore-backing-data`<br>`POST /applies/{}/actions/permanently-delete-backing-data` |
+| `assessment-results` | 4 of 7 | `POST /assessments/{}/actions/soft-delete-backing-data`<br>`POST /assessments/{}/actions/restore-backing-data`<br>`POST /assessments/{}/actions/permanently-delete-backing-data` |
+| `change-requests` | 2 of 4 | `GET /workspaces/change-requests/{}`<br>`POST /workspaces/change-requests/{}` |
+| `configuration-versions` | 6 of 10 | `GET /runs/{}/configuration-version/download`<br>`POST /configuration-versions/{}/actions/soft_delete_backing_data`<br>`POST /configuration-versions/{}/actions/restore_backing_data`<br>`POST /configuration-versions/{}/actions/permanently_delete_backing_data` |
+| `explorer` | 1 of 9 | `GET /organizations/{}/explorer/export/csv`<br>`GET /organizations/{}/explorer/views`<br>`POST /organizations/{}/explorer/views`<br>`GET /organizations/{}/explorer/views/{}`<br>`PATCH /organizations/{}/explorer/views/{}`<br>`DELETE /organizations/{}/explorer/views/{}`<br>`GET /organizations/{}/explorer/views/{}/results`<br>`GET /organizations/{}/explorer/views/{}/csv` |
+| `feature-sets` | 1 of 2 | `GET /organizations/{}/feature-sets` |
+| `github-app-installations` | 1 of 2 | `GET /github-app/installations` |
+| `hold-your-own-key/oidc-configurations/aws` | 0 of 2 | `POST /organizations/{}/oidc-configurations`<br>`GET /oidc-configurations/{}` |
+| `metrics-service-tokens` | 0 of 3 | `POST /organizations/{}/metrics-tokens`<br>`GET /organizations/{}/metrics-tokens`<br>`DELETE /organizations/{}/metrics-tokens/{}` |
+| `notification-configurations/project` | 5 of 6 | `GET /notification-configurations/{}` |
+| `oauth-clients` | 5 of 7 | `POST /oauth-clients/{}/relationships/projects`<br>`DELETE /oauth-clients/{}/relationships/projects` |
+| `organization-tags` | 3 of 4 | `GET /organizations/{}/tag-bindings` |
+| `organizations` | 7 of 10 | `GET /organizations/{}/relationships/data-retention-policy`<br>`POST /organizations/{}/relationships/data-retention-policy`<br>`DELETE /organizations/{}/relationships/data-retention-policy` |
+| `plans` | 2 of 8 | `GET /runs/{}/plan/json-output`<br>`GET /plans/{}/sanitized-plan`<br>`GET /runs/{}/plan/sanitized-plan`<br>`POST /plans/{}/actions/soft-delete-backing-data`<br>`POST /plans/{}/actions/restore-backing-data`<br>`POST /plans/{}/actions/permanently-delete-backing-data` |
+| `policy-sets` | 11 of 23 | `POST /policy-sets/{}/relationships/workspace-exclusions`<br>`POST /policy-sets/{}/relationships/project-exclusions`<br>`POST /policy-sets/{}/relationships/stacks`<br>`POST /policy-sets/{}/relationships/stack-exclusions`<br>`POST /policy-sets/{}/tag-selectors`<br>`DELETE /policy-sets/{}/relationships/workspace-exclusions`<br>`DELETE /policy-sets/{}/relationships/project-exclusions`<br>`DELETE /policy-sets/{}/relationships/stacks`<br>`DELETE /policy-sets/{}/relationships/stack-exclusions`<br>`DELETE /policy-sets/{}/tag-selectors`<br>`POST /policy-sets/{}/versions`<br>`GET /policy-set-versions/{}` |
+| `pre-written-policies/catalog` | 0 of 1 | `GET /ootb-policies` |
+| `pre-written-policies/download` | 0 of 1 | `GET /ootb-policies/{}/download` |
+| `pre-written-policies/filter-options` | 0 of 1 | `GET /ootb-policies/filter-options` |
+| `pre-written-policies/policy` | 0 of 1 | `GET /ootb-policies/{}` |
+| `private-registry/bulk-tagging` | 0 of 4 | `POST /tag-bindings/bulk-actions/add`<br>`POST /tag-bindings/bulk-actions/remove`<br>`POST /tag-bindings/bulk-actions/set`<br>`GET /tag-bindings/bulk-actions/{}` |
+| `private-registry/modules` | 8 of 18 | `POST /registry-modules`<br>`POST /organizations/{}/registry-modules`<br>`POST /registry-modules/{}/{}/{}/versions`<br>`GET /registry-modules/show/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}`<br>`DELETE /organizations/{}/registry-modules/{}/{}/{}`<br>`GET /registry-modules/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-modules/{}/{}/{}/{}` |
+| `private-registry/modules/test-configuration` | 0 of 2 | `PATCH /registry-modules/{}/{}/{}/{}/test-configuration`<br>`GET /registry-modules/{}/{}/{}/{}/test-configuration` |
+| `private-registry/modules/versions` | 0 of 3 | `PATCH /organizations/{}/registry-modules/private/{}/{}/{}/{}`<br>`GET /registry-module-versions/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-modules/{}/{}/{}/{}/{}` |
+| `private-registry/providers` | 5 of 7 | `GET /registry-providers/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-providers/{}/{}/{}` |
+| `private-registry/providers/version-tags` | 0 of 2 | `GET /registry-provider-versions/{}/tag-bindings`<br>`PATCH /organizations/{}/registry-providers/{}/{}/{}/versions/{}` |
+| `private-registry/providers/versions-platforms` | 6 of 7 | `GET /organizations/{}/registry-providers/{}/{}/{}/versions/{}/platforms/{}/{}` |
+| `private-registry/stack-components` | 0 of 9 | `GET /organizations/{}/registry-components`<br>`POST /organizations/{}/registry-components`<br>`POST /registry-components/{}/versions`<br>`GET /registry-components/{}`<br>`DELETE /registry-components/{}/versions/{}`<br>`DELETE /registry-components/{}`<br>`GET /registry-components/{}/tag-bindings`<br>`PATCH /registry-components/{}`<br>`GET /registry-components/{}/versions` |
+| `private-registry/stack-components/versions` | 0 of 2 | `GET /registry-component-versions/{}/tag-bindings`<br>`PATCH /registry-components/{}/versions/{}` |
+| `projects` | 5 of 9 | `GET /projects/{}`<br>`GET /projects/{}/relationships/tag-bindings`<br>`POST /projects/{}/relationships/tag-bindings`<br>`PATCH /projects/{}/relationships/tag-bindings` |
+| `provider-sets` | 0 of 5 | `POST /organizations/{}/provider-sets`<br>`GET /organizations/{}/provider-sets`<br>`GET /provider-sets/{}`<br>`PATCH /provider-sets/{}`<br>`DELETE /provider-sets/{}` |
+| `scim/configuration` | 0 of 5 | `GET /organizations/{}/scim-configuration`<br>`POST /organizations/{}/scim-configuration`<br>`PUT /organizations/{}/scim-configuration/actions/enable`<br>`PUT /organizations/{}/scim-configuration/actions/disable`<br>`DELETE /organizations/{}/scim-configuration` |
+| `scim/groups` | 0 of 12 | `GET /scim/v2/Groups`<br>`GET /scim/v2/{}/Groups`<br>`GET /scim/v2/Groups/{}`<br>`GET /scim/v2/{}/Groups/{}`<br>`POST /scim/v2/Groups`<br>`POST /scim/v2/{}/Groups`<br>`PUT /scim/v2/Groups/{}`<br>`PUT /scim/v2/{}/Groups/{}`<br>`PATCH /scim/v2/Groups/{}`<br>`PATCH /scim/v2/{}/Groups/{}`<br>`DELETE /scim/v2/Groups/{}`<br>`DELETE /scim/v2/{}/Groups/{}` |
+| `scim/tokens` | 0 of 2 | `GET /scim-configurations/{}/authentication-tokens`<br>`POST /scim-configurations/{}/authentication-tokens` |
+| `scim/users` | 0 of 12 | `GET /scim/v2/Users`<br>`GET /scim/v2/{}/Users`<br>`GET /scim/v2/Users/{}`<br>`GET /scim/v2/{}/Users/{}`<br>`POST /scim/v2/Users`<br>`POST /scim/v2/{}/Users`<br>`PUT /scim/v2/Users/{}`<br>`PUT /scim/v2/{}/Users/{}`<br>`PATCH /scim/v2/Users/{}`<br>`PATCH /scim/v2/{}/Users/{}`<br>`DELETE /scim/v2/Users/{}`<br>`DELETE /scim/v2/{}/Users/{}` |
+| `ssh-keys` | 4 of 5 | `GET /ssh-keys/{}` |
+| `stacks/configurations` | 5 of 8 | `POST /stacks/{}/stack-configurations`<br>`GET /stack-configurations/{}`<br>`GET /stack-configurations/{}/stack-deployment-group-summaries` |
+| `stacks/deployments` | 16 of 19 | `GET /stack-configurations/{}/stack-deployment-runs`<br>`POST /stack-deployment-groups/{}/start`<br>`POST /stack-deployment-groups/{}/cancel` |
+| `stacks` | 5 of 6 | `GET /stacks/{}/stack-configuration-summaries` |
+| `stacks/policy-evaluation` | 0 of 2 | `GET /stack-policy-evaluations/{}`<br>`GET /stack-policy-evaluations/{}/stack-policy-set-outcomes` |
+| `stacks/states` | 0 of 3 | `GET /stacks/{}/stack-states`<br>`GET /stack_states/{}`<br>`GET /stack-states/{}/description` |
+| `state-version-outputs` | 2 of 3 | `GET /workspaces/{}/current-state-version-outputs` |
+| `state-versions` | 5 of 8 | `POST /state-versions/{}/actions/soft_delete_backing_data`<br>`POST /state-versions/{}/actions/restore_backing_data`<br>`POST /state-versions/{}/actions/permanently_delete_backing_data` |
+| `subscriptions` | 1 of 2 | `GET /subscriptions/{}` |
+| `tasks/task-configs` | 0 of 3 | `POST /organization/{}/task-configs`<br>`PATCH /task-configs/{}`<br>`GET /organizations/{}/task-configs` |
+| `tasks/task-stages-and-results` | 2 of 4 | `GET /task-stages/{}`<br>`POST /task-stages/{}/actions/override` |
+| `tasks/tasks` | 9 of 10 | `GET /workspaces/{}/tasks/{}` |
+| `team-members` | 2 of 4 | `POST /teams/{}/relationships/users`<br>`DELETE /teams/{}/relationships/users` |
+| `terraform-actions` | 0 of 7 | `GET /workspaces/{}/terraform-actions`<br>`GET /workspaces/{}/terraform-actions/filter-options`<br>`GET /terraform-actions/{}`<br>`GET /terraform-actions/{}/invocations/run-summary`<br>`GET /terraform-actions/{}/invocations/filter-options`<br>`GET /terraform-actions/{}/runs/{}/invocations`<br>`GET /terraform-actions/{}/runs/{}/invocations/lifecycle-resource-groups` |
+| `tf-policy-evaluations` | 0 of 5 | `GET /runs/{}/tf-policy-evaluations`<br>`GET /tf-policy-evaluations/{}`<br>`POST /tf-policy-evaluations/{}/actions/override`<br>`GET /tf-policy-evaluations/{}/tf-policy-set-outcomes`<br>`GET /tf-policy-set-outcomes/{}` |
+| `users` | 0 of 1 | `GET /users/{}` |
+| `variables` | 0 of 4 | `POST /vars`<br>`GET /vars`<br>`PATCH /vars/{}`<br>`DELETE /vars/{}` |
+| `workspaces` | 15 of 28 | `POST /workspaces/{}/actions/safe-delete`<br>`POST /organizations/{}/workspaces/{}/actions/safe-delete`<br>`GET /workspaces/{}/relationships/remote-state-consumers`<br>`PATCH /workspaces/{}/relationships/remote-state-consumers`<br>`POST /workspaces/{}/relationships/remote-state-consumers`<br>`DELETE /workspaces/{}/relationships/remote-state-consumers`<br>`GET /workspaces/{}/relationships/tag-bindings`<br>`GET /workspaces/{}/effective-tag-bindings`<br>`POST /workspaces/{}/relationships/tag-bindings`<br>`PATCH /workspaces/{}/relationships/tag-bindings`<br>`GET /workspaces/{}/relationships/data-retention-policy`<br>`POST /workspaces/{}/relationships/data-retention-policy`<br>`DELETE /workspaces/{}/relationships/data-retention-policy` |
 
-### 1.3 Project + Team Notifications — 4 functions
-
-The PATCH/DELETE/verify endpoints at `/notification-configurations/:id` are already covered by the existing workspace cmdlets. This cycle added the scope-specific POST + LIST functions:
-
-- `New-TfcProjectNotificationConfiguration` (`POST /projects/:id/notification-configurations`)
-- `Get-TfcProjectNotificationConfiguration` (`GET /projects/:id/notification-configurations`)
-- `New-TfcTeamNotificationConfiguration` (`POST /teams/:id/notification-configurations`)
-- `Get-TfcTeamNotificationConfiguration` (`GET /teams/:id/notification-configurations`)
-
-### 1.4 Stack Ecosystem — 18 new functions
-
-**Stack Configurations (4 new):**
-- `Invoke-TfcStackFetchLatestVCS` (`POST /stacks/:id/fetch-latest-from-vcs`)
-- `Get-TfcStackConfigurationDiagnostic` (`GET .../stack-diagnostics`)
-- `Get-TfcStackConfigurationUploadUrl` (`GET .../upload-url`)
-- `Save-TfcStackConfigurationSourceBundle` (`GET .../source-bundle`)
-
-**Stack Deployment Groups (4 new):**
-- `Get-TfcStackDeploymentGroup` (list + show by name)
-- `Get-TfcStackDeploymentGroupDetails` (show by id)
-- `Approve-TfcStackDeploymentGroupPlans`
-- `Restart-TfcStackDeploymentGroup`
-
-**Stack Deployment Runs (4 new):**
-- `Get-TfcStackDeploymentRun` (by group or by stack+deployment-name)
-- `Get-TfcStackDeploymentRunDetails`
-- `Approve-TfcStackDeploymentRunPlans`
-- `Stop-TfcStackDeploymentRun`
-
-**Stack Deployment Steps (5 new):**
-- `Get-TfcStackDeploymentStep`
-- `Get-TfcStackDeploymentStepDetails`
-- `Get-TfcStackDeploymentStepDiagnostic`
-- `Get-TfcStackDeploymentStepArtifact`
-- `Invoke-TfcStackDeploymentStepAdvance`
-
-**Stack Approvals (1 new):**
-- `Get-TfcStackApproval`
-
-### 1.5 Parameter Additions (9 new params on 6 existing functions)
-
-| Function              | New Parameters                                                                      |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| `New-TfcAgentPool`    | `-AllowedProjects`, `-ExcludedWorkspaces`                                            |
-| `Update-TfcAgentPool` | `-AllowedProjects`, `-ExcludedWorkspaces`                                            |
-| `New-TfcRunTask`      | `-AgentPoolId`                                                                       |
-| `Update-TfcRunTask`   | `-AgentPoolId`                                                                       |
-| `New-TfcProject`      | `-DefaultExecutionMode`, `-DefaultAgentPoolId`, `-AutoDestroyActivityDuration`       |
-| `Update-TfcProject`   | `-DefaultExecutionMode`, `-DefaultAgentPoolId`, `-AutoDestroyActivityDuration`       |
-
----
-
-## 2. Remaining Gaps
-
-### 2.1 Stack Deployment Group Summaries — 1 endpoint
-
-`GET /stack-configurations/:id/stack-deployment-group-summaries` — a summary view that overlaps with `Get-TfcStackDeploymentGroup`. Low priority; can be added on demand as `Get-TfcStackDeploymentGroupSummary` if a user reports needing the summary projection.
-
-### 2.2 Endpoints flagged in release notes but with 404 reference pages
-
-These were carried forward from the prior analysis. The status is unchanged — HashiCorp's release notes mention them, but the public API reference pages return 404 at the time of writing, so the exact endpoint shape cannot be verified.
-
-- **Module Version Revocation** (May 2025) — release notes mention `revoke` / `revert-revoke` actions for module versions, but no documented endpoints.
-- **Stack Component Configurations / Registry Components** (Dec 2025) — release notes describe `/registry-components` endpoints; `private-registry/components` and `private-registry/component-configurations` both 404.
-
-**Recommendation:** wait for HashiCorp to publish the reference pages, then implement against documented behavior. Implementing against undocumented endpoints risks breakage when the public API is finalized.
-
----
-
-## 3. Coverage Summary by Category
-
-| Category                          | Endpoints | Implemented | Coverage |
-| --------------------------------- | :-------: | :---------: | :------: |
-| **Core Resources**                |           |             |          |
-| Account / Users                   |     9     |      9      |   100%   |
-| Organizations                     |    10     |     10      |   100%   |
-| Organization Memberships          |     5     |      5      |   100%   |
-| Organization Tags                 |     7     |      7      |   100%   |
-| Organization Tokens               |     3     |      3      |   100%   |
-| Reserved Tag Keys                 |     3     |      3      |   100%   |
-| Projects                          |     9     |      9      |   100%   |
-| Project Team Access               |     5     |      5      |   100%   |
-| Workspaces                        |    17     |     17      |   100%   |
-| Workspace Resources               |     3     |      3      |   100%   |
-| Variables                         |     5     |      5      |   100%   |
-| Variable Sets                     |    11     |     11      |   100%   |
-| **Execution**                     |           |             |          |
-| Runs                              |    14     |     14      |   100%   |
-| Run Triggers                      |     4     |      4      |   100%   |
-| Run Tasks                         |    10     |     10      |   100%   |
-| Plans / Applies / Plan Exports    |    15     |     15      |   100%   |
-| Cost Estimates                    |     3     |      3      |   100%   |
-| Configuration Versions            |     7     |      7      |   100%   |
-| State Versions                    |    11     |     11      |   100%   |
-| **Teams & Access**                |           |             |          |
-| Teams / Membership / Tokens       |    13     |     13      |   100%   |
-| Workspace Team Access             |     5     |      5      |   100%   |
-| **Policy**                        |           |             |          |
-| Policies / Sets / Parameters      |    22     |     22      |   100%   |
-| Policy Checks / Evaluations       |     7     |      7      |   100%   |
-| Policy Set Outcomes               |     2     |      2      |   100%   |
-| **Registry**                      |           |             |          |
-| Registry Modules                  |    14     |     14      |   100%   |
-| Registry Providers                |    10     |     10      |   100%   |
-| Registry Module/Provider Versions |    10     |     10      |   100%   |
-| Provider Platforms                |     4     |      4      |   100%   |
-| Registry Webhooks / Settings      |     7     |      7      |   100%   |
-| Registry Module Tests             |    11     |     11      |   100%   |
-| GPG Keys                          |     5     |      5      |   100%   |
-| **VCS / Integrations**            |           |             |          |
-| OAuth Clients / Tokens            |    11     |     11      |   100%   |
-| VCS Events                        |     3     |      3      |   100%   |
-| GitHub App Installations          |     3     |      3      |   100%   |
-| **Enterprise / Security**         |           |             |          |
-| Agent Pools / Agents / Tokens     |    13     |     13      |   100%   |
-| SSH Keys                          |     5     |      5      |   100%   |
-| Audit Trails / Tokens             |     5     |      5      |   100%   |
-| HYOK                              |    11     |     11      |   100%   |
-| SAML / 2FA Settings               |     7     |      7      |   100%   |
-| **Advanced**                      |           |             |          |
-| Stacks (core)                     |     6     |      6      |   100%   |
-| Stack Configurations              |     8     |      7      |   **88%**|
-| Stack Deployments / Runs / Steps  |    17     |     17      |   100%   |
-| Drift Detection                   |     4     |      4      |   100%   |
-| Change Requests                   |     8     |      8      |   100%   |
-| No-Code Provisioning              |     8     |      8      |   100%   |
-| Workspace Notifications           |     6     |      6      |   100%   |
-| Project Notifications             |     6     |      6      |   100%   |
-| Team Notifications                |     6     |      6      |   100%   |
-| Comments                          |     3     |      3      |   100%   |
-| Assessment Results                |     5     |      5      |   100%   |
-| **Admin / Billing**               |           |             |          |
-| Admin Settings / Users            |    12     |     12      |   100%   |
-| Feature Sets / Subscriptions      |     6     |      6      |   100%   |
-| Invoices                          |     3     |      3      |   100%   |
-| **Utility / Misc**                |           |             |          |
-| IP Ranges (meta)                  |     1     |      1      |   100%   |
-| IP Allow Lists / CIDR Ranges      |    12     |     12      |   100%   |
-| Explorer (GraphQL)                |     1     |      1      |   100%   |
-| Queries                           |     4     |      4      |   100%   |
-| Group Member Roles                |     2     |      2      |   100%   |
-
-`Stack Configurations` shows 88% because `GET /stack-deployment-group-summaries` is not implemented — see §2.1. Every other documented category is at 100%.
-
----
-
-## 4. Quality Metrics
-
-- **Unit tests:** 937 passing, 0 failing (29s runtime).
-- **PSScriptAnalyzer:** clean on all new files; only pre-existing warning is the BOM-encoding note on the compiled `.psm1` (a build-step artifact, not a source issue).
-- **Module manifest:** valid; 396 functions exported.
-- **Build:** clean compile and import on PowerShell 7.
-
----
-
-## 5. Notes on Methodology
-
-- Function inventory: `find src/Public -name "*.ps1"` — 396 files, 396 unique function names.
-- API inventory: `developer.hashicorp.com/terraform/cloud-docs/api-docs` (May 2026 snapshot).
-- Parameter additions verified by grepping module source for the new parameter names against the relevant function files.
-- §2.2 items remain flagged for verification — the release-note references are real, but the public endpoint pages were unavailable at analysis time.
+All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `cost-estimates`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `invoices`, `ip-ranges`, `no-code-provisioning`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `private-registry/modules/tests`, `private-registry/providers/gpg-keys`, `project-team-access`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `team-access`, `team-tokens`, `teams`, `user-tokens`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.

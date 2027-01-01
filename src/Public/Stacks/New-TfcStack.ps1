@@ -14,7 +14,7 @@
 .PARAMETER OAuthTokenId
     OAuth token ID for VCS integration
 .PARAMETER ProjectId
-    Optional project ID to associate with the stack
+    The project to create the stack in (default: the default project of the organization)
 .EXAMPLE
     New-TfcStack -OrganizationName "my-org" -Name "production-stack" -Description "Production infrastructure"
 .OUTPUTS
@@ -60,12 +60,14 @@ function New-TfcStack {
             }
         }
 
-        if ($ProjectId) {
-            $relationships['project'] = @{
-                data = @{
-                    type = "projects"
-                    id = $ProjectId
-                }
+        if (-not $ProjectId) {
+            $organization = Invoke-TfcApi -Uri "/organizations/$OrganizationName"
+            $ProjectId = $organization.data.relationships.'default-project'.data.id
+        }
+        $relationships['project'] = @{
+            data = @{
+                type = "projects"
+                id = $ProjectId
             }
         }
 
@@ -84,7 +86,7 @@ function New-TfcStack {
 
         if ($PSCmdlet.ShouldProcess("Organization: $OrganizationName", "Create stack: $Name")) {
             Write-Verbose "Creating stack: $Name in organization: $OrganizationName"
-            return Invoke-TfcApi -Uri "/organizations/$OrganizationName/stacks" -Method POST -Body $jsonBody
+            return Invoke-TfcApi -Uri "/stacks" -Method POST -Body $jsonBody
         }
     }
     catch {

@@ -19,6 +19,6 @@ function Remove-TfcReservedTagKey {
 
     if ($PSCmdlet.ShouldProcess("Reserved tag $ReservedTagId", "Delete")) {
         Write-Verbose "Deleting reserved tag key: $ReservedTagId"
-        return Invoke-TfcApi -Uri "/reserved-tags/$ReservedTagId" -Method DELETE
+        return Invoke-TfcApi -Uri "/reserved-tag-keys/$ReservedTagId" -Method DELETE
     }
 }

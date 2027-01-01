@@ -16,7 +16,7 @@
 .PARAMETER PolicyCode
     The policy code content
 .EXAMPLE
-    New-TfcPolicy -OrganizationName "my-org" -Name "require-tags" -Kind "sentinel" -Enforcement "soft-mandatory" -PolicyCode $code
+    New-TfcPolicy -OrganizationName "my-org" -Name "require-tags" -Kind "sentinel" -EnforcementLevel "soft-mandatory" -PolicyCode $code
 .OUTPUTS
     PSCustomObject representing the created policy
 #>
@@ -62,12 +62,7 @@ function New-TfcPolicy {
         Write-Verbose "Creating policy: $Name in organization $OrganizationName"
         $policy = Invoke-TfcApi -Uri "/organizations/$OrganizationName/policies" -Method POST -Body $jsonBody
 
-        # Upload policy code
-        if ($policy.data.attributes.'upload-url') {
-            $uploadUri = $policy.data.attributes.'upload-url'
-            Write-Verbose "Uploading policy code to: $uploadUri"
-            Invoke-RestMethod -Uri $uploadUri -Method PUT -Body $PolicyCode -ContentType "application/octet-stream" | Out-Null
-        }
+        Invoke-TfcPolicyUpload -PolicyId $policy.data.id -PolicyCode $PolicyCode -Confirm:$false
 
         return $policy
     }

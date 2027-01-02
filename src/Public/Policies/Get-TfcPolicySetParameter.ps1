@@ -7,6 +7,8 @@
     The ID of the policy set to get parameters for
 .PARAMETER ParameterId
     Optional specific parameter ID to retrieve
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcPolicySetParameter -PolicySetId "polset-123"
 .EXAMPLE
@@ -21,7 +23,10 @@ function Get-TfcPolicySetParameter {
         [string]$PolicySetId,
 
         [Parameter(Mandatory = $false)]
-        [string]$ParameterId
+        [string]$ParameterId,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     if ($ParameterId) {
@@ -30,6 +35,6 @@ function Get-TfcPolicySetParameter {
     }
     else {
         Write-Verbose "Getting parameters for policy set: $PolicySetId"
-        return Invoke-TfcApi -Uri "/policy-sets/$PolicySetId/parameters"
+        return Invoke-TfcApi -Uri "/policy-sets/$PolicySetId/parameters" -AllPages:$AllPages
     }
 }

@@ -11,6 +11,10 @@
     The namespace of the provider
 .PARAMETER Name
     The name of the provider
+.PARAMETER Tag
+    Only list versions with all of these tags: a hashtable with the keys and values, such as @{ env = "prod" }. An empty value stands for any value of that key
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "private" -Namespace "hashicorp" -Name "aws"
 .OUTPUTS
@@ -29,14 +33,20 @@ function Get-TfcRegistryProviderVersion {
         [string]$Namespace,
 
         [Parameter(Mandatory = $true)]
-        [string]$Name
+        [string]$Name,
+
+        [Parameter(Mandatory = $false)]
+        [hashtable]$Tag,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     try {
         Initialize-TfcConnection
-        $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/versions"
+        $uri = "/organizations/$OrganizationName/registry-providers/$RegistryName/$Namespace/$Name/versions" + (ConvertTo-FilterQuery @{ 'filter[tagged]' = $Tag })
         Write-Verbose "Getting versions for provider: $Namespace/$Name"
-        return Invoke-TfcApi -Uri $uri -Method GET
+        return Invoke-TfcApi -Uri $uri -Method GET -AllPages:$AllPages
     }
     catch {
         throw "Failed to get provider versions: $($_.Exception.Message)"

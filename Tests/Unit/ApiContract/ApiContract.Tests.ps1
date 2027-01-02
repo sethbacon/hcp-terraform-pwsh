@@ -109,13 +109,13 @@ BeforeAll {
     }
 
     function Compare-Query($Endpoint, [string]$Query) {
-        if (-not $spec.endpoints.ContainsKey($Endpoint.name)) { return }
         $expected = if ($Endpoint.details) { $Endpoint.details } else { @{} }
         $sent = [System.Web.HttpUtility]::ParseQueryString($Query)
         foreach ($name in $sent.AllKeys | Where-Object { $_ -cnotin $expected['query'] -and $_ -cnotin $contract.Query[$Endpoint.name] }) { "$($Endpoint.name): '$name' is not one of the query parameters" }
         foreach ($name in $expected['required'] | Where-Object { $_ -and $_ -cnotin $sent.AllKeys }) { "$($Endpoint.name): the query parameter '$name' is missing" }
+        if (-not $spec.endpoints.ContainsKey($Endpoint.name)) { return }
         # The service takes a hyphen for an underscore. 'x-include' is the value that Get-Argument makes up.
-        foreach ($value in "$($sent['include'])".Split(',') | Where-Object { $_ -and $_ -ne 'x-include' -and $_.Replace('-', '_') -cnotin $expected['include'] }) {
+        foreach ($value in "$($sent['include'])".Split(',') | Where-Object { $_ -and $_ -ne 'x-include' -and $_.Replace('-', '_') -cnotin @($expected['include']).ForEach({ "$_".Replace('-', '_') }) }) {
             "$($Endpoint.name): '$value' cannot be included"
         }
     }
@@ -231,6 +231,15 @@ AfterAll {
 Describe 'Requests match the HCP Terraform API' {
     It '<_>' -ForEach $functions {
         $problems[$_] | Should -BeNullOrEmpty
+    }
+}
+
+Describe 'Lists' {
+    It 'every function that reads a list with pages can return more than the first one' {
+        $paged = @($endpoints.Values | ForEach-Object { $_ } | Where-Object { $_.name -like 'GET *' -and 'page[number]' -cin @($spec.endpoints[$_.name].query) + @($contract.Query[$_.name]) }).name
+        $paged.Count | Should -BeGreaterThan 100
+        $readers = @($requests | Where-Object { $_.function -match '^(Get|Find)-' -and $matched["$($_.method) $(($_.uri.Substring($api.Length) -replace '^/api/v2(?=/)').Split('?')[0])"].name -cin $paged }).function | Sort-Object -Unique
+        $readers | Where-Object { -not ((Get-Command $_).Parameters.Keys -match '^(AllPages|PageNumber)$') } | Should -Be $contract.NoPages
     }
 }
 

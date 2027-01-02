@@ -8,6 +8,8 @@
     The organization name
 .PARAMETER AllPages
     Switch to retrieve all pages of results
+.PARAMETER Search
+    Only list provider sets with this text in their name
 .EXAMPLE
     Get-TfcProviderSet -Organization "my-org"
 .EXAMPLE
@@ -20,8 +22,11 @@ function Get-TfcProviderSet {
         [string]$Organization,
 
         [Parameter(Mandatory = $false)]
-        [switch]$AllPages
+        [switch]$AllPages,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Search
     )
 
-    return Invoke-TfcApi -Uri "/organizations/$Organization/provider-sets" -AllPages:$AllPages
+    return Invoke-TfcApi -Uri "/organizations/$Organization/provider-sets$(ConvertTo-FilterQuery @{ q = $Search })" -AllPages:$AllPages
 }

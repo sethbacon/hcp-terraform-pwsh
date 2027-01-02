@@ -22,6 +22,10 @@
     Leave out the policies that this policy set already has
 .PARAMETER AllPages
     Switch to retrieve all pages of results
+.PARAMETER Sort
+    The order of the list. A minus in front reverses the order
+.PARAMETER Include
+    Related objects to add to the answer, under included
 .EXAMPLE
     Get-TfcPrewrittenPolicy -OrganizationName "my-org" -Kind sentinel -Provider aws -Service s3, ec2
 .EXAMPLE
@@ -56,7 +60,15 @@ function Get-TfcPrewrittenPolicy {
         [string]$ExcludePolicySetId,
 
         [Parameter(Mandatory = $false)]
-        [switch]$AllPages
+        [switch]$AllPages,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('name', '-name')]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('ootb-policy-libraries')]
+        [string[]]$Include
     )
 
     $filters = [ordered]@{
@@ -67,6 +79,8 @@ function Get-TfcPrewrittenPolicy {
         'filter[governed-resources]' = $GovernedResource -join ','
         'filter[library]'            = $Library -join ','
         'filter[exclude_policy_set]' = $ExcludePolicySetId
+        'sort'                       = $Sort
+        'include'                    = $Include -join ','
     }
 
     $uri = "/ootb-policies?organization_name=$OrganizationName"

@@ -7,6 +7,8 @@
     The run ID
 .PARAMETER CommentId
     Optional specific comment ID
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcComment -RunId "run-123"
 .OUTPUTS
@@ -18,7 +20,9 @@ function Get-TfcComment {
         [Parameter(Mandatory = $false)]
         [string]$RunId,
         [Parameter(Mandatory = $false)]
-        [string]$CommentId
+        [string]$CommentId,
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     Initialize-TfcConnection
@@ -30,7 +34,7 @@ function Get-TfcComment {
 
     if ($RunId) {
         Write-Verbose "Getting comments for run: $RunId"
-        return Invoke-TfcApi -Uri "/runs/$RunId/comments"
+        return Invoke-TfcApi -Uri "/runs/$RunId/comments" -AllPages:$AllPages
     }
 
     throw "Either RunId or CommentId must be specified"

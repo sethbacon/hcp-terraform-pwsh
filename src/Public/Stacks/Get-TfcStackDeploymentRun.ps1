@@ -19,6 +19,11 @@
     Only list the latest run of each deployment of the group
 .PARAMETER AllPages
     Switch to retrieve all pages of results
+.PARAMETER Search
+    Only list runs with this text in the name of their deployment, or of their deployment group with -StackConfigurationId
+.PARAMETER Sort
+    The order of the list: deployment, or deployment-group-name with -StackConfigurationId, or status-priority with -StackDeploymentGroupId.
+    A minus in front reverses the order
 .EXAMPLE
     Get-TfcStackDeploymentRun -StackDeploymentGroupId "sdg-abc123"
 .EXAMPLE
@@ -49,7 +54,17 @@ function Get-TfcStackDeploymentRun {
         [string[]]$Status,
 
         [Parameter(Mandatory = $false, ParameterSetName = 'ByGroup')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
         [switch]$LatestOnly,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByGroup')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [string]$Search,
+
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByGroup')]
+        [Parameter(Mandatory = $false, ParameterSetName = 'ByConfiguration')]
+        [ValidateSet('deployment', '-deployment', 'deployment-group-name', '-deployment-group-name', 'status-priority', '-status-priority')]
+        [string]$Sort,
 
         [switch]$AllPages
     )
@@ -63,6 +78,8 @@ function Get-TfcStackDeploymentRun {
     $filters = @()
     if ($Status) { $filters += "filter[status]=$($Status -join ',')" }
     if ($LatestOnly) { $filters += 'filter[latest_only]=true' }
+    if ($Search) { $filters += "q=$([uri]::EscapeDataString($Search))" }
+    if ($Sort) { $filters += "sort=$Sort" }
     if ($filters) { $uri += '?' + ($filters -join '&') }
 
     Write-Verbose "Listing deployment runs: $uri"

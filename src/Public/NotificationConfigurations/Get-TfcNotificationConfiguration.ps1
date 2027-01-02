@@ -5,6 +5,8 @@
     Retrieves notification configurations (webhooks, Slack, etc.) for a workspace
 .PARAMETER WorkspaceId
     The workspace ID
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcNotificationConfiguration -WorkspaceId "ws-123"
 .OUTPUTS
@@ -14,7 +16,10 @@ function Get-TfcNotificationConfiguration {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$WorkspaceId
+        [string]$WorkspaceId,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
@@ -22,5 +27,5 @@ function Get-TfcNotificationConfiguration {
     }
 
     Write-Verbose "Getting notification configurations for workspace: $WorkspaceId"
-    return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/notification-configurations"
+    return Invoke-TfcApi -Uri "/workspaces/$WorkspaceId/notification-configurations" -AllPages:$AllPages
 }

@@ -135,13 +135,50 @@
         'GET /workspaces/{}/terraform-actions/filter-options'                                             = 'terraform-actions'
     }
 
-    # Query parameters that only the documentation has.
+    # Query parameters that only the documentation has. The table for member-roles has group_id, its example member_id.
     Query = @{
+        'GET /admin/opa-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
+        'GET /admin/sentinel-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
+        'GET /admin/terraform-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
+        'GET /admin/tfpolicy-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
+        'GET /admin/users' = 'filter[admin]', 'filter[suspended]', 'page[number]', 'page[size]', 'q'
+        'GET /api/registry/{}/v2/gpg-keys' = 'filter[namespace]', 'page[number]', 'page[size]'
         'GET /hyok-configurations/{}/hyok-customer-key-versions' = 'refresh'
+        'GET /member-roles/organizations/{}' = 'filter[group_id]', 'filter[member_id]', 'filter[member_type]', 'q', 'sort', 'page[number]', 'page[size]'
+        'GET /member-roles/projects/{}' = 'filter[group_id]', 'filter[member_id]', 'filter[member_type]', 'q', 'sort', 'page[number]', 'page[size]'
+        'GET /member-roles/workspaces/{}' = 'filter[group_id]', 'filter[member_id]', 'filter[member_type]', 'q', 'sort', 'page[number]', 'page[size]'
+        'GET /no-code-modules/{}' = 'include'
+        'GET /organizations/{}/agent-pools' = 'filter[allowed_projects][name]', 'filter[allowed_stacks][name]', 'filter[allowed_workspaces][name]'
         'GET /organizations/{}/cidr-range-lists' = 'q'
+        'GET /organizations/{}/explorer' = 'fields', 'filter[0][][][0]', 'sort', 'type', 'page[number]', 'page[size]'
+        'GET /organizations/{}/explorer/export/csv' = 'fields', 'filter[0][][][0]', 'sort', 'type'
+        'GET /organizations/{}/projects' = 'filter[permissions][move-stack]', 'filter[tagged][0][key]', 'filter[tagged][0][value]', 'q'
+        'GET /organizations/{}/provider-sets' = 'q'
+        'GET /organizations/{}/registry-components' = 'q', 'page[number]', 'page[size]'
+        'GET /organizations/{}/registry-modules' = 'filter[provider]', 'filter[registry_name]', 'q', 'page[number]', 'page[size]'
+        'GET /organizations/{}/registry-modules/{}/{}/{}/{}/versions' = 'filter[tagged][0][key]', 'filter[tagged][0][value]', 'page[number]', 'page[size]'
+        'GET /organizations/{}/registry-providers' = 'filter[registry_name]', 'q', 'page[number]', 'page[size]'
+        'GET /organizations/{}/registry-providers/{}/{}/{}/versions' = 'filter[tagged][0][key]', 'filter[tagged][0][value]', 'page[number]', 'page[size]'
+        'GET /organizations/{}/runs' = 'filter[workspace_names]', 'filter[status_group]', 'filter[source]', 'filter[agent_pool_names]', 'search[basic]', 'search[user]', 'search[commit]'
+        'GET /organizations/{}/tags' = 'filter[exclude][taggable][id]', 'q', 'page[number]', 'page[size]'
+        'GET /organizations/{}/team-tokens' = 'sort'
+        'GET /organizations/{}/tests/registry-modules/private/{}/{}/{}/test-runs' = 'filter[source]', 'page[number]', 'page[size]'
+        'GET /organizations/{}/workspaces' = 'filter[tagged][0][key]', 'filter[tagged][0][value]'
+        'GET /policy-evaluations/{}/policy-set-outcomes' = 'filter[0][status]', 'filter[0][enforcementLevel]'
+        'GET /registry-components/{}/versions' = 'filter[tagged][0][key]', 'filter[tagged][0][value]', 'page[number]', 'page[size]'
+        'GET /scim-configurations/{}/authentication-tokens' = 'page[number]', 'page[size]'
+        'GET /stack-configurations/{}/stack-deployment-runs' = 'filter[latest_only]'
         'GET /stack-policy-evaluations/{}/stack-policy-set-outcomes' = 'filter[0][status]', 'filter[0][enforcement_level]'
+        'GET /terraform-actions/{}/invocations/run-summary' = 'filter[aggregate_invocation_status]', 'filter[invocation_method]', 'filter[invoked_at][gte]', 'filter[invoked_at][lte]', 'filter[invoked_by]', 'filter[run][id]', 'filter[source]', 'page[number]', 'page[size]'
+        'GET /terraform-actions/{}/runs/{}/invocations' = 'filter[status]', 'q', 'page[number]', 'page[size]'
+        'GET /terraform-actions/{}/runs/{}/invocations/lifecycle-resource-groups' = 'filter[aggregate_status]', 'q', 'page[number]', 'page[size]'
         'GET /tf-policy-evaluations/{}/tf-policy-set-outcomes' = 'filter[0][status]', 'filter[0][enforcement_level]'
+        'GET /workspaces/{}/runs' = 'filter[timeframe]', 'filter[status_group]', 'filter[source]', 'filter[agent_pool_names]', 'search[basic]', 'search[user]', 'search[commit]'
+        'GET /workspaces/{}/terraform-actions' = 'filter[last_invocation][invoked_at][gte]', 'filter[last_invocation][invoked_at][lte]', 'filter[module_address]', 'filter[provider]', 'page[number]', 'page[size]'
     }
+
+    # Reads all pages, without a parameter for it.
+    NoPages = 'Find-TfcWorkspace'
 
     # Bodies that the specification lacks or describes incompletely.
     Bodies = @{

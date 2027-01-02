@@ -459,7 +459,10 @@
         @{ arguments = @{ PolicyId = 'pol-1'; Description = ''; Query = '' }; request = 'PATCH /policies/pol-1'; body = '{"data":{"type":"policies","attributes":{"description":"","query":""}}}' }
     )
     'Get-TfcTerraformPolicyEvaluation' = @{ arguments = @{ RunId = 'run-1'; AllPages = $true }; request = 'GET /runs/run-1/tf-policy-evaluations (all pages)' }
-    'Get-TfcTerraformPolicyEvaluationDetails' = @{ arguments = @{ EvaluationId = 'tfpeval-1' }; request = 'GET /tf-policy-evaluations/tfpeval-1' }
+    'Get-TfcTerraformPolicyEvaluationDetails' = @(
+        @{ arguments = @{ EvaluationId = 'tfpeval-1' }; request = 'GET /tf-policy-evaluations/tfpeval-1' }
+        @{ arguments = @{ EvaluationId = 'tfpeval-1'; Include = 'tf_policy_set_outcomes' }; request = 'GET /tf-policy-evaluations/tfpeval-1?include=tf_policy_set_outcomes' }
+    )
     'Set-TfcTerraformPolicyOverride' = @(
         @{ arguments = @{ EvaluationId = 'tfpeval-1'; Comment = 'ok' }; request = 'POST /tf-policy-evaluations/tfpeval-1/actions/override'; body = '{"comment":"ok"}' }
         @{ arguments = @{ EvaluationId = 'tfpeval-1' }; request = 'POST /tf-policy-evaluations/tfpeval-1/actions/override'; body = '{"comment":null}' }
@@ -473,6 +476,7 @@
     )
     'Get-TfcTerraformPolicySetOutcomeDetails' = @{ arguments = @{ OutcomeId = 'tfpsout-1' }; request = 'GET /tf-policy-set-outcomes/tfpsout-1' }
     'Get-TfcPrewrittenPolicy' = @(
+        @{ arguments = @{ OrganizationName = 'my-org'; Sort = '-name'; Include = 'ootb-policy-libraries' }; request = 'GET /ootb-policies?organization_name=my-org&sort=-name&include=ootb-policy-libraries' }
         @{ arguments = @{ OrganizationName = 'my-org' }; request = 'GET /ootb-policies?organization_name=my-org' }
         @{
             arguments = @{ OrganizationName = 'my-org'; Name = 'a b&c'; Kind = 'sentinel'; Provider = 'aws', 'gcp'; Service = 's3'; GovernedResource = 'aws_s3_bucket'; Library = 'cis-aws'; ExcludePolicySetId = 'polset-1'; AllPages = $true }
@@ -480,7 +484,10 @@
         }
     )
     'Get-TfcPrewrittenPolicyFilterOption' = @{ arguments = @{ OrganizationName = 'my-org'; Kind = 'tfpolicy' }; request = 'GET /ootb-policies/filter-options?organization_name=my-org&filter[kind]=tfpolicy' }
-    'Get-TfcPrewrittenPolicyDetails' = @{ arguments = @{ OrganizationName = 'my-org'; PolicyId = 'ootbpol-1' }; request = 'GET /ootb-policies/ootbpol-1?organization_name=my-org' }
+    'Get-TfcPrewrittenPolicyDetails' = @(
+        @{ arguments = @{ OrganizationName = 'my-org'; PolicyId = 'ootbpol-1' }; request = 'GET /ootb-policies/ootbpol-1?organization_name=my-org' }
+        @{ arguments = @{ OrganizationName = 'my-org'; PolicyId = 'ootbpol-1'; Include = 'ootb-policy-libraries' }; request = 'GET /ootb-policies/ootbpol-1?organization_name=my-org&include=ootb-policy-libraries' }
+    )
 
     # Stacks
     'New-TfcStackConfiguration' = @(
@@ -498,7 +505,10 @@
     'Get-TfcStackDeploymentGroupSummary' = @{ arguments = @{ StackConfigurationId = 'stc-1'; AllPages = $true }; request = 'GET /stack-configurations/stc-1/stack-deployment-group-summaries (all pages)' }
     'Start-TfcStackDeploymentGroup' = @{ arguments = @{ StackDeploymentGroupId = 'sdg-1' }; result = $true; request = 'POST /stack-deployment-groups/sdg-1/start' }
     'Stop-TfcStackDeploymentGroup' = @{ arguments = @{ StackDeploymentGroupId = 'sdg-1' }; result = $true; request = 'POST /stack-deployment-groups/sdg-1/cancel' }
-    'Get-TfcStackPolicyEvaluation' = @{ arguments = @{ StackPolicyEvaluationId = 'speval-1' }; request = 'GET /stack-policy-evaluations/speval-1' }
+    'Get-TfcStackPolicyEvaluation' = @(
+        @{ arguments = @{ StackPolicyEvaluationId = 'speval-1' }; request = 'GET /stack-policy-evaluations/speval-1' }
+        @{ arguments = @{ StackPolicyEvaluationId = 'speval-1'; Include = 'stack_policy_set_outcomes' }; request = 'GET /stack-policy-evaluations/speval-1?include=stack_policy_set_outcomes' }
+    )
     'Get-TfcStackPolicySetOutcome' = @(
         @{ arguments = @{ StackPolicyEvaluationId = 'speval-1' }; request = 'GET /stack-policy-evaluations/speval-1/stack-policy-set-outcomes' }
         @{
@@ -510,14 +520,16 @@
     'Get-TfcStackStateDetails' = @{ arguments = @{ StackStateId = 'sts-1' }; request = 'GET /stack-states/sts-1' }
     'Get-TfcStackStateDescription' = @{ arguments = @{ StackStateId = 'sts-1' }; request = 'GET /stack-states/sts-1/description' }
     'Get-TfcStackDeploymentRun' = @(
+        @{ arguments = @{ StackConfigurationId = 'stc-1'; Search = 'a b'; Sort = '-deployment' }; request = 'GET /stack-configurations/stc-1/stack-deployment-runs?q=a%20b&sort=-deployment' }
         @{ arguments = @{ StackDeploymentGroupId = 'sdg-1' }; request = 'GET /stack-deployment-groups/sdg-1/stack-deployment-runs' }
         @{ arguments = @{ StackDeploymentGroupId = 'sdg-1'; Status = 'failed', 'running'; LatestOnly = $true; AllPages = $true }; request = 'GET /stack-deployment-groups/sdg-1/stack-deployment-runs?filter[status]=failed,running&filter[latest_only]=true (all pages)' }
         @{ arguments = @{ StackConfigurationId = 'stc-1'; Status = 'failed' }; request = 'GET /stack-configurations/stc-1/stack-deployment-runs?filter[status]=failed' }
         @{ arguments = @{ StackId = 'st-1'; DeploymentName = 'test' }; request = 'GET /stacks/st-1/stack-deployments/test/stack-deployment-runs' }
     )
     'Get-TfcStackDeploymentStep' = @(
+        @{ arguments = @{ StackDeploymentRunId = 'sdr-1'; Sort = '-order'; AllPages = $true }; request = 'GET /stack-deployment-runs/sdr-1/stack-deployment-steps?sort=-order (all pages)' }
         @{ arguments = @{ StackDeploymentRunId = 'sdr-1' }; request = 'GET /stack-deployment-runs/sdr-1/stack-deployment-steps' }
-        @{ arguments = @{ StackDeploymentRunId = 'sdr-1'; Include = 'stack_operation.policy_evaluation', 'stack_state' }; request = 'GET /stack-deployment-runs/sdr-1/stack-deployment-steps?include=stack_operation.policy_evaluation,stack_state' }
+        @{ arguments = @{ StackDeploymentRunId = 'sdr-1'; Include = 'stack_operation.policy_evaluation', 'stack_state' }; request = 'GET /stack-deployment-runs/sdr-1/stack-deployment-steps?include=stack_operation.policy_evaluation%2Cstack_state' }
     )
     'Get-TfcStackDeploymentStepDetails' = @(
         @{ arguments = @{ StackDeploymentStepId = 'sds-1' }; request = 'GET /stack-deployment-steps/sds-1' }
@@ -736,9 +748,14 @@
     'Get-TfcUser' = @{ arguments = @{ UserId = 'user-1' }; request = 'GET /users/user-1' }
     'Get-TfcSSHKeyDetails' = @{ arguments = @{ SSHKeyId = 'sshkey-1' }; request = 'GET /ssh-keys/sshkey-1' }
     'Get-TfcNotificationConfigurationDetails' = @{ arguments = @{ NotificationConfigurationId = 'nc-1' }; request = 'GET /notification-configurations/nc-1' }
-    'Get-TfcProject' = @{ arguments = @{ ProjectId = 'prj-1' }; request = 'GET /projects/prj-1' }
+    'Get-TfcProject' = @(
+        @{ arguments = @{ ProjectId = 'prj-1' }; request = 'GET /projects/prj-1' }
+        @{ arguments = @{ Organization = 'my-org'; Search = 'net'; CanCreateWorkspace = $true; CanUpdate = $true; CanMoveStack = $true; Tag = @{ env = 'prod' }; Sort = '-name' }; request = 'GET /organizations/my-org/projects?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=net&filter[permissions][create-workspace]=true&filter[permissions][update]=true&filter[permissions][move-stack]=true&filter[tagged][0][key]=env&filter[tagged][0][value]=prod&sort=-name' }
+        @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/projects?page%5Bsize%5D=20&page%5Bnumber%5D=1' }
+    )
     'Get-TfcCostEstimate' = @{ arguments = @{ CostEstimateId = 'ce-1' }; request = 'GET /cost-estimates/ce-1' }
     'Get-TfcFeatureSet' = @(
+        @{ arguments = @{ AllPages = $true }; request = 'GET /feature-sets (all pages)' }
         @{ arguments = @{}; request = 'GET /feature-sets' }
         @{ arguments = @{ OrganizationName = 'my-org' }; request = 'GET /organizations/my-org/feature-sets' }
     )
@@ -747,6 +764,8 @@
         @{ arguments = @{ SubscriptionId = 'sub-1' }; request = 'GET /subscriptions/sub-1' }
     )
     'Get-TfcGitHubAppInstallation' = @(
+        @{ arguments = @{ OrganizationName = 'my-org'; AllPages = $true }; request = 'GET /organizations/my-org/github-app-installations (all pages)' }
+        @{ arguments = @{ Name = 'my-org'; AllPages = $true }; request = 'GET /github-app/installations?filter%5Bname%5D=my-org (all pages)' }
         @{ arguments = @{ OrganizationName = 'my-org' }; request = 'GET /organizations/my-org/github-app-installations' }
         @{ arguments = @{}; request = 'GET /github-app/installations' }
         @{ arguments = @{ Name = 'a&b'; GitHubInstallationId = 54810170 }; request = 'GET /github-app/installations?filter%5Bname%5D=a%26b&filter%5Binstallation_id%5D=54810170' }
@@ -898,6 +917,7 @@
 
     # Provider sets
     'Get-TfcProviderSet' = @(
+        @{ arguments = @{ Organization = 'my-org'; Search = 'aws' }; request = 'GET /organizations/my-org/provider-sets?q=aws' }
         @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/provider-sets' }
         @{ arguments = @{ Organization = 'my-org'; AllPages = $true }; request = 'GET /organizations/my-org/provider-sets (all pages)' }
     )
@@ -1000,6 +1020,88 @@
     )
     'Get-TfcOIDCConfiguration' = @{ arguments = @{ OidcConfigurationId = 'awsoidc-1' }; request = 'GET /oidc-configurations/awsoidc-1' }
     'Remove-TfcOIDCConfiguration' = @{ arguments = @{ OidcConfigurationId = 'awsoidc-1' }; result = $true; request = 'DELETE /oidc-configurations/awsoidc-1' }
+
+    # Lists: the filters, and the pages after the first one
+    'Get-TfcAdminUser' = @(
+        @{ arguments = @{ Email = 'a@example.com'; Admin = $false; Suspended = $true; AllPages = $true }; request = 'GET /admin/users?q=a%40example.com&filter[admin]=false&filter[suspended]=true (all pages)' }
+        @{ arguments = @{ Username = 'mona' }; request = 'GET /admin/users?q=mona' }
+    )
+    'Get-TfcAgentPool' = @{ arguments = @{ Organization = 'my-org'; Search = 'a b'; AllowedWorkspaceName = 'ws'; AllowedProjectName = 'prj'; AllowedStackName = 'st'; Sort = '-created-at' }; request = 'GET /organizations/my-org/agent-pools?q=a%20b&filter[allowed_workspaces][name]=ws&filter[allowed_projects][name]=prj&filter[allowed_stacks][name]=st&sort=-created-at' }
+    'Get-TfcAgent' = @{ arguments = @{ AgentPoolId = 'apool-1'; LastPingSince = '2027-01-01T00:00:00Z'; AllPages = $true }; request = 'GET /agent-pools/apool-1/agents?filter[last-ping-since]=2027-01-01T00%3A00%3A00Z (all pages)' }
+    'Get-TfcAgentToken' = @{ arguments = @{ AgentPoolId = 'apool-1'; Sort = '-created-at'; AllPages = $true }; request = 'GET /agent-pools/apool-1/authentication-tokens?sort=-created-at (all pages)' }
+    'Get-TfcGroupMemberRole' = @{ arguments = @{ ResourceType = 'projects'; ResourceId = 'prj-1'; Search = 'dev'; Sort = 'name'; AllPages = $true }; request = 'GET /member-roles/projects/prj-1?q=dev&sort=name (all pages)' }
+    'Get-TfcGroupMemberRoleDetails' = @{ arguments = @{ ResourceType = 'projects'; ResourceId = 'prj-1'; GroupId = 'iam.group:1' }; request = 'GET /member-roles/projects/prj-1?filter[member_type]=groups&filter[group_id]=iam.group%3A1&filter[member_id]=iam.group%3A1' }
+    'Get-TfcOrganizationMembership' = @(
+        @{ arguments = @{ OrganizationName = 'my-org'; Search = 'mona'; Status = 'invited'; Email = 'a@example.com', 'b@example.com'; AllPages = $true }; request = 'GET /organizations/my-org/organization-memberships?q=mona&filter[status]=invited&filter[email]=a%40example.com%2Cb%40example.com (all pages)' }
+        @{ arguments = @{ OrganizationName = 'my-org'; MembershipId = 'ou-1' }; request = 'GET /organization-memberships/ou-1' }
+    )
+    'Get-TfcOrganizationTag' = @{ arguments = @{ OrganizationName = 'my-org'; Search = 'env'; ExcludeWorkspaceId = 'ws-1' }; request = 'GET /organizations/my-org/tags?q=env&filter[exclude][taggable][id]=ws-1' }
+    'Get-TfcOrganization' = @(
+        @{ arguments = @{ Search = 'my' }; request = 'GET /organizations?q=my' }
+        @{ arguments = @{ SearchName = 'my'; SearchEmail = '@example.com'; AllPages = $true }; request = 'GET /organizations?q[name]=my&q[email]=%40example.com (all pages)' }
+    )
+    'Get-TfcPolicy' = @{ arguments = @{ OrganizationName = 'my-org'; Search = 'deny'; Kind = 'opa'; AllPages = $true }; request = 'GET /organizations/my-org/policies?search[name]=deny&filter[kind]=opa (all pages)' }
+    'Get-TfcPolicySet' = @(
+        @{ arguments = @{ OrganizationName = 'my-org'; Search = 'deny'; Kind = 'tfpolicy'; Versioned = $false; Include = 'policies', 'projects'; AllPages = $true }; request = 'GET /organizations/my-org/policy-sets?search[name]=deny&filter[kind]=tfpolicy&filter[versioned]=false&include=policies%2Cprojects (all pages)' }
+        @{ arguments = @{ OrganizationName = 'my-org'; Versioned = $true }; request = 'GET /organizations/my-org/policy-sets?filter[versioned]=true' }
+        @{ arguments = @{ OrganizationName = 'my-org'; PolicySetId = 'polset-1'; Include = 'policies' }; request = 'GET /policy-sets/polset-1?include=policies' }
+    )
+    'Get-TfcPolicySetOutcome' = @{ arguments = @{ PolicyEvaluationId = 'poleval-1'; Status = 'failed'; EnforcementLevel = 'mandatory' }; request = 'GET /policy-evaluations/poleval-1/policy-set-outcomes?page%5Bsize%5D=20&page%5Bnumber%5D=1&filter[0][status]=failed&filter[0][enforcementLevel]=mandatory' }
+    'Get-TfcRegistryModule' = @(
+        @{ arguments = @{ Organization = 'my-org'; Search = 'vpc'; RegistryName = 'public'; Provider = 'aws' }; request = 'GET /organizations/my-org/registry-modules?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=vpc&filter[registry_name]=public&filter[provider]=aws' }
+        @{ arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws' }; request = 'GET /organizations/my-org/registry-modules/private/my-org/vpc/aws' }
+    )
+    'Get-TfcRegistryProvider' = @{ arguments = @{ Organization = 'my-org'; Search = 'aws'; RegistryName = 'public' }; request = 'GET /organizations/my-org/registry-providers?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws&filter[registry_name]=public' }
+    'Get-TfcRegistryModuleVersion' = @{ arguments = @{ OrganizationName = 'my-org'; RegistryName = 'private'; Namespace = 'my-org'; Name = 'vpc'; Provider = 'aws'; Tag = @{ env = 'prod'; approved = '' }; AllPages = $true }; request = 'GET /organizations/my-org/registry-modules/private/my-org/vpc/aws/versions?filter[tagged][0][key]=approved&filter[tagged][1][key]=env&filter[tagged][1][value]=prod (all pages)' }
+    'Get-TfcRegistryProviderVersion' = @{ arguments = @{ OrganizationName = 'my-org'; RegistryName = 'private'; Namespace = 'my-org'; Name = 'own'; Tag = @{ env = 'prod' }; AllPages = $true }; request = 'GET /organizations/my-org/registry-providers/private/my-org/own/versions?filter[tagged][0][key]=env&filter[tagged][0][value]=prod (all pages)' }
+    'Find-TfcRegistryModule' = @{ arguments = @{ OrganizationName = 'my-org'; Query = 'vpc'; AllPages = $true }; request = 'GET /organizations/my-org/registry-modules?q=vpc&page%5Bnumber%5D=1&page%5Bsize%5D=20 (all pages)' }
+    'Find-TfcRegistryProvider' = @{ arguments = @{ OrganizationName = 'my-org'; Query = 'aws'; AllPages = $true }; request = 'GET /organizations/my-org/registry-providers?q=aws&page%5Bnumber%5D=1&page%5Bsize%5D=20 (all pages)' }
+    'Get-TfcRegistryModuleTestRun' = @{ arguments = @{ Organization = 'my-org'; ModuleName = 'vpc'; ProviderName = 'aws'; Source = 'tfe-api', 'tfe-cli'; AllPages = $true }; request = 'GET /organizations/my-org/tests/registry-modules/private/my-org/vpc/aws/test-runs?filter[source]=tfe-api%2Ctfe-cli (all pages)' }
+    'Get-TfcRun' = @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Status = 'errored', 'canceled'; StatusGroup = 'final'; Operation = 'destroy'; Source = 'tfe-ui', 'tfe-api'; AgentPoolName = 'p 1'; Timeframe = 'year'; Search = 'a&b'; SearchUser = 'mona'; SearchCommit = 'abc' }; request = 'GET /workspaces/ws-abcdefghijklmnop/runs?page%5Bsize%5D=20&page%5Bnumber%5D=1&filter[status]=errored%2Ccanceled&filter[status_group]=final&filter[operation]=destroy&filter[source]=tfe-ui%2Ctfe-api&filter[agent_pool_names]=p%201&filter[timeframe]=year&search[basic]=a%26b&search[user]=mona&search[commit]=abc' }
+    'Get-TfcOrganizationRun' = @{ arguments = @{ Organization = 'my-org'; Status = 'errored', 'canceled'; StatusGroup = 'final'; Operation = 'destroy'; Source = 'tfe-ui', 'tfe-api'; AgentPoolName = 'p 1'; WorkspaceName = 'app', 'db'; Timeframe = 'year'; Search = 'a&b'; SearchUser = 'mona'; SearchCommit = 'abc' }; request = 'GET /organizations/my-org/runs?page%5Bsize%5D=20&page%5Bnumber%5D=1&filter[status]=errored%2Ccanceled&filter[status_group]=final&filter[operation]=destroy&filter[source]=tfe-ui%2Ctfe-api&filter[agent_pool_names]=p%201&filter[workspace_names]=app%2Cdb&filter[timeframe]=year&search[basic]=a%26b&search[user]=mona&search[commit]=abc' }
+    'Get-TfcStackDeploymentGroup' = @(
+        @{ arguments = @{ StackConfigurationId = 'stc-1'; Status = 'failed', 'pending'; Search = 'a'; Sort = '-status-priority'; AllPages = $true }; request = 'GET /stack-configurations/stc-1/stack-deployment-groups?filter[status]=failed%2Cpending&q=a&sort=-status-priority (all pages)' }
+        @{ arguments = @{ StackConfigurationId = 'stc-1'; Name = 'a' }; request = 'GET /stack-configurations/stc-1/stack-deployment-groups/a' }
+    )
+    'Get-TfcStackDeployment' = @{ arguments = @{ StackId = 'st-1'; Search = 'a'; Sort = '-deployment' }; request = 'GET /stacks/st-1/stack-deployments?page%5Bnumber%5D=1&page%5Bsize%5D=20&q=a&sort=-deployment' }
+    'Get-TfcStack' = @{ arguments = @{ OrganizationName = 'my-org'; Sort = '-latest-configuration.updated-at' }; request = 'GET /organizations/my-org/stacks?page%5Bnumber%5D=1&page%5Bsize%5D=20&sort=-latest-configuration.updated-at' }
+    'Get-TfcRunTask' = @{ arguments = @{ Organization = 'my-org'; Include = 'workspace_tasks' }; request = 'GET /organizations/my-org/tasks?include=workspace_tasks' }
+    'Get-TfcRunTaskDetails' = @{ arguments = @{ TaskId = 'task-1'; Include = 'workspace_tasks', 'workspace_tasks.workspace' }; request = 'GET /tasks/task-1?include=workspace_tasks%2Cworkspace_tasks.workspace' }
+    'Get-TfcNoCodeModule' = @{ arguments = @{ NoCodeModuleId = 'nocode-1'; Include = 'variable_options' }; request = 'GET /no-code-modules/nocode-1?include=variable_options' }
+    'Get-TfcOrganizationTeamToken' = @{ arguments = @{ Organization = 'my-org'; Search = 'dev'; Status = 'expired', 'expiring_in_7_days'; Sort = '-expired-at'; AllPages = $true }; request = 'GET /organizations/my-org/team-tokens?q=dev&filter[expiry_status]=expired%2Cexpiring_in_7_days&sort=-expired-at (all pages)' }
+    'Get-TfcTeam' = @{ arguments = @{ Organization = 'my-org'; Search = 'dev'; Name = 'a', 'b' }; request = 'GET /organizations/my-org/teams?q=dev&filter[names]=a%2Cb' }
+    'Get-TfcVCSEvent' = @{ arguments = @{ Organization = 'my-org'; OAuthClientId = 'oc-1', 'oc-2'; Include = 'oauth_client' }; request = 'GET /organizations/my-org/vcs-events?filter%5Boauth_client_external_ids%5D=oc-1,oc-2&include=oauth_client' }
+    'Get-TfcWorkspace' = @(
+        @{ arguments = @{ Organization = 'my-org'; Search = 'app'; NamePattern = '*-prod'; ProjectId = 'prj-1'; Tag = @{ env = 'prod' }; TagName = 'a', 'b'; ExcludeTagName = 'old'; CurrentRunStatus = 'errored', 'applied'; Sort = '-current-run.created-at' }; request = 'GET /organizations/my-org/workspaces?page%5Bsize%5D=20&page%5Bnumber%5D=1&search[name]=app&search[wildcard-name]=%2A-prod&filter[project][id]=prj-1&filter[tagged][0][key]=env&filter[tagged][0][value]=prod&search[tags]=a%2Cb&search[exclude-tags]=old&filter[current-run][status]=errored%2Capplied&sort=-current-run.created-at' }
+        @{ arguments = @{ Organization = 'my-org'; Name = 'app' }; request = 'GET /organizations/my-org/workspaces/app' }
+    )
+    'Get-TfcVariableSet' = @{ arguments = @{ Organization = 'my-org'; Search = 'aws' }; request = 'GET /organizations/my-org/varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws' }
+    'Get-TfcProjectVariableSet' = @{ arguments = @{ ProjectId = 'prj-1'; Search = 'aws' }; request = 'GET /projects/prj-1/varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws' }
+    'Get-TfcWorkspaceVariableSet' = @{ arguments = @{ WorkspaceId = 'ws-1'; Search = 'aws' }; request = 'GET /workspaces/ws-1/varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws' }
+    'Get-TfcGPGKey' = @{ arguments = @{ RegistryName = 'private'; Namespace = 'my-org'; PageSize = 100; PageNumber = 2 }; request = 'GET https://app.terraform.io/api/registry/private/v2/gpg-keys?filter%5Bnamespace%5D=my-org&page%5Bsize%5D=100&page%5Bnumber%5D=2' }
+    'Get-TfcAssessmentResult' = @{ arguments = @{ WorkspaceId = 'ws-1'; AllPages = $true }; request = 'GET /workspaces/ws-1/assessment-results (all pages)' }
+    'Get-TfcComment' = @{ arguments = @{ RunId = 'run-1'; AllPages = $true }; request = 'GET /runs/run-1/comments (all pages)' }
+    'Get-TfcHYOKKeyVersionRefresh' = @{ arguments = @{ ConfigurationId = 'hyokc-1'; AllPages = $true }; request = 'GET /hyok-configurations/hyokc-1/hyok-customer-key-versions?refresh=true (all pages)' }
+    'Get-TfcIPAllowListRange' = @{ arguments = @{ IPAllowListId = 'cidrl-1'; AllPages = $true }; request = 'GET /cidr-range-lists/cidrl-1/relationships/cidr-ranges (all pages)' }
+    'Get-TfcNotificationConfiguration' = @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; AllPages = $true }; request = 'GET /workspaces/ws-abcdefghijklmnop/notification-configurations (all pages)' }
+    'Get-TfcProjectNotificationConfiguration' = @{ arguments = @{ ProjectId = 'prj-1'; AllPages = $true }; request = 'GET /projects/prj-1/notification-configurations (all pages)' }
+    'Get-TfcTeamNotificationConfiguration' = @{ arguments = @{ TeamId = 'team-1'; AllPages = $true }; request = 'GET /teams/team-1/notification-configurations (all pages)' }
+    'Get-TfcOAuthClient' = @{ arguments = @{ Organization = 'my-org'; AllPages = $true }; request = 'GET /organizations/my-org/oauth-clients (all pages)' }
+    'Get-TfcOAuthToken' = @{ arguments = @{ OAuthClientId = 'oc-1'; AllPages = $true }; request = 'GET /oauth-clients/oc-1/oauth-tokens (all pages)' }
+    'Get-TfcPolicyCheck' = @{ arguments = @{ RunId = 'run-1'; AllPages = $true }; request = 'GET /runs/run-1/policy-checks (all pages)' }
+    'Get-TfcPolicyEvaluationTask' = @{ arguments = @{ TaskStageId = 'ts-1'; AllPages = $true }; request = 'GET /task-stages/ts-1/policy-evaluations (all pages)' }
+    'Get-TfcPolicySetParameter' = @{ arguments = @{ PolicySetId = 'polset-1'; AllPages = $true }; request = 'GET /policy-sets/polset-1/parameters (all pages)' }
+    'Get-TfcProjectTeamAccess' = @{ arguments = @{ ProjectId = 'prj-1'; AllPages = $true }; request = 'GET /team-projects?filter%5Bproject%5D%5Bid%5D=prj-1 (all pages)' }
+    'Get-TfcSSHKey' = @{ arguments = @{ Organization = 'my-org'; AllPages = $true }; request = 'GET /organizations/my-org/ssh-keys (all pages)' }
+    'Get-TfcStackConfiguration' = @{ arguments = @{ StackId = 'st-1'; AllPages = $true }; request = 'GET /stacks/st-1/stack-configurations (all pages)' }
+    'Get-TfcStackConfigurationDiagnostic' = @{ arguments = @{ StackConfigurationId = 'stc-1'; AllPages = $true }; request = 'GET /stack-configurations/stc-1/stack-diagnostics (all pages)' }
+    'Get-TfcStackDeploymentStepDiagnostic' = @{ arguments = @{ StackDeploymentStepId = 'sds-1'; AllPages = $true }; request = 'GET /stack-deployment-steps/sds-1/stack-diagnostics (all pages)' }
+    'Get-TfcStateVersionOutput' = @{ arguments = @{ StateVersionId = 'sv-1'; AllPages = $true }; request = 'GET /state-versions/sv-1/outputs (all pages)' }
+    'Get-TfcTeamAccess' = @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; AllPages = $true }; request = 'GET /team-workspaces?filter%5Bworkspace%5D%5Bid%5D=ws-abcdefghijklmnop (all pages)' }
+    'Get-TfcTeamMember' = @{ arguments = @{ TeamId = 'team-1'; AllPages = $true }; request = 'GET /teams/team-1/relationships/organization-memberships (all pages)' }
+    'Get-TfcVariableSetVariable' = @{ arguments = @{ VariableSetId = 'varset-1'; AllPages = $true }; request = 'GET /varsets/varset-1/relationships/vars (all pages)' }
+    'Get-TfcWorkspaceResource' = @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; AllPages = $true }; request = 'GET /workspaces/ws-abcdefghijklmnop/resources (all pages)' }
+    'Get-TfcWorkspaceRunTask' = @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; AllPages = $true }; request = 'GET /workspaces/ws-abcdefghijklmnop/tasks (all pages)' }
 
     # Values that are cleared
     'Update-TfcVariableSetVariable' = @(

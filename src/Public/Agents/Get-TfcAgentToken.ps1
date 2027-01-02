@@ -5,6 +5,10 @@
     Retrieves authentication tokens for agents
 .PARAMETER AgentPoolId
     The agent pool ID
+.PARAMETER Sort
+    The order of the list. A minus in front reverses the order
+.PARAMETER AllPages
+    Switch to retrieve all pages of results
 .EXAMPLE
     Get-TfcAgentToken -AgentPoolId "apool-abc123"
 .OUTPUTS
@@ -14,9 +18,19 @@ function Get-TfcAgentToken {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory = $true)]
-        [string]$AgentPoolId
+        [string]$AgentPoolId,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('created-at', '-created-at')]
+        [string]$Sort,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$AllPages
     )
 
     Write-Verbose "Getting agent tokens for pool: $AgentPoolId"
-    return Invoke-TfcApi -Uri "/agent-pools/$AgentPoolId/authentication-tokens"
+    $uri = "/agent-pools/$AgentPoolId/authentication-tokens" + (ConvertTo-FilterQuery ([ordered]@{
+        'sort' = $Sort
+    }))
+    return Invoke-TfcApi -Uri $uri -AllPages:$AllPages
 }

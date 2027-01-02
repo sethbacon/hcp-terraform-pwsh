@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 463 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 476 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -936,6 +936,7 @@ Get-TfcAssessmentResultDetails -AssessmentResultId asmtrs-abc123
 **Parameters:**
 
 - **AssessmentResultId** (string): The assessment result ID
+- **Sanitized** (switch): Get the plan without sensitive values. Only for organizations that encrypt their data with their own key (HYOK)
 
 **Examples:**
 
@@ -2173,6 +2174,7 @@ Get-TfcPlanExport -PlanExportId "pe-abc123" -OutputPath "./plan-export.tar.gz"
 
 - **PlanId** (string): The plan ID
 - **RunId** (string): The ID of the run, in place of the one of the plan
+- **Redacted** (switch): Get the version that HCP Terraform makes without sensitive values
 
 **Examples:**
 
@@ -2181,7 +2183,35 @@ Get-TfcPlanJson -PlanId "plan-abc123"
 ```
 
 ```powershell
+Get-TfcPlanJson -PlanId "plan-abc123" -Redacted
+```
+
+```powershell
 Get-TfcPlanJson -RunId "run-abc123"
+```
+
+---
+
+## Get-TfcPlanJsonSchema
+
+**Synopsis:** Gets the provider schemas of a plan
+
+**Description:** Retrieves the schemas of the providers in a plan as JSON, like 'terraform providers schema -json'. Programs that read the JSON
+of a plan need them to know the type of each attribute.
+
+**Parameters:**
+
+- **PlanId** (string): The plan ID
+- **RunId** (string): The ID of the run, in place of the one of the plan
+
+**Examples:**
+
+```powershell
+Get-TfcPlanJsonSchema -PlanId "plan-123"
+```
+
+```powershell
+(Get-TfcPlanJsonSchema -RunId "run-123").provider_schemas
 ```
 
 ---
@@ -2274,6 +2304,24 @@ Get-TfcPolicy -OrganizationName "my-org" -Kind opa -AllPages
 
 ```powershell
 Get-TfcPolicyCheck -RunId "run-123"
+```
+
+---
+
+## Get-TfcPolicyCheckOutput
+
+**Synopsis:** Gets the output of a policy check
+
+**Description:** Retrieves the log of Sentinel for a policy check as text. There is no output before the check has run.
+
+**Parameters:**
+
+- **PolicyCheckId** (string): The ID of the policy check (format: polchk-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcPolicyCheckOutput -PolicyCheckId "polchk-123"
 ```
 
 ---
@@ -2625,6 +2673,26 @@ Get-TfcProjectNotificationConfiguration -ProjectId "prj-abc123"
 
 ---
 
+## Get-TfcProjectProviderSet
+
+**Synopsis:** Lists the provider sets of a project
+
+**Description:** Retrieves the provider sets of one project.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **ProjectId** (string): The ID of the project (format: prj-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcProjectProviderSet -ProjectId "prj-123"
+```
+
+---
+
 ## Get-TfcProjectTagBinding
 
 **Synopsis:** Gets tag bindings for a project
@@ -2733,7 +2801,7 @@ Get-TfcProviderSet -Organization "my-org"
 
 ## Get-TfcProviderSetDetails
 
-**Synopsis:** Gets a provider set by ID
+**Synopsis:** Gets a provider set by ID or name
 
 **Description:** Retrieves a provider set with its configuration, projects and workspaces.
 Provider sets are a beta feature of HCP Terraform.
@@ -2741,8 +2809,14 @@ Provider sets are a beta feature of HCP Terraform.
 **Parameters:**
 
 - **ProviderSetId** (string): The ID of the provider set (format: provset-xxxxx)
+- **Organization** (string): The organization name, to find the provider set by its name
+- **Name** (string): The name of the provider set
 
 **Examples:**
+
+```powershell
+Get-TfcProviderSetDetails -Organization "my-org" -Name "aws"
+```
 
 ```powershell
 (Get-TfcProviderSetDetails -ProviderSetId "provset-123").data.attributes.'configuration-hcl'
@@ -3942,6 +4016,64 @@ Get-TfcStackDetails -StackId "stack-123"
 
 ---
 
+## Get-TfcStackDiagnosticDetails
+
+**Synopsis:** Gets a diagnostic of a Stack
+
+**Description:** Retrieves one error or warning of a Stack configuration or deployment step. Get-TfcStackConfigurationDiagnostic and
+Get-TfcStackDeploymentStepDiagnostic list them.
+
+**Parameters:**
+
+- **StackDiagnosticId** (string): The ID of the diagnostic
+
+**Examples:**
+
+```powershell
+Get-TfcStackDiagnosticDetails -StackDiagnosticId "stf-123"
+```
+
+---
+
+## Get-TfcStackOutputConsumer
+
+**Synopsis:** Lists links between the outputs of Stacks
+
+**Description:** Shows which Stacks use the published outputs of a Stack (downstream), or whose outputs the Stack itself uses (upstream).
+
+**Parameters:**
+
+- **StackId** (string): The ID of the Stack (format: st-xxxxx)
+- **Direction** (string): downstream for the Stacks that use the outputs of this one, upstream for the Stacks whose outputs this one uses
+- **AllPages** (switch): Switch to retrieve all pages of results
+- **Sort** (string): Sort by deployment, stack_name, upstream_name or upstream_publish_output_address. A minus sign in front reverses the order
+
+**Examples:**
+
+```powershell
+Get-TfcStackOutputConsumer -StackId "st-123" -Direction downstream
+```
+
+---
+
+## Get-TfcStackOutputSummary
+
+**Synopsis:** Gets the latest outputs of a Stack
+
+**Description:** Retrieves a summary of the latest outputs of all deployments of a Stack. The answer is 404 as long as the Stack has no outputs.
+
+**Parameters:**
+
+- **StackId** (string): The ID of the Stack (format: st-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcStackOutputSummary -StackId "st-123"
+```
+
+---
+
 ## Get-TfcStackPolicyEvaluation
 
 **Synopsis:** Gets a policy evaluation of a Stack
@@ -3982,6 +4114,26 @@ Get-TfcStackPolicySetOutcome -StackPolicyEvaluationId "speval-123"
 
 ```powershell
 Get-TfcStackPolicySetOutcome -StackPolicyEvaluationId "speval-123" -Status "failed" -EnforcementLevel "mandatory"
+```
+
+---
+
+## Get-TfcStackPublishedOutput
+
+**Synopsis:** Lists the published outputs of a Stack configuration
+
+**Description:** Retrieves the outputs that a configuration of a Stack publishes for other Stacks.
+There are none before the configuration is deployed.
+
+**Parameters:**
+
+- **StackConfigurationId** (string): The ID of the configuration (format: stc-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcStackPublishedOutput -StackConfigurationId "stc-123"
 ```
 
 ---
@@ -4718,6 +4870,26 @@ Get-TfcWorkspaceEffectiveTagBinding -WorkspaceId "ws-123"
 
 ---
 
+## Get-TfcWorkspaceProviderSet
+
+**Synopsis:** Lists the provider sets of a workspace
+
+**Description:** Retrieves the provider sets of one workspace.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcWorkspaceProviderSet -WorkspaceId "ws-123"
+```
+
+---
+
 ## Get-TfcWorkspaceResource
 
 **Synopsis:** Gets workspace resources
@@ -4822,16 +4994,22 @@ Get-TfcWorkspaceTagBinding -WorkspaceId "ws-123"
 
 **Synopsis:** Gets variables from a workspace
 
-**Description:** Retrieves all variables from a specific workspace
+**Description:** Retrieves the variables that a workspace has itself or, with -IncludeVariableSets, also the ones from variable sets
 
 **Parameters:**
 
 - **WorkspaceId** (string): The workspace ID
+- **VariableId** (string): Only the variable with this ID (format: var-xxxxx)
+- **IncludeVariableSets** (switch): Also list the variables that the workspace gets from variable sets
 
 **Examples:**
 
 ```powershell
 Get-TfcWorkspaceVariable -WorkspaceId "ws-1234567890abcdef"
+```
+
+```powershell
+Get-TfcWorkspaceVariable -WorkspaceId "ws-1234567890abcdef" -IncludeVariableSets
 ```
 
 ---
@@ -4840,7 +5018,7 @@ Get-TfcWorkspaceVariable -WorkspaceId "ws-1234567890abcdef"
 
 **Synopsis:** Gets variable sets for a workspace
 
-**Description:** Retrieves variable sets assigned to a specific workspace
+**Description:** Retrieves the variable sets assigned to a workspace or, with -Available, the ones that could be
 
 **Parameters:**
 
@@ -4849,6 +5027,7 @@ Get-TfcWorkspaceVariable -WorkspaceId "ws-1234567890abcdef"
 - **PageSize** (int): Number of items per page (1-100, default 20)
 - **PageNumber** (int): Page number to retrieve (default 1)
 - **Search** (string): Only list variable sets with this text in their name
+- **Available** (switch): List the variable sets that the workspace does not have yet, but can get
 
 **Examples:**
 
@@ -5217,6 +5396,25 @@ Invoke-TfcStackConfigurationUpload -UploadUrl $url -TarballPath "./stack.tar.gz"
 
 ```powershell
 Invoke-TfcStackDeploymentStepAdvance -StackDeploymentStepId "sds-abc123"
+```
+
+---
+
+## Invoke-TfcStackDeploymentStepFail
+
+**Synopsis:** Makes a deployment step of a Stack fail
+
+**Description:** Marks a step of a Stack deployment as failed, for example when it hangs.
+
+**Parameters:**
+
+- **StackDeploymentStepId** (string): The ID of the deployment step (format: sds-xxxxx)
+- **Reason** (string): Why the step fails
+
+**Examples:**
+
+```powershell
+Invoke-TfcStackDeploymentStepFail -StackDeploymentStepId "sds-123" -Reason "The apply hangs"
 ```
 
 ---
@@ -7551,6 +7749,46 @@ Remove-TfcProviderSet -ProviderSetId "provset-123"
 
 ---
 
+## Remove-TfcProviderSetProject
+
+**Synopsis:** Removes a provider set from projects
+
+**Description:** Takes projects out of a provider set.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **ProviderSetId** (string): The ID of the provider set (format: provset-xxxxx)
+- **ProjectIds** (string[]): The IDs of the projects
+
+**Examples:**
+
+```powershell
+Remove-TfcProviderSetProject -ProviderSetId "provset-123" -ProjectIds "prj-1"
+```
+
+---
+
+## Remove-TfcProviderSetWorkspace
+
+**Synopsis:** Removes a provider set from workspaces
+
+**Description:** Takes workspaces out of a provider set.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **ProviderSetId** (string): The ID of the provider set (format: provset-xxxxx)
+- **WorkspaceIds** (string[]): The IDs of the workspaces
+
+**Examples:**
+
+```powershell
+Remove-TfcProviderSetWorkspace -ProviderSetId "provset-123" -WorkspaceIds "ws-1"
+```
+
+---
+
 ## Remove-TfcRegistryComponent
 
 **Synopsis:** Deletes a Stack component configuration
@@ -8480,6 +8718,46 @@ Set-TfcProjectTagBinding -ProjectId "prj-abc123" -TagBindings @(@{key="env"; val
 
 ```powershell
 Set-TfcProjectTagBinding -ProjectId "prj-abc123" -TagBindings @() -Replace
+```
+
+---
+
+## Set-TfcProviderSetProject
+
+**Synopsis:** Assigns a provider set to projects
+
+**Description:** Adds projects to a provider set. The ones that it has already stay.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **ProviderSetId** (string): The ID of the provider set (format: provset-xxxxx)
+- **ProjectIds** (string[]): The IDs of the projects
+
+**Examples:**
+
+```powershell
+Set-TfcProviderSetProject -ProviderSetId "provset-123" -ProjectIds "prj-1", "prj-2"
+```
+
+---
+
+## Set-TfcProviderSetWorkspace
+
+**Synopsis:** Assigns a provider set to workspaces
+
+**Description:** Adds workspaces to a provider set. The ones that it has already stay.
+Provider sets are a beta feature of HCP Terraform.
+
+**Parameters:**
+
+- **ProviderSetId** (string): The ID of the provider set (format: provset-xxxxx)
+- **WorkspaceIds** (string[]): The IDs of the workspaces
+
+**Examples:**
+
+```powershell
+Set-TfcProviderSetWorkspace -ProviderSetId "provset-123" -WorkspaceIds "ws-1", "ws-2"
 ```
 
 ---

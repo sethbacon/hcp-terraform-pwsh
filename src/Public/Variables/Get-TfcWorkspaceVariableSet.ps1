@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets variable sets for a workspace
 .DESCRIPTION
-    Retrieves variable sets assigned to a specific workspace
+    Retrieves the variable sets assigned to a workspace or, with -Available, the ones that could be
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER AllPages
@@ -13,6 +13,8 @@
     Page number to retrieve (default 1)
 .PARAMETER Search
     Only list variable sets with this text in their name
+.PARAMETER Available
+    List the variable sets that the workspace does not have yet, but can get
 .EXAMPLE
     Get-TfcWorkspaceVariableSet -WorkspaceId "ws-abc123"
 .EXAMPLE
@@ -37,10 +39,14 @@ function Get-TfcWorkspaceVariableSet {
         [int]$PageNumber = 1,
 
         [Parameter(Mandatory = $false)]
-        [string]$Search
+        [string]$Search,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Available
     )
 
-    $uri = "/workspaces/$WorkspaceId/varsets?page%5Bsize%5D=$PageSize&page%5Bnumber%5D=$PageNumber$(ConvertTo-FilterQuery -Append @{ q = $Search })"
+    $list = if ($Available) { 'applicable-varsets' } else { 'varsets' }
+    $uri = "/workspaces/$WorkspaceId/${list}?page%5Bsize%5D=$PageSize&page%5Bnumber%5D=$PageNumber$(ConvertTo-FilterQuery -Append @{ q = $Search })"
     Write-Verbose "Getting variable sets for workspace: $WorkspaceId"
     return Invoke-TfcApi -Uri $uri -AllPages:$AllPages
 }

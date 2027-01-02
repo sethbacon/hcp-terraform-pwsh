@@ -137,9 +137,10 @@
 
     # Query parameters that only the documentation has. The table for member-roles has group_id, its example member_id.
     Query = @{
-        'GET /admin/opa-versions' = 'filter[version]', 'search[version]'
-        'GET /admin/sentinel-versions' = 'filter[version]', 'search[version]'
-        'GET /admin/terraform-versions' = 'filter[version]', 'search[version]'
+        'GET /admin/opa-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
+        'GET /admin/sentinel-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
+        'GET /admin/terraform-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
+        'GET /admin/tfpolicy-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
         'GET /admin/users' = 'filter[admin]', 'filter[suspended]', 'page[number]', 'page[size]', 'q'
         'GET /api/registry/{}/v2/gpg-keys' = 'filter[namespace]', 'page[number]', 'page[size]'
         'GET /hyok-configurations/{}/hyok-customer-key-versions' = 'refresh'

@@ -5,6 +5,37 @@ All notable changes to the TerraformCloud PowerShell module will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0](https://github.com/sethbacon/hcp-terraform-pwsh/compare/v2.0.0...v2.1.0) (2027-01-02)
+
+
+### Features
+
+* add 13 functions for variables, plans and Stacks ([#109](https://github.com/sethbacon/hcp-terraform-pwsh/issues/109)) ([091b6b1](https://github.com/sethbacon/hcp-terraform-pwsh/commit/091b6b15fa60cefe44793811606de096d3718782))
+* add functions for repositories and run tasks ([#110](https://github.com/sethbacon/hcp-terraform-pwsh/issues/110)) ([7460796](https://github.com/sethbacon/hcp-terraform-pwsh/commit/7460796c0f2b7e673e39e1ffcc211624d1ee9cb8))
+* add functions for tokens and recoverable items ([#111](https://github.com/sethbacon/hcp-terraform-pwsh/issues/111)) ([e8b4f83](https://github.com/sethbacon/hcp-terraform-pwsh/commit/e8b4f831878cd018253cc039d30d668abb579b3d))
+* add the missing list filters and pages ([#106](https://github.com/sethbacon/hcp-terraform-pwsh/issues/106)) ([1450c9d](https://github.com/sethbacon/hcp-terraform-pwsh/commit/1450c9d50cbb9a5ef42f631ee69a7ddc17d67cbf))
+* add the missing request options ([#108](https://github.com/sethbacon/hcp-terraform-pwsh/issues/108)) ([d77d782](https://github.com/sethbacon/hcp-terraform-pwsh/commit/d77d782453f07c4426f54960efba19dbad572e96))
+* add the Terraform Enterprise system API ([#116](https://github.com/sethbacon/hcp-terraform-pwsh/issues/116)) ([4305596](https://github.com/sethbacon/hcp-terraform-pwsh/commit/43055963e3378c0d373c5e700817a3863f24a6f9))
+* add Update-TfcModule and an update notice ([#121](https://github.com/sethbacon/hcp-terraform-pwsh/issues/121)) ([511011a](https://github.com/sethbacon/hcp-terraform-pwsh/commit/511011a5820edd0b37418f8ccc43bac6f4786698))
+* administer Terraform Enterprise ([#112](https://github.com/sethbacon/hcp-terraform-pwsh/issues/112)) ([7833c31](https://github.com/sethbacon/hcp-terraform-pwsh/commit/7833c312eff2f35c5df8a0ed8aca2a0a96a9dbda))
+* connect to Terraform Enterprise ([#104](https://github.com/sethbacon/hcp-terraform-pwsh/issues/104)) ([dbb9a19](https://github.com/sethbacon/hcp-terraform-pwsh/commit/dbb9a190dfa7d28850e0860eebfddb0ac387387b))
+* manage how long Terraform Enterprise keeps data ([#113](https://github.com/sethbacon/hcp-terraform-pwsh/issues/113)) ([fada50b](https://github.com/sethbacon/hcp-terraform-pwsh/commit/fada50b65e5a5cbed3969bc4437566beb417e60a))
+* manage Terraform Enterprise settings ([#115](https://github.com/sethbacon/hcp-terraform-pwsh/issues/115)) ([3858fc9](https://github.com/sethbacon/hcp-terraform-pwsh/commit/3858fc9df53ad551d5599f91e45112816dbe6562))
+* manage tool versions of Terraform Enterprise ([#105](https://github.com/sethbacon/hcp-terraform-pwsh/issues/105)) ([144b1ea](https://github.com/sethbacon/hcp-terraform-pwsh/commit/144b1ea6233a90a6ad367f38a439a6d9b4354144))
+* show SCIM users and groups ([#117](https://github.com/sethbacon/hcp-terraform-pwsh/issues/117)) ([3d41fce](https://github.com/sethbacon/hcp-terraform-pwsh/commit/3d41fcecaac06c80bf2e72b1d0516f65319234aa))
+* transfer workspaces and manage SCIM ([#114](https://github.com/sethbacon/hcp-terraform-pwsh/issues/114)) ([42798e0](https://github.com/sethbacon/hcp-terraform-pwsh/commit/42798e076cc8dbc4be6b5fb202f8b5b20dc90829))
+
+
+### Bug Fixes
+
+* clear values and keep secrets out of the output ([#107](https://github.com/sethbacon/hcp-terraform-pwsh/issues/107)) ([b2460ac](https://github.com/sethbacon/hcp-terraform-pwsh/commit/b2460ac700db823d45f6675560833f5539c04972))
+
+
+### Documentation
+
+* correct the help texts and guides ([#119](https://github.com/sethbacon/hcp-terraform-pwsh/issues/119)) ([afcbac6](https://github.com/sethbacon/hcp-terraform-pwsh/commit/afcbac6f6fab1591a09fb8fbc14a643358106631))
+* say how Stacks use a repository ([#102](https://github.com/sethbacon/hcp-terraform-pwsh/issues/102)) ([009ac19](https://github.com/sethbacon/hcp-terraform-pwsh/commit/009ac193deade215fe874493d34507875cdbe77a))
+
 ## [2.0.0](https://github.com/sethbacon/hcp-terraform-pwsh/compare/v1.5.2...v2.0.0) (2027-01-01)
 
 

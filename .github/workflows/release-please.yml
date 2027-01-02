@@ -37,7 +37,7 @@ permissions:
 
 jobs:
   release-please:
-    uses: 4cloudguru/shared-workflows/.github/workflows/release-please.yml@82f5b811e6b843f25817450896cbbba97d54dcf5 # v1.31.0
+    uses: 4cloudguru/shared-workflows/.github/workflows/release-please.yml@656de9e80391ebd08146bc3161fabda56b070767 # v1.31.1
     # The key is in this environment, which only main can use
     # (sethbacon/azure-pipelines-terraform#754). A job that calls a workflow
     # cannot set `environment:` itself, so it is an input.

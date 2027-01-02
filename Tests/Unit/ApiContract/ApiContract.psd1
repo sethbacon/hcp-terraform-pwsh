@@ -1,7 +1,7 @@
 # What ApiContract.Tests.ps1 needs to know and cannot read from api-spec.json.
 @{
     # Endpoints that exist but that HashiCorp's specification lacks, with the source: a page of the HCP Terraform
-    # API documentation, a page of the Terraform Enterprise one, or HashiCorp's Go client. Do not add one because
+    # API documentation, a page of the Terraform Enterprise one, HashiCorp's Go client, or a link in an answer. Do not add one because
     # the service answers 401 to a made-up token: it takes /registry-modules/search for a module called 'search'.
     NotInSpec = @{
         'GET /admin/opa-versions'                                                                           = 'enterprise: admin/opa-versions'
@@ -126,6 +126,7 @@
         'POST /tag-bindings/bulk-actions/add'                                                             = 'private-registry/bulk-tagging'
         'GET /tag-bindings/bulk-actions/{}'                                                               = 'private-registry/bulk-tagging'
         'POST /tags/{}/relationships/workspaces'                                                          = 'organization-tags'
+        'GET /task-result-outcomes/{}/body'                                                               = 'the link body in the answer of GET /task-result-outcomes/{}'
         'GET /terraform-actions/{}'                                                                       = 'terraform-actions'
         'GET /terraform-actions/{}/invocations/filter-options'                                            = 'terraform-actions'
         'GET /terraform-actions/{}/invocations/run-summary'                                               = 'terraform-actions'

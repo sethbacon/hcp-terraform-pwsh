@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **476 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **487 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -111,7 +111,7 @@ Get-TfcOrganization
 
 ## Available Functions
 
-**476 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**487 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 Every function that changes something in HCP Terraform has `-WhatIf`, which shows what it would do and sends no change, and `-Confirm`, which asks first. Functions that can do more harm, such as `Remove-TfcWorkspace`, ask without it: add `-Confirm:$false` in a script.
 
@@ -191,9 +191,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcRegistryModuleTestRun`, `Get-TfcRegistryModuleTestRunDetails`, `New-TfcRegistryModuleTestRun`, `Stop-TfcRegistryModuleTestRun`, `Stop-TfcRegistryModuleTestRunForce`, `New-TfcRegistryModuleTestConfigVersion`, `Invoke-TfcRegistryModuleTestConfigUpload`, `Get-TfcRegistryModuleTestVariable`, `New-TfcRegistryModuleTestVariable`, `Update-TfcRegistryModuleTestVariable`, `Remove-TfcRegistryModuleTestVariable`
 
-### Run Tasks (17)
+### Run Tasks (21)
 
-`Get-TfcRunTask`, `Get-TfcRunTaskDetails`, `New-TfcRunTask`, `Update-TfcRunTask`, `Remove-TfcRunTask`, `Get-TfcWorkspaceRunTask`, `Add-TfcWorkspaceRunTask`, `Update-TfcWorkspaceRunTask`, `Remove-TfcWorkspaceRunTask`, `Get-TfcRunTaskResultDetails`, `Get-TfcWorkspaceRunTaskDetails`, `Get-TfcRunTaskStageDetails`, `Set-TfcRunTaskStageOverride`, `Get-TfcRunTaskConfig`, `New-TfcRunTaskConfig`, `Update-TfcRunTaskConfig`, `Remove-TfcRunTaskConfig`
+`Get-TfcRunTask`, `Get-TfcRunTaskDetails`, `New-TfcRunTask`, `Update-TfcRunTask`, `Remove-TfcRunTask`, `Get-TfcWorkspaceRunTask`, `Add-TfcWorkspaceRunTask`, `Update-TfcWorkspaceRunTask`, `Remove-TfcWorkspaceRunTask`, `Get-TfcRunTaskResultDetails`, `Get-TfcWorkspaceRunTaskDetails`, `Get-TfcRunTaskStageDetails`, `Set-TfcRunTaskStageOverride`, `Get-TfcRunTaskConfig`, `New-TfcRunTaskConfig`, `Update-TfcRunTaskConfig`, `Remove-TfcRunTaskConfig`, `Get-TfcRunTaskIntegration`, `Get-TfcRunTaskWorkspace`, `Get-TfcRunTaskResultOutcome`, `Get-TfcRunTaskResultBody`
 
 ### Notification Configurations (10)
 
@@ -207,9 +207,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcSSHKey`, `New-TfcSSHKey`, `Update-TfcSSHKey`, `Remove-TfcSSHKey`, `Set-TfcWorkspaceSSHKey`, `Get-TfcSSHKeyDetails`
 
-### OAuth & VCS (11)
+### OAuth & VCS (18)
 
-`Get-TfcOAuthClient`, `Get-TfcOAuthClientDetails`, `New-TfcOAuthClient`, `Update-TfcOAuthClient`, `Remove-TfcOAuthClient`, `Get-TfcOAuthToken`, `Get-TfcOAuthTokenDetails`, `Update-TfcOAuthToken`, `Remove-TfcOAuthToken`, `Add-TfcOAuthClientProject`, `Remove-TfcOAuthClientProject`
+`Get-TfcOAuthClient`, `Get-TfcOAuthClientDetails`, `New-TfcOAuthClient`, `Update-TfcOAuthClient`, `Remove-TfcOAuthClient`, `Get-TfcOAuthToken`, `Get-TfcOAuthTokenDetails`, `Update-TfcOAuthToken`, `Remove-TfcOAuthToken`, `Add-TfcOAuthClientProject`, `Remove-TfcOAuthClientProject`, `Get-TfcOAuthTokenRepository`, `Get-TfcOAuthTokenVcsOrganization`, `Get-TfcVcsRepository`, `Get-TfcVcsRepositoryDirectory`, `Get-TfcGitHubAppRepository`, `Get-TfcGitHubAppOAuthToken`, `Add-TfcGitHubAppInstallation`
 
 ### Stacks & Deployments (46)
 

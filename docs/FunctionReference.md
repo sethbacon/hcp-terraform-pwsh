@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 515 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 520 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -1357,6 +1357,31 @@ Get-TfcCurrentUser
 
 ```powershell
 Get-TfcCurrentUser -UserToken "user-token-here"
+```
+
+---
+
+## Get-TfcDataRetentionPolicy
+
+**Synopsis:** Shows how long Terraform Enterprise keeps data
+
+**Description:** Retrieves the data retention policy of a workspace, an organization, or all organizations. A workspace without a policy of its own
+shows the one of its organization. Without any policy, Terraform Enterprise keeps all data. Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+- **Organization** (string): The name of the organization
+- **SiteWide** (switch): The setting for all organizations. Only for site administrators
+
+**Examples:**
+
+```powershell
+Get-TfcDataRetentionPolicy -WorkspaceId "ws-abc123"
+```
+
+```powershell
+Get-TfcDataRetentionPolicy -SiteWide
 ```
 
 ---
@@ -7667,6 +7692,52 @@ Remove-TfcAgentToken -AgentTokenId "at-abc123"
 
 ---
 
+## Remove-TfcBackingData
+
+**Synopsis:** Deletes the files of a plan, apply, assessment, configuration version or state version
+
+**Description:** Marks the files for deletion. Terraform Enterprise deletes them after some days, and until then Restore-TfcBackingData brings them
+back. The current configuration version and the current state version cannot be deleted. Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **Type** (string): What the ID belongs to: plan, apply, assessment, configuration-version or state-version
+- **Id** (string): The ID of the plan, apply, assessment, configuration version or state version
+- **Permanent** (switch): Delete files for good that are already marked for deletion. Nothing can bring them back
+
+**Examples:**
+
+```powershell
+Remove-TfcBackingData -Type state-version -Id "sv-abc123"
+```
+
+```powershell
+Remove-TfcBackingData -Type state-version -Id "sv-abc123" -Permanent
+```
+
+---
+
+## Remove-TfcDataRetentionPolicy
+
+**Synopsis:** Removes a data retention policy
+
+**Description:** Removes the policy of a workspace, an organization, or all organizations. Then the policy of the organization or of all organizations
+applies, and without one, Terraform Enterprise keeps all data. Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+- **Organization** (string): The name of the organization
+- **SiteWide** (switch): The setting for all organizations. Only for site administrators
+
+**Examples:**
+
+```powershell
+Remove-TfcDataRetentionPolicy -WorkspaceId "ws-abc123"
+```
+
+---
+
 ## Remove-TfcExplorerView
 
 **Synopsis:** Deletes a saved view of the explorer
@@ -9085,6 +9156,26 @@ Restart-TfcStackDeploymentGroup -StackDeploymentGroupId "sdg-abc123"
 
 ---
 
+## Restore-TfcBackingData
+
+**Synopsis:** Restores files that are marked for deletion
+
+**Description:** Brings back the files of a plan, apply, assessment, configuration version or state version, as long as they are not deleted for good.
+Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **Type** (string): What the ID belongs to: plan, apply, assessment, configuration-version or state-version
+- **Id** (string): The ID of the plan, apply, assessment, configuration version or state version
+
+**Examples:**
+
+```powershell
+Restore-TfcBackingData -Type state-version -Id "sv-abc123"
+```
+
+---
+
 ## Restore-TfcRecoverableItem
 
 **Synopsis:** Restores a deleted workspace or Stack
@@ -9315,6 +9406,42 @@ and they turn off sharing with all organizations. Only for site administrators o
 
 ```powershell
 Set-TfcAdminRegistryConsumer -Organization "my-org" -ModuleConsumers "team-a", "team-b" -ProviderConsumers @()
+```
+
+---
+
+## Set-TfcDataRetentionPolicy
+
+**Synopsis:** Sets how long Terraform Enterprise keeps data
+
+**Description:** Makes Terraform Enterprise delete old state versions, configuration versions and run data of a workspace, an organization, or all
+organizations. It replaces the policy from before: kinds of data that are not given are kept. Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+- **Organization** (string): The name of the organization
+- **SiteWide** (switch): The setting for all organizations. Only for site administrators
+- **StateVersionDays** (int): Delete state versions after this number of days
+- **StateVersionsToKeep** (int): Always keep this number of the latest state versions of a workspace
+- **ConfigurationVersionDays** (int): Delete configuration versions after this number of days
+- **ConfigurationVersionsToKeep** (int): Always keep this number of the latest configuration versions of a workspace
+- **RunDataDays** (int): Delete the data and logs of plans, applies and assessments after this number of days
+- **RunsToKeep** (int): Always keep the data of this number of the latest runs of a workspace
+- **KeepAll** (switch): Delete nothing, whatever the policy of the organization or of all organizations says. Not together with -SiteWide
+
+**Examples:**
+
+```powershell
+Set-TfcDataRetentionPolicy -WorkspaceId "ws-abc123" -StateVersionDays 90 -StateVersionsToKeep 10
+```
+
+```powershell
+Set-TfcDataRetentionPolicy -Organization "my-org" -RunDataDays 30 -ConfigurationVersionDays 30
+```
+
+```powershell
+Set-TfcDataRetentionPolicy -WorkspaceId "ws-abc123" -KeepAll
 ```
 
 ---

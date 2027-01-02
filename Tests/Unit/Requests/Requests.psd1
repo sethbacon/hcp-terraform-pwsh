@@ -1316,4 +1316,35 @@
     'Remove-TfcAdminUserToken' = @{ arguments = @{ TokenIds = 'at-1', 'at-2' }; request = 'DELETE /admin/user-tokens'; body = '{"data":[{"type":"authentication-tokens","id":"at-1"},{"type":"authentication-tokens","id":"at-2"}]}'; result = $true }
     'Grant-TfcSiteAuditor' = @{ arguments = @{ UserId = 'user-1' }; request = 'POST /admin/users/user-1/actions/grant_site_auditor' }
     'Revoke-TfcSiteAuditor' = @{ arguments = @{ UserId = 'user-1' }; request = 'POST /admin/users/user-1/actions/revoke_site_auditor' }
+
+    # Terraform Enterprise: how long data is kept
+    'Remove-TfcBackingData' = @(
+        @{ arguments = @{ Type = 'plan'; Id = 'x-1' }; request = 'POST /plans/x-1/actions/soft-delete-backing-data'; result = $true }
+        @{ arguments = @{ Type = 'apply'; Id = 'x-1' }; request = 'POST /applies/x-1/actions/soft-delete-backing-data'; result = $true }
+        @{ arguments = @{ Type = 'assessment'; Id = 'x-1' }; request = 'POST /assessments/x-1/actions/soft-delete-backing-data'; result = $true }
+        @{ arguments = @{ Type = 'configuration-version'; Id = 'x-1' }; request = 'POST /configuration-versions/x-1/actions/soft_delete_backing_data'; result = $true }
+        @{ arguments = @{ Type = 'state-version'; Id = 'x-1' }; request = 'POST /state-versions/x-1/actions/soft_delete_backing_data'; result = $true }
+        @{ arguments = @{ Type = 'plan'; Id = 'x-1'; Permanent = $true }; request = 'POST /plans/x-1/actions/permanently-delete-backing-data'; result = $true }
+        @{ arguments = @{ Type = 'state-version'; Id = 'x-1'; Permanent = $true }; request = 'POST /state-versions/x-1/actions/permanently_delete_backing_data'; result = $true }
+    )
+    'Restore-TfcBackingData' = @(
+        @{ arguments = @{ Type = 'assessment'; Id = 'x-1' }; request = 'POST /assessments/x-1/actions/restore-backing-data'; result = $true }
+        @{ arguments = @{ Type = 'configuration-version'; Id = 'x-1' }; request = 'POST /configuration-versions/x-1/actions/restore_backing_data'; result = $true }
+    )
+    'Get-TfcDataRetentionPolicy' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'GET /workspaces/ws-1/relationships/data-retention-policy' }
+        @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/relationships/data-retention-policy' }
+        @{ arguments = @{ SiteWide = $true }; request = 'GET /admin/data-retention-policy-settings' }
+    )
+    'Set-TfcDataRetentionPolicy' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-1'; StateVersionDays = 90; StateVersionsToKeep = 10 }; request = 'POST /workspaces/ws-1/relationships/data-retention-policy'; body = '{"data":{"type":"data-retention-policy-delete-olders","attributes":{"delete-state-versions":true,"state-versions-delete-after-n-days":90,"state-versions-keep-latest-count":10,"delete-configuration-versions":false,"configuration-versions-delete-after-n-days":null,"configuration-versions-keep-latest-count":0,"delete-run-data-and-logs":false,"run-data-and-logs-delete-after-n-days":null,"run-data-keep-latest-count":0}}}' }
+        @{ arguments = @{ Organization = 'my-org'; ConfigurationVersionDays = 30; RunsToKeep = 5 }; request = 'POST /organizations/my-org/relationships/data-retention-policy'; body = '{"data":{"type":"data-retention-policy-delete-olders","attributes":{"delete-state-versions":false,"state-versions-delete-after-n-days":null,"state-versions-keep-latest-count":0,"delete-configuration-versions":true,"configuration-versions-delete-after-n-days":30,"configuration-versions-keep-latest-count":0,"delete-run-data-and-logs":true,"run-data-and-logs-delete-after-n-days":null,"run-data-keep-latest-count":5}}}' }
+        @{ arguments = @{ SiteWide = $true; ConfigurationVersionsToKeep = 3; RunDataDays = 14 }; request = 'POST /admin/data-retention-policy-settings'; body = '{"data":{"type":"data-retention-policy-delete-olders","attributes":{"delete-state-versions":false,"state-versions-delete-after-n-days":null,"state-versions-keep-latest-count":0,"delete-configuration-versions":true,"configuration-versions-delete-after-n-days":null,"configuration-versions-keep-latest-count":3,"delete-run-data-and-logs":true,"run-data-and-logs-delete-after-n-days":14,"run-data-keep-latest-count":0}}}' }
+        @{ arguments = @{ WorkspaceId = 'ws-1'; KeepAll = $true }; request = 'POST /workspaces/ws-1/relationships/data-retention-policy'; body = '{"data":{"type":"data-retention-policy-dont-deletes","attributes":{}}}' }
+    )
+    'Remove-TfcDataRetentionPolicy' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'DELETE /workspaces/ws-1/relationships/data-retention-policy'; result = $true }
+        @{ arguments = @{ Organization = 'my-org' }; request = 'DELETE /organizations/my-org/relationships/data-retention-policy'; result = $true }
+        @{ arguments = @{ SiteWide = $true }; request = 'DELETE /admin/data-retention-policy-settings'; result = $true }
+    )
 }

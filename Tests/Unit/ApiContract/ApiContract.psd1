@@ -29,6 +29,22 @@
         'POST /admin/users/{}/actions/revoke_admin'                                                       = 'enterprise: admin/users'
         'POST /admin/users/{}/actions/suspend'                                                            = 'enterprise: admin/users'
         'POST /admin/users/{}/actions/unsuspend'                                                          = 'enterprise: admin/users'
+        'GET /admin/organizations'                                                                        = 'enterprise: admin/organizations'
+        'GET /admin/organizations/{}'                                                                     = 'enterprise: admin/organizations'
+        'PATCH /admin/organizations/{}'                                                                   = 'enterprise: admin/organizations'
+        'DELETE /admin/organizations/{}'                                                                  = 'enterprise: admin/organizations'
+        'GET /admin/organizations/{}/relationships/module-consumers'                                      = 'enterprise: admin/organizations'
+        'GET /admin/organizations/{}/relationships/provider-consumers'                                    = 'enterprise: admin/organizations'
+        'PUT /admin/organizations/{}/registry-partnerships'                                               = 'enterprise: admin/registry-sharing'
+        'GET /admin/workspaces'                                                                           = 'enterprise: admin/workspaces'
+        'GET /admin/workspaces/{}'                                                                        = 'enterprise: admin/workspaces'
+        'DELETE /admin/workspaces/{}'                                                                     = 'enterprise: admin/workspaces'
+        'GET /admin/runs'                                                                                 = 'enterprise: admin/runs'
+        'POST /admin/runs/{}/actions/force-cancel'                                                        = 'enterprise: admin/runs'
+        'GET /admin/user-tokens'                                                                          = 'enterprise: admin/user-tokens'
+        'DELETE /admin/user-tokens'                                                                       = 'enterprise: admin/user-tokens'
+        'POST /admin/users/{}/actions/grant_site_auditor'                                                 = 'enterprise: admin/users'
+        'POST /admin/users/{}/actions/revoke_site_auditor'                                                = 'enterprise: admin/users'
         'GET /api/meta/ip-ranges'                                                                         = 'ip-ranges'
         'GET /api/registry/{}/v2/gpg-keys'                                                                = 'private-registry/providers/gpg-keys'
         'POST /api/registry/{}/v2/gpg-keys'                                                               = 'private-registry/providers/gpg-keys'
@@ -146,6 +162,14 @@
         'GET /admin/sentinel-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
         'GET /admin/terraform-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
         'GET /admin/tfpolicy-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
+        'GET /admin/organizations' = 'q', 'q[email]', 'q[name]', 'filter[module_producer]', 'filter[provider_producer]', 'include', 'page[number]', 'page[size]'
+        'GET /admin/organizations/{}' = 'include'
+        'GET /admin/organizations/{}/relationships/module-consumers' = 'page[number]', 'page[size]'
+        'GET /admin/organizations/{}/relationships/provider-consumers' = 'page[number]', 'page[size]'
+        'GET /admin/workspaces' = 'q', 'filter[current_run][status]', 'sort', 'include', 'page[number]', 'page[size]'
+        'GET /admin/workspaces/{}' = 'include'
+        'GET /admin/runs' = 'q', 'filter[status]', 'filter[from]', 'filter[to]', 'include', 'page[number]', 'page[size]'
+        'GET /admin/user-tokens' = 'filter[expiry_status]', 'sort', 'page[number]', 'page[size]'
         'GET /admin/users' = 'filter[admin]', 'filter[suspended]', 'page[number]', 'page[size]', 'q'
         'GET /api/registry/{}/v2/gpg-keys' = 'filter[namespace]', 'page[number]', 'page[size]'
         'GET /hyok-configurations/{}/hyok-customer-key-versions' = 'refresh'
@@ -188,6 +212,10 @@
     # Bodies that the specification lacks or describes incompletely.
     Bodies = @{
         # From the pages that NotInSpec names.
+        'PATCH /admin/organizations/{}' = @{ keys = @('data'); data = 'object'; attributes = @('access-beta-tools', 'apply-timeout', 'global-module-sharing', 'global-provider-sharing', 'is-disabled', 'plan-timeout', 'workspace-limit') }
+        'PUT /admin/organizations/{}/registry-partnerships' = @{ keys = @('data'); data = 'object'; attributes = @('module-consumers', 'provider-consumers') }
+        'POST /admin/runs/{}/actions/force-cancel' = @{ keys = @('comment') }
+        'DELETE /admin/user-tokens' = @{ keys = @('data'); data = 'array' }
         'POST /admin/opa-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'PATCH /admin/opa-versions/{}' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'POST /admin/sentinel-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }

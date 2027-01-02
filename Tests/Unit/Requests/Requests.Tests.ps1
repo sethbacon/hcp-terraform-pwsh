@@ -70,6 +70,7 @@ Describe 'Requests' {
         @{ name = 'Update-TfcProject'; arguments = @{ ProjectId = 'prj-1' } }
         @{ name = 'Update-TfcTeam'; arguments = @{ TeamId = 'team-1' } }
         @{ name = 'Update-TfcStack'; arguments = @{ StackId = 'st-1' } }
+        @{ name = 'Update-TfcAdminOrganization'; arguments = @{ Organization = 'my-org' } }
         @{ name = 'Update-TfcToolVersion'; arguments = @{ Tool = 'opa'; ToolVersionId = 'tool-1' } }
         @{ name = 'Update-TfcHYOKConfiguration'; arguments = @{ ConfigurationId = 'hyokc-1' } }
     ) {

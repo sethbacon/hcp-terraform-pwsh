@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **502 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **515 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -111,7 +111,7 @@ Get-TfcOrganization
 
 ## Available Functions
 
-**502 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**515 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 Every function that changes something in HCP Terraform has `-WhatIf`, which shows what it would do and sends no change, and `-Confirm`, which asks first. Functions that can do more harm, such as `Remove-TfcWorkspace`, ask without it: add `-Confirm:$false` in a script.
 
@@ -271,11 +271,11 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcInvoice`, `Get-TfcNextInvoice`, `Get-TfcOrganizationSubscription`, `Get-TfcFeatureSet`
 
-### Terraform Enterprise (4)
+### Terraform Enterprise (17)
 
 These need the address of a Terraform Enterprise server and the token of a site administrator, see [Terraform Enterprise and Other Servers](#terraform-enterprise-and-other-servers).
 
-`Get-TfcToolVersion`, `New-TfcToolVersion`, `Update-TfcToolVersion`, `Remove-TfcToolVersion`
+`Get-TfcToolVersion`, `New-TfcToolVersion`, `Update-TfcToolVersion`, `Remove-TfcToolVersion`, `Get-TfcAdminOrganization`, `Update-TfcAdminOrganization`, `Remove-TfcAdminOrganization`, `Get-TfcAdminRegistryConsumer`, `Set-TfcAdminRegistryConsumer`, `Get-TfcAdminWorkspace`, `Remove-TfcAdminWorkspace`, `Get-TfcAdminRun`, `Stop-TfcAdminRun`, `Get-TfcAdminUserToken`, `Remove-TfcAdminUserToken`, `Grant-TfcSiteAuditor`, `Revoke-TfcSiteAuditor`
 
 ### IP Allow Lists (12)
 

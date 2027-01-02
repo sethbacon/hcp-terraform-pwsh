@@ -1277,4 +1277,43 @@
         @{ arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws'; Version = '1.2.0' }; request = 'GET https://app.terraform.io/api/registry/v1/modules/my-org/vpc/aws/1.2.0' }
         @{ arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws' }; request = 'GET https://app.terraform.io/api/registry/v1/modules/my-org/vpc/aws' }
     )
+
+    # Terraform Enterprise: organizations, workspaces, runs and tokens
+    'Get-TfcAdminOrganization' = @(
+        @{ arguments = @{  }; request = 'GET /admin/organizations' }
+        @{ arguments = @{ Organization = 'my-org' }; request = 'GET /admin/organizations/my-org' }
+        @{ arguments = @{ Organization = 'my-org'; IncludeOwners = $true }; request = 'GET /admin/organizations/my-org?include=owners' }
+        @{ arguments = @{ Search = 'my org'; Name = 'a'; Email = 'b'; SharesModules = $true; SharesProviders = $false; IncludeOwners = $true; AllPages = $true }; request = 'GET /admin/organizations?q=my%20org&q[name]=a&q[email]=b&filter[module_producer]=true&filter[provider_producer]=false&include=owners (all pages)' }
+    )
+    'Update-TfcAdminOrganization' = @(
+        @{ arguments = @{ Organization = 'my-org'; AccessBetaTools = $true; GlobalModuleSharing = $false; GlobalProviderSharing = $true; Disabled = $false; PlanTimeout = '2h'; ApplyTimeout = ''; WorkspaceLimit = 0 }; request = 'PATCH /admin/organizations/my-org'; body = '{"data":{"type":"organizations","attributes":{"access-beta-tools":true,"global-module-sharing":false,"global-provider-sharing":true,"is-disabled":false,"plan-timeout":"2h","apply-timeout":null,"workspace-limit":0}}}' }
+        @{ arguments = @{ Organization = 'my-org'; WorkspaceLimit = 5 }; request = 'PATCH /admin/organizations/my-org'; body = '{"data":{"type":"organizations","attributes":{"workspace-limit":5}}}' }
+    )
+    'Remove-TfcAdminOrganization' = @{ arguments = @{ Organization = 'my-org' }; request = 'DELETE /admin/organizations/my-org'; result = $true }
+    'Get-TfcAdminRegistryConsumer' = @(
+        @{ arguments = @{ Organization = 'my-org'; Type = 'Modules' }; request = 'GET /admin/organizations/my-org/relationships/module-consumers' }
+        @{ arguments = @{ Organization = 'my-org'; Type = 'providers'; AllPages = $true }; request = 'GET /admin/organizations/my-org/relationships/provider-consumers (all pages)' }
+    )
+    'Set-TfcAdminRegistryConsumer' = @{ arguments = @{ Organization = 'my-org'; ModuleConsumers = 'a', 'b'; ProviderConsumers = @() }; request = 'PUT /admin/organizations/my-org/registry-partnerships'; body = '{"data":{"type":"registry-partnerships","attributes":{"module-consumers":["a","b"],"provider-consumers":[]}}}'; result = $true }
+    'Get-TfcAdminWorkspace' = @(
+        @{ arguments = @{  }; request = 'GET /admin/workspaces' }
+        @{ arguments = @{ WorkspaceId = 'ws-1'; Include = 'organization', 'current_run' }; request = 'GET /admin/workspaces/ws-1?include=organization%2Ccurrent_run' }
+        @{ arguments = @{ Search = 'net'; RunStatus = 'pending', 'errored'; Sort = '-latest-change-at'; Include = 'organization.owners'; AllPages = $true }; request = 'GET /admin/workspaces?q=net&filter[current_run][status]=pending%2Cerrored&sort=-latest-change-at&include=organization.owners (all pages)' }
+    )
+    'Remove-TfcAdminWorkspace' = @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'DELETE /admin/workspaces/ws-1'; result = $true }
+    'Get-TfcAdminRun' = @(
+        @{ arguments = @{  }; request = 'GET /admin/runs' }
+        @{ arguments = @{ Search = 'net'; Status = 'pending', 'planning'; From = '2027-01-01T00:00:00Z'; To = '2027-01-02T00:00:00Z'; Include = 'workspace', 'workspace.organization'; AllPages = $true }; request = 'GET /admin/runs?q=net&filter[status]=pending%2Cplanning&filter[from]=2027-01-01T00%3A00%3A00Z&filter[to]=2027-01-02T00%3A00%3A00Z&include=workspace%2Cworkspace.organization (all pages)' }
+    )
+    'Stop-TfcAdminRun' = @(
+        @{ arguments = @{ RunId = 'run-1'; Comment = 'it hangs' }; request = 'POST /admin/runs/run-1/actions/force-cancel'; body = '{"comment":"it hangs"}' }
+        @{ arguments = @{ RunId = 'run-1' }; request = 'POST /admin/runs/run-1/actions/force-cancel'; body = '{}' }
+    )
+    'Get-TfcAdminUserToken' = @(
+        @{ arguments = @{  }; request = 'GET /admin/user-tokens' }
+        @{ arguments = @{ ExpiryStatus = 'expired', 'no_expiration'; Sort = '-last-used-at'; AllPages = $true }; request = 'GET /admin/user-tokens?filter[expiry_status]=expired%2Cno_expiration&sort=-last-used-at (all pages)' }
+    )
+    'Remove-TfcAdminUserToken' = @{ arguments = @{ TokenIds = 'at-1', 'at-2' }; request = 'DELETE /admin/user-tokens'; body = '{"data":[{"type":"authentication-tokens","id":"at-1"},{"type":"authentication-tokens","id":"at-2"}]}'; result = $true }
+    'Grant-TfcSiteAuditor' = @{ arguments = @{ UserId = 'user-1' }; request = 'POST /admin/users/user-1/actions/grant_site_auditor' }
+    'Revoke-TfcSiteAuditor' = @{ arguments = @{ UserId = 'user-1' }; request = 'POST /admin/users/user-1/actions/revoke_site_auditor' }
 }

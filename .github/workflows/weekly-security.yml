@@ -16,8 +16,6 @@ jobs:
       contents: read
       security-events: write
     uses: ./.github/workflows/ci.yml
-    secrets:
-      TFE_TOKEN: ${{ secrets.TFE_TOKEN }}
 
   # ── Stale Dependabot PRs ──────────────────────────────
   stale-dependabot:

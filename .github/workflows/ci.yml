@@ -6,11 +6,7 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch: {}
-  workflow_call:
-    secrets:
-      TFE_TOKEN:
-        description: A token for the integration tests, which are skipped without it
-        required: false
+  workflow_call: {}
 
 permissions:
   contents: read
@@ -177,7 +173,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: [build, test]
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
 
     steps:
       - name: Harden the runner
@@ -186,8 +181,6 @@ jobs:
           egress-policy: block
           allowed-endpoints: >
             github.com:443
-            app.terraform.io:443
-            archivist.terraform.io:443
             www.powershellgallery.com:443
             cdn.powershellgallery.com:443
             *.actions.githubusercontent.com:443
@@ -208,14 +201,9 @@ jobs:
           name: module-build
           path: Output/TerraformCloud/
 
+      # They need no token: the answers of the API are in the tests.
       - name: Run integration tests
         shell: pwsh
-        env:
-          TFE_TOKEN: ${{ secrets.TFE_TOKEN }}
         run: |
-          if ([string]::IsNullOrEmpty($env:TFE_TOKEN)) {
-            Write-Warning "TFE_TOKEN not set, skipping integration tests"
-            exit 0
-          }
+          $ErrorActionPreference = 'Stop'
           ./Tests/Invoke-AllTests.ps1 -TestType Integration
-

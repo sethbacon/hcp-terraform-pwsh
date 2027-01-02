@@ -110,9 +110,9 @@ supply chain:
 - PSScriptAnalyzer SAST runs on every PR with SARIF upload to the Security tab
 - The PowerShell modules that the workflows install have a fixed version, which
   is updated by hand
-- Jobs on Linux can only reach the servers that they need
-  ([Harden-Runner](https://github.com/step-security/harden-runner)). On Windows
-  and macOS it only records the connections
+- Every job has a list of the servers that it may reach
+  ([Harden-Runner](https://github.com/step-security/harden-runner)), and nothing
+  else is allowed on Linux and Windows
 - zizmor and actionlint check the workflows on every PR
 - Scheduled weekly security workflow runs the CI matrix, labels old Dependabot
   PRs, and auto-opens an issue on failure

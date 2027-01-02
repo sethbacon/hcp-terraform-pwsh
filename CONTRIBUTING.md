@@ -54,7 +54,6 @@ Releases are fully automated via [release-please](https://github.com/googleapis/
 | `NUGET_API_KEY` | Secret | PowerShell Gallery API key |
 | `RELEASE_DISPATCH_APP_ID` | Variable | GitHub App client ID for release-please |
 | `RELEASE_DISPATCH_APP_KEY` | Secret in the `release-automation` environment | GitHub App private key for release-please |
-| `TFE_TOKEN` | Secret | HCP Terraform token (integration tests only — optional) |
 
 The `gallery` environment (Settings → Environments) should have at least one required reviewer so every PSGallery publish gets human approval.
 
@@ -66,7 +65,7 @@ The `release-automation` environment must allow the branch `main` and nothing el
 # Unit tests only (fast, no network)
 ./Tests/Invoke-AllTests.ps1 -TestType Unit -Coverage
 
-# Integration tests (requires TFE_TOKEN env var)
+# Integration tests (several functions in a row, no network either)
 ./Tests/Invoke-AllTests.ps1 -TestType Integration
 
 # PSScriptAnalyzer

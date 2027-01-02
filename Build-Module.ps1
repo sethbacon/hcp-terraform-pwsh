@@ -138,6 +138,8 @@ $moduleContent += @"
 
 #endregion Public Functions
 
+Show-UpdateNotice
+
 "@
 
 # Write the compiled module file

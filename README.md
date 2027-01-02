@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A PowerShell module for the APIs of [HCP Terraform](https://developer.hashicorp.com/terraform/cloud-docs/api-docs), which used to be called Terraform Cloud, and [Terraform Enterprise](https://developer.hashicorp.com/terraform/enterprise/api-docs). Provides **567 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A PowerShell module for the APIs of [HCP Terraform](https://developer.hashicorp.com/terraform/cloud-docs/api-docs), which used to be called Terraform Cloud, and [Terraform Enterprise](https://developer.hashicorp.com/terraform/enterprise/api-docs). Provides **568 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that no function calls, and what to use in place of the functions that version 2.0.0 removed.
 
@@ -27,6 +27,27 @@ The module needs PowerShell 7.0 or later, on Windows, Linux or macOS. It does no
 
 ```powershell
 Install-Module -Name TerraformCloud -Scope CurrentUser
+```
+
+### Updates
+
+```powershell
+# Show the newest version without installing it
+Update-TfcModule -WhatIf
+
+# Install it. The next PowerShell session uses it
+Update-TfcModule
+```
+
+`Update-TfcModule` takes the new version from where you installed the module, and asks before it installs a new major version,
+which can break scripts. It needs PowerShell 7.4 or later. Before that, use `Update-Module TerraformCloud`.
+
+When you load the module in an interactive session, it also says when a newer version is available. It asks the PowerShell
+Gallery at most once a day, in the background, and never installs anything by itself. Pipelines do not get the notice. To turn
+it off, set `TFC_UPDATE_CHECK`:
+
+```powershell
+$env:TFC_UPDATE_CHECK = "false"
 ```
 
 ### Manual Installation
@@ -136,7 +157,7 @@ $env:TFE_SCIM_TOKEN = "your-scim-token-here"
 
 ## Available Functions
 
-**567 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**568 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 Every function that changes something in HCP Terraform has `-WhatIf`, which shows what it would do and sends no change, and `-Confirm`, which asks first. Functions that can do more harm, such as `Remove-TfcWorkspace`, ask without it: add `-Confirm:$false` in a script.
 
@@ -313,6 +334,10 @@ These need the address of a Terraform Enterprise server, and most of them need t
 ### Explorer (8)
 
 `Invoke-TfcExplorerQuery`, `Export-TfcExplorerQuery`, `Get-TfcExplorerView`, `Get-TfcExplorerViewDetails`, `New-TfcExplorerView`, `Update-TfcExplorerView`, `Remove-TfcExplorerView`, `Invoke-TfcExplorerView`
+
+### The Module Itself (1)
+
+`Update-TfcModule`
 
 ### Additional (5)
 

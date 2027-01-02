@@ -1347,4 +1347,45 @@
         @{ arguments = @{ Organization = 'my-org' }; request = 'DELETE /organizations/my-org/relationships/data-retention-policy'; result = $true }
         @{ arguments = @{ SiteWide = $true }; request = 'DELETE /admin/data-retention-policy-settings'; result = $true }
     )
+
+    # Terraform Enterprise: workspace transfers and SCIM
+    'New-TfcWorkspaceTransfer' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-1'; DestinationOrganizationId = 'org-2'; DestinationProjectId = 'prj-3' }; request = 'POST /workspace-transfers'; body = '{"data":{"type":"workspace-transfers","attributes":{},"relationships":{"source-workspace":{"data":{"type":"workspaces","id":"ws-1"}},"destination-organization":{"data":{"type":"organizations","id":"org-2"}},"destination-project":{"data":{"type":"projects","id":"prj-3"}}}}}' }
+        @{ arguments = @{ WorkspaceId = 'ws-1'; DestinationOrganizationId = 'org-2'; DestinationProjectId = 'prj-3'; NamePrefix = 'a-'; NameSuffix = '-b'; HistorySince = '2027-01-01T00:00:00Z'; SkipVariables = $true; SkipPolicySets = $true; CleanupOnFailure = $true; AutoApprove = $true }; request = 'POST /workspace-transfers'; body = '{"data":{"type":"workspace-transfers","attributes":{"workspace-prefix":"a-","workspace-suffix":"-b","history-cutoff":"2027-01-01T00:00:00Z","variable-mode":"skip","policy-set-mode":"skip","cleanup-on-failure":true,"approval-mode":"auto"},"relationships":{"source-workspace":{"data":{"type":"workspaces","id":"ws-1"}},"destination-organization":{"data":{"type":"organizations","id":"org-2"}},"destination-project":{"data":{"type":"projects","id":"prj-3"}}}}}' }
+    )
+    'Get-TfcWorkspaceTransfer' = @(
+        @{ arguments = @{  }; request = 'GET /workspace-transfers' }
+        @{ arguments = @{ IncludeEvents = $true; AllPages = $true }; request = 'GET /workspace-transfers?include=events (all pages)' }
+        @{ arguments = @{ TransferId = 'wt-1' }; request = 'GET /workspace-transfers/wt-1' }
+        @{ arguments = @{ TransferId = 'wt-1'; IncludeEvents = $true }; request = 'GET /workspace-transfers/wt-1?include=events' }
+    )
+    'Resume-TfcWorkspaceTransfer' = @{ arguments = @{ TransferId = 'wt-1' }; request = 'POST /workspace-transfers/wt-1/actions/resume'; result = $true }
+    'Stop-TfcWorkspaceTransfer' = @{ arguments = @{ TransferId = 'wt-1' }; request = 'POST /workspace-transfers/wt-1/actions/cancel'; result = $true }
+    'Get-TfcAdminSCIMSettings' = @{ arguments = @{  }; request = 'GET /admin/scim-settings' }
+    'Enable-TfcAdminSCIM' = @{ arguments = @{  }; request = 'PATCH /admin/scim-settings'; body = '{"data":{"type":"scim-settings","attributes":{"enabled":true}}}' }
+    'Disable-TfcAdminSCIM' = @{ arguments = @{  }; request = 'DELETE /admin/scim-settings' }
+    'Update-TfcAdminSCIMSettings' = @(
+        @{ arguments = @{ Paused = $false; SiteAdminGroupId = 'g-1'; SiteAuditorGroupId = 'g-2' }; request = 'PATCH /admin/scim-settings'; body = '{"data":{"type":"scim-settings","attributes":{"paused":false,"site-admin-group-scim-id":"g-1","site-auditor-group-scim-id":"g-2"}}}' }
+        @{ arguments = @{ SiteAdminGroupId = ''; SiteAuditorGroupId = '' }; request = 'PATCH /admin/scim-settings'; body = '{"data":{"type":"scim-settings","attributes":{"site-admin-group-scim-id":null,"site-auditor-group-scim-id":null}}}' }
+    )
+    'Get-TfcAdminSCIMGroup' = @(
+        @{ arguments = @{  }; request = 'GET /admin/scim-groups' }
+        @{ arguments = @{ Search = 'a b'; AllPages = $true }; request = 'GET /admin/scim-groups?q=a%20b (all pages)' }
+    )
+    'Get-TfcAdminSCIMToken' = @(
+        @{ arguments = @{  }; request = 'GET /admin/scim-tokens' }
+        @{ arguments = @{ TokenId = 'at-1' }; request = 'GET /admin/scim-tokens/at-1' }
+    )
+    'New-TfcAdminSCIMToken' = @(
+        @{ arguments = @{  }; request = 'POST /admin/scim-tokens'; body = '{"data":{"type":"authentication-tokens","attributes":{}}}' }
+        @{ arguments = @{ Description = 'Entra ID'; ExpiresAt = '2027-03-01T00:00:00Z' }; request = 'POST /admin/scim-tokens'; body = '{"data":{"type":"authentication-tokens","attributes":{"description":"Entra ID","expired-at":"2027-03-01T00:00:00Z"}}}' }
+    )
+    'Remove-TfcAdminSCIMToken' = @{ arguments = @{ TokenId = 'at-1' }; request = 'DELETE /admin/scim-tokens/at-1'; result = $true }
+    'Get-TfcAdminTeamSCIMGroup' = @{ arguments = @{ TeamId = 'team-1' }; request = 'GET /admin/teams/team-1/scim-group-mapping' }
+    'Add-TfcAdminTeamSCIMGroup' = @{ arguments = @{ TeamId = 'team-1'; SCIMGroupId = 'g-1' }; request = 'POST /admin/teams/team-1/scim-group-mapping'; body = '{"data":{"type":"scim-group-mapping","attributes":{"scim-group-id":"g-1"}}}'; result = $true }
+    'Update-TfcAdminTeamSCIMGroup' = @(
+        @{ arguments = @{ TeamId = 'team-1'; Paused = $true }; request = 'PATCH /admin/teams/team-1/scim-group-mapping'; body = '{"data":{"type":"scim-group-mapping","attributes":{"scim-sync-paused":true}}}'; result = $true }
+        @{ arguments = @{ TeamId = 'team-1'; Paused = $false }; request = 'PATCH /admin/teams/team-1/scim-group-mapping'; body = '{"data":{"type":"scim-group-mapping","attributes":{"scim-sync-paused":false}}}'; result = $true }
+    )
+    'Remove-TfcAdminTeamSCIMGroup' = @{ arguments = @{ TeamId = 'team-1' }; request = 'DELETE /admin/teams/team-1/scim-group-mapping'; result = $true }
 }

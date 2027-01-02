@@ -1,8 +1,9 @@
 # What ApiContract.Tests.ps1 needs to know and cannot read from api-spec.json.
 @{
     # Endpoints that exist but that HashiCorp's specification lacks, with the source: a page of the HCP Terraform
-    # API documentation, a page of the Terraform Enterprise one, HashiCorp's Go client, or a link in an answer. Do not add one because
-    # the service answers 401 to a made-up token: it takes /registry-modules/search for a module called 'search'.
+    # API documentation, a page of the Terraform Enterprise one or of the registry (terraform/registry/api-docs),
+    # HashiCorp's Go client, or a link in an answer. Do not add one because the service answers 401 to a made-up
+    # token: it takes /registry-modules/search for a module called 'search'.
     NotInSpec = @{
         'GET /admin/opa-versions'                                                                           = 'enterprise: admin/opa-versions'
         'POST /admin/opa-versions'                                                                          = 'enterprise: admin/opa-versions'
@@ -34,6 +35,9 @@
         'DELETE /api/registry/{}/v2/gpg-keys/{}/{}'                                                       = 'private-registry/providers/gpg-keys'
         'GET /api/registry/{}/v2/gpg-keys/{}/{}'                                                          = 'private-registry/providers/gpg-keys'
         'PATCH /api/registry/{}/v2/gpg-keys/{}/{}'                                                        = 'private-registry/providers/gpg-keys'
+        'GET /api/registry/v1/modules/{}/{}/{}'                                                           = 'registry/api-docs'
+        'GET /api/registry/v1/modules/{}/{}/{}/{}'                                                        = 'registry/api-docs'
+        'GET /api/registry/v1/modules/{}/{}/{}/{}/download'                                               = 'registry/api-docs'
         'GET /member-roles/organizations/{}'                                                              = 'group-member-roles'
         'GET /member-roles/projects/{}'                                                                   = 'group-member-roles'
         'GET /member-roles/workspaces/{}'                                                                 = 'group-member-roles'
@@ -239,6 +243,7 @@
         'PATCH /organizations/{}/workspaces/{}' = @{ keys = @('data'); data = 'object'; attributes = @('agent-pool-id', 'allow-destroy-plan', 'assessments-enabled', 'auto-apply', 'auto-apply-run-trigger', 'auto-destroy-activity-duration', 'auto-destroy-at', 'description', 'execution-mode', 'file-triggers-enabled', 'global-remote-state', 'name', 'operations', 'project-remote-state', 'queue-all-runs', 'setting-overwrites', 'speculative-enabled', 'terraform-version', 'trigger-patterns', 'trigger-prefixes', 'vcs-repo', 'working-directory'); relationships = @('project', 'tag-bindings') }
         # The specification has one body for each key management service.
         'POST /organizations/{}/oidc-configurations' = @{ keys = @('data'); data = 'object'; attributes = @('address', 'auth-path', 'client-id', 'encoded-cacert', 'namespace', 'project-number', 'role', 'role-arn', 'service-account-email', 'subscription-id', 'tenant-id', 'workload-provider-name') }
+        'PATCH /oidc-configurations/{}' = @{ keys = @('data'); data = 'object'; attributes = @('address', 'auth-path', 'client-id', 'encoded-cacert', 'namespace', 'project-number', 'role', 'role-arn', 'service-account-email', 'subscription-id', 'tenant-id', 'workload-provider-name') }
         # The service also takes the name of a tag in place of its ID, as the documentation says.
         'DELETE /workspaces/{}/relationships/tags' = @{ keys = @('data'); data = 'array'; attributes = @('name') }
         # The documentation and go-tfe send the ID of the key as the attribute 'id' of a workspace.

@@ -1,12 +1,12 @@
 # HCP Terraform API coverage
 
-Measured on 1 January 2027, with 487 exported functions.
+Measured on 1 January 2027, with 502 exported functions.
 
 | | Count |
 | --- | ---: |
 | Endpoints in HashiCorp's [API documentation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs) | 500 |
-| Called by the module | 432 (86%) |
-| Not called | 68 |
+| Called by the module | 434 (87%) |
+| Not called | 66 |
 
 Every function ran with generated arguments against a stand-in for the server, and its requests were compared with the documentation. Earlier versions of this page said about 98%. That number did not come from the requests that the functions send.
 
@@ -31,8 +31,8 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 | `Update-TfcNoCodeModuleVariableOptions` | `Update-TfcNoCodeModule` |
 | `Publish-TfcRegistryModuleVersion` | `Invoke-TfcRegistryModuleVersionUpload` with the upload link of the new version |
 | `Publish-TfcProviderVersion` | `Invoke-TfcRegistryProviderPlatformUpload` with the upload link of the new platform |
-| `Get-TfcRegistryModuleVersionDetails`, `Get-TfcRegistryModuleDependencies` | `/api/registry/v1/modules/{}/{}/{}/{}`, which no function calls yet |
-| `Get-TfcRegistryModuleDownloadUrl` | `/api/registry/v1/modules/{}/{}/{}/{}/download`, which no function calls yet |
+| `Get-TfcRegistryModuleDependencies` | `Get-TfcRegistryModuleVersionDetails`, which is back and works now |
+| `Get-TfcRegistryModuleDownloadUrl` | `Save-TfcRegistryModuleVersion` |
 | `Get-TfcStackDeploymentDetails` | `Get-TfcStackDeploymentRunDetails` |
 | `Get-TfcStackDeploymentLog` | `Get-TfcStackDeploymentStepDetails` and `Get-TfcStackDeploymentStepArtifact` |
 | `Get-TfcStackOutput`, `Get-TfcStackResource` | `Get-TfcStackStateDescription` |
@@ -46,7 +46,7 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 
 ## Endpoints that no function calls
 
-The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 68 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
+The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 66 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
 
 Nine of them are only in the documentation, HCP Terraform answers 404 (checked on 2027-01-01):
 
@@ -77,8 +77,7 @@ The six endpoints on the page `private-registry/modules` are old paths, which th
 | `stacks/states` | 3 of 4 | `GET /stack_states/{}` |
 | `state-versions` | 5 of 8 | `POST /state-versions/{}/actions/soft_delete_backing_data`<br>`POST /state-versions/{}/actions/restore_backing_data`<br>`POST /state-versions/{}/actions/permanently_delete_backing_data` |
 | `tasks/task-configs` | 2 of 3 | `POST /organization/{}/task-configs` |
-| `team-tokens` | 4 of 6 | `POST /teams/{}/authentication-tokens`<br>`DELETE /organizations/{}/team-tokens` |
 | `variables` | 0 of 4 | `POST /vars`<br>`GET /vars`<br>`PATCH /vars/{}`<br>`DELETE /vars/{}` |
 | `workspaces` | 24 of 28 | `POST /organizations/{}/workspaces/{}/actions/safe-delete`<br>`GET /workspaces/{}/relationships/data-retention-policy`<br>`POST /workspaces/{}/relationships/data-retention-policy`<br>`DELETE /workspaces/{}/relationships/data-retention-policy` |
 
-All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `cost-estimates`, `feature-sets`, `github-app-installations`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `hold-your-own-key/oidc-configurations/aws`, `invoices`, `ip-ranges`, `metrics-service-tokens`, `no-code-provisioning`, `notification-configurations/project`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-clients`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `policy-sets`, `pre-written-policies/catalog`, `pre-written-policies/download`, `pre-written-policies/filter-options`, `pre-written-policies/policy`, `private-registry/modules/tests`, `private-registry/modules/versions`, `private-registry/providers/gpg-keys`, `private-registry/providers`, `private-registry/providers/version-tags`, `private-registry/providers/versions-platforms`, `private-registry/stack-components`, `private-registry/stack-components/versions`, `project-team-access`, `projects`, `provider-sets`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `scim/configuration`, `scim/tokens`, `ssh-keys`, `stacks/configurations`, `stacks/deployments`, `stacks`, `stacks/policy-evaluation`, `state-version-outputs`, `subscriptions`, `tasks/task-stages-and-results`, `tasks/tasks`, `team-access`, `team-members`, `teams`, `terraform-actions`, `tf-policy-evaluations`, `user-tokens`, `users`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.
+All endpoints of these pages are called: `account`, `agent-tokens`, `agents`, `audit-trails-tokens`, `audit-trails`, `cidr-range-lists`, `comments`, `cost-estimates`, `feature-sets`, `github-app-installations`, `group-member-roles`, `hold-your-own-key/configurations`, `hold-your-own-key/encrypted-data-keys`, `hold-your-own-key/key-versions`, `hold-your-own-key/oidc-configurations/aws`, `invoices`, `ip-ranges`, `metrics-service-tokens`, `no-code-provisioning`, `notification-configurations/project`, `notification-configurations/team`, `notification-configurations/workspace`, `oauth-clients`, `oauth-tokens`, `organization-memberships`, `plan-exports`, `policies`, `policy-checks`, `policy-evaluations`, `policy-set-params`, `policy-sets`, `pre-written-policies/catalog`, `pre-written-policies/download`, `pre-written-policies/filter-options`, `pre-written-policies/policy`, `private-registry/modules/tests`, `private-registry/modules/versions`, `private-registry/providers/gpg-keys`, `private-registry/providers`, `private-registry/providers/version-tags`, `private-registry/providers/versions-platforms`, `private-registry/stack-components`, `private-registry/stack-components/versions`, `project-team-access`, `projects`, `provider-sets`, `queries`, `reserved-tag-keys`, `run-triggers`, `run`, `scim/configuration`, `scim/tokens`, `ssh-keys`, `stacks/configurations`, `stacks/deployments`, `stacks`, `stacks/policy-evaluation`, `state-version-outputs`, `subscriptions`, `tasks/task-stages-and-results`, `tasks/tasks`, `team-access`, `team-members`, `team-tokens`, `teams`, `terraform-actions`, `tf-policy-evaluations`, `user-tokens`, `users`, `variable-sets`, `vcs-events`, `workspace-resources`, `workspace-variables`.

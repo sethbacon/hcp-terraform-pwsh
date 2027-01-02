@@ -41,6 +41,8 @@
     Where runs of the Stacks take place by default: remote or agent
 .PARAMETER StacksDefaultAgentPoolId
     The ID of the agent pool for the default execution mode agent of the Stacks
+.PARAMETER RecoverableItemsEnabled
+    Whether deleted workspaces and Stacks are kept for a while, so that they can be restored (beta)
 .EXAMPLE
     Update-TfcOrganization -Organization "my-org" -Email "newemail@example.com"
 .EXAMPLE
@@ -110,7 +112,10 @@ function Update-TfcOrganization {
         [string]$StacksDefaultExecutionMode,
 
         [Parameter(Mandatory = $false)]
-        [string]$StacksDefaultAgentPoolId
+        [string]$StacksDefaultAgentPoolId,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$RecoverableItemsEnabled
     )
 
     $attributes = ConvertTo-OrganizationAttribute -Parameters $PSBoundParameters

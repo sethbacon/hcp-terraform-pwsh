@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **487 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **502 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -111,7 +111,7 @@ Get-TfcOrganization
 
 ## Available Functions
 
-**487 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**502 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 Every function that changes something in HCP Terraform has `-WhatIf`, which shows what it would do and sends no change, and `-Confirm`, which asks first. Functions that can do more harm, such as `Remove-TfcWorkspace`, ask without it: add `-Confirm:$false` in a script.
 
@@ -123,9 +123,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcAccount`, `Get-TfcCurrentUser`, `Update-TfcAccount`, `Update-TfcAccountPassword`, `Get-TfcAdminUser`, `Suspend-TfcUser`, `Resume-TfcUser`, `Grant-TfcAdminPrivilege`, `Revoke-TfcAdminPrivilege`, `Disable-TfcUserTwoFactor`, `New-TfcUserImpersonation`, `Stop-TfcUserImpersonation`, `Get-TfcUserToken`, `New-TfcUserToken`, `Remove-TfcUserToken`, `Remove-TfcUser`, `Get-TfcUserMembership`, `Get-TfcSubscription`, `Get-TfcIPRange`, `Get-TfcUser`
 
-### Organizations (26)
+### Organizations (32)
 
-`Get-TfcOrganization`, `New-TfcOrganization`, `Update-TfcOrganization`, `Remove-TfcOrganization`, `Get-TfcOrganizationEntitlements`, `Get-TfcOrganizationMembership`, `Get-TfcOrganizationMembershipDetails`, `Invoke-TfcOrganizationMembershipInvite`, `Remove-TfcOrganizationMembership`, `New-TfcOrganizationToken`, `Remove-TfcOrganizationToken`, `Get-TfcOrganizationTag`, `Remove-TfcOrganizationTag`, `Add-TfcOrganizationTagRelationship`, `Remove-TfcOrganizationTagRelationship`, `Add-TfcTagWorkspace`, `Get-TfcOrganizationTeamToken`, `Get-TfcOrganizationModuleProducer`, `Get-TfcReservedTagKey`, `New-TfcReservedTagKey`, `Remove-TfcReservedTagKey`, `Update-TfcReservedTagKey`, `Get-TfcOrganizationToken`, `Get-TfcMetricsToken`, `New-TfcMetricsToken`, `Remove-TfcMetricsToken`
+`Get-TfcOrganization`, `New-TfcOrganization`, `Update-TfcOrganization`, `Remove-TfcOrganization`, `Get-TfcOrganizationEntitlements`, `Get-TfcOrganizationMembership`, `Get-TfcOrganizationMembershipDetails`, `Invoke-TfcOrganizationMembershipInvite`, `Remove-TfcOrganizationMembership`, `New-TfcOrganizationToken`, `Remove-TfcOrganizationToken`, `Get-TfcOrganizationTag`, `Remove-TfcOrganizationTag`, `Add-TfcOrganizationTagRelationship`, `Remove-TfcOrganizationTagRelationship`, `Add-TfcTagWorkspace`, `Get-TfcOrganizationTeamToken`, `Remove-TfcOrganizationTeamToken`, `Get-TfcOrganizationModuleProducer`, `Get-TfcReservedTagKey`, `New-TfcReservedTagKey`, `Remove-TfcReservedTagKey`, `Update-TfcReservedTagKey`, `Get-TfcOrganizationToken`, `Get-TfcMetricsToken`, `New-TfcMetricsToken`, `Remove-TfcMetricsToken`, `Get-TfcTokenTtlPolicy`, `Set-TfcTokenTtlPolicy`, `Get-TfcRecoverableItem`, `Restore-TfcRecoverableItem`, `Remove-TfcRecoverableItem`
 
 ### Workspaces (25)
 
@@ -167,13 +167,13 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcSCIMConfiguration`, `New-TfcSCIMConfiguration`, `Enable-TfcSCIMConfiguration`, `Disable-TfcSCIMConfiguration`, `Remove-TfcSCIMConfiguration`, `Get-TfcSCIMToken`, `New-TfcSCIMToken`
 
-### Policy Management (51)
+### Policy Management (52)
 
-`Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`, `Add-TfcPolicySetWorkspaceExclusion`, `Remove-TfcPolicySetWorkspaceExclusion`, `Add-TfcPolicySetProjectExclusion`, `Remove-TfcPolicySetProjectExclusion`, `Set-TfcPolicySetStack`, `Remove-TfcPolicySetStack`, `Add-TfcPolicySetStackExclusion`, `Remove-TfcPolicySetStackExclusion`, `Add-TfcPolicySetTagSelector`, `Remove-TfcPolicySetTagSelector`, `New-TfcPolicySetVersion`, `Invoke-TfcPolicySetVersionUpload`, `Get-TfcPolicySetVersion`, `Get-TfcTerraformPolicyEvaluation`, `Get-TfcTerraformPolicyEvaluationDetails`, `Set-TfcTerraformPolicyOverride`, `Get-TfcTerraformPolicySetOutcome`, `Get-TfcTerraformPolicySetOutcomeDetails`, `Get-TfcPrewrittenPolicy`, `Get-TfcPrewrittenPolicyFilterOption`, `Get-TfcPrewrittenPolicyDetails`, `Save-TfcPrewrittenPolicy`, `Get-TfcPolicyCheckOutput`
+`Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`, `Add-TfcPolicySetWorkspaceExclusion`, `Remove-TfcPolicySetWorkspaceExclusion`, `Add-TfcPolicySetProjectExclusion`, `Remove-TfcPolicySetProjectExclusion`, `Set-TfcPolicySetStack`, `Remove-TfcPolicySetStack`, `Add-TfcPolicySetStackExclusion`, `Remove-TfcPolicySetStackExclusion`, `Add-TfcPolicySetTagSelector`, `Remove-TfcPolicySetTagSelector`, `New-TfcPolicySetVersion`, `Invoke-TfcPolicySetVersionUpload`, `Get-TfcPolicySetVersion`, `Get-TfcTerraformPolicyEvaluation`, `Get-TfcTerraformPolicyEvaluationDetails`, `Set-TfcTerraformPolicyOverride`, `Get-TfcTerraformPolicySetOutcome`, `Get-TfcTerraformPolicySetOutcomeDetails`, `Get-TfcPrewrittenPolicy`, `Get-TfcPrewrittenPolicyFilterOption`, `Get-TfcPrewrittenPolicyDetails`, `Save-TfcPrewrittenPolicy`, `Get-TfcPolicyCheckOutput`, `Update-TfcPolicySetPrewrittenPolicy`
 
-### Registry Modules (10)
+### Registry Modules (13)
 
-`Get-TfcRegistryModule`, `New-TfcRegistryModule`, `Update-TfcRegistryModule`, `Remove-TfcRegistryModule`, `Find-TfcRegistryModule`, `Get-TfcRegistryModuleVersion`, `New-TfcRegistryModuleVersion`, `Remove-TfcRegistryModuleVersion`, `Invoke-TfcRegistryModuleVersionUpload`, `Update-TfcRegistryModuleVersion`
+`Get-TfcRegistryModule`, `New-TfcRegistryModule`, `Update-TfcRegistryModule`, `Remove-TfcRegistryModule`, `Find-TfcRegistryModule`, `Get-TfcRegistryModuleVersion`, `New-TfcRegistryModuleVersion`, `Remove-TfcRegistryModuleVersion`, `Invoke-TfcRegistryModuleVersionUpload`, `Update-TfcRegistryModuleVersion`, `Get-TfcRegistryModuleVersionDetails`, `Save-TfcRegistryModuleVersion`, `Test-TfcRegistryModuleName`
 
 ### Registry Providers (14)
 
@@ -187,9 +187,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcRegistryModuleTagBinding`, `Set-TfcRegistryModuleTagBinding`, `Get-TfcRegistryModuleVersionTagBinding`, `Set-TfcRegistryModuleVersionTagBinding`, `Get-TfcRegistryProviderTagBinding`, `Set-TfcRegistryProviderTagBinding`, `Get-TfcRegistryProviderVersionTagBinding`, `Set-TfcRegistryProviderVersionTagBinding`, `Add-TfcRegistryTagBinding`, `Get-TfcRegistryTagBindingStatus`, `Get-TfcRegistryComponentTagBinding`, `Set-TfcRegistryComponentTagBinding`, `Get-TfcRegistryComponentVersionTagBinding`, `Set-TfcRegistryComponentVersionTagBinding`
 
-### Registry Module Tests (11)
+### Registry Module Tests (12)
 
-`Get-TfcRegistryModuleTestRun`, `Get-TfcRegistryModuleTestRunDetails`, `New-TfcRegistryModuleTestRun`, `Stop-TfcRegistryModuleTestRun`, `Stop-TfcRegistryModuleTestRunForce`, `New-TfcRegistryModuleTestConfigVersion`, `Invoke-TfcRegistryModuleTestConfigUpload`, `Get-TfcRegistryModuleTestVariable`, `New-TfcRegistryModuleTestVariable`, `Update-TfcRegistryModuleTestVariable`, `Remove-TfcRegistryModuleTestVariable`
+`Get-TfcRegistryModuleTestRun`, `Get-TfcRegistryModuleTestRunDetails`, `New-TfcRegistryModuleTestRun`, `Stop-TfcRegistryModuleTestRun`, `Stop-TfcRegistryModuleTestRunForce`, `New-TfcRegistryModuleTestConfigVersion`, `Invoke-TfcRegistryModuleTestConfigUpload`, `Get-TfcRegistryModuleTestVariable`, `New-TfcRegistryModuleTestVariable`, `Update-TfcRegistryModuleTestVariable`, `Remove-TfcRegistryModuleTestVariable`, `Get-TfcRegistryModuleTestRunCleanup`
 
 ### Run Tasks (21)
 
@@ -231,9 +231,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 **Approvals & drift:** `Get-TfcStackApproval`, `Get-TfcDriftDetection`, `Get-TfcDriftStatus`, `Enable-TfcDriftDetection`, `Disable-TfcDriftDetection`
 
-### HYOK (Hold Your Own Key) (14)
+### HYOK (Hold Your Own Key) (18)
 
-`Get-TfcHYOKConfiguration`, `Get-TfcHYOKConfigurationDetails`, `New-TfcHYOKConfiguration`, `Remove-TfcHYOKConfiguration`, `Test-TfcHYOKConfiguration`, `Test-TfcHYOKConfigurationNew`, `Get-TfcHYOKKeyVersion`, `Get-TfcHYOKKeyVersionDetails`, `Get-TfcHYOKKeyVersionRefresh`, `Revoke-TfcHYOKKeyVersion`, `Get-TfcHYOKEncryptedDataKey`, `New-TfcOIDCConfiguration`, `Get-TfcOIDCConfiguration`, `Remove-TfcOIDCConfiguration`
+`Get-TfcHYOKConfiguration`, `Get-TfcHYOKConfigurationDetails`, `New-TfcHYOKConfiguration`, `Remove-TfcHYOKConfiguration`, `Test-TfcHYOKConfiguration`, `Test-TfcHYOKConfigurationNew`, `Get-TfcHYOKKeyVersion`, `Get-TfcHYOKKeyVersionDetails`, `Get-TfcHYOKKeyVersionRefresh`, `Revoke-TfcHYOKKeyVersion`, `Get-TfcHYOKEncryptedDataKey`, `New-TfcOIDCConfiguration`, `Get-TfcOIDCConfiguration`, `Remove-TfcOIDCConfiguration`, `Update-TfcHYOKConfiguration`, `Revoke-TfcHYOKConfiguration`, `Remove-TfcHYOKKeyVersion`, `Update-TfcOIDCConfiguration`
 
 ### Assessments & Drift Detection (5)
 

@@ -71,6 +71,7 @@ Describe 'Requests' {
         @{ name = 'Update-TfcTeam'; arguments = @{ TeamId = 'team-1' } }
         @{ name = 'Update-TfcStack'; arguments = @{ StackId = 'st-1' } }
         @{ name = 'Update-TfcToolVersion'; arguments = @{ Tool = 'opa'; ToolVersionId = 'tool-1' } }
+        @{ name = 'Update-TfcHYOKConfiguration'; arguments = @{ ConfigurationId = 'hyokc-1' } }
     ) {
         { & $name @arguments -Confirm:$false -ErrorAction Stop } | Should -Throw '*At least one*'
 
@@ -120,6 +121,7 @@ Describe 'Requests' {
             'Get-TfcSubscription'           = 'OrganizationName'
             'Get-TfcToolVersion'            = 'Tool ToolVersionId'
             'Get-TfcWorkspaceVariable'      = 'WorkspaceId'
+            'New-TfcTeamToken'              = 'TeamId ExpiredAt Description'
             'New-TfcRegistryModule'         = 'Organization VcsRepoIdentifier OAuthTokenId'
             'Remove-TfcTeamMember'          = 'TeamId OrganizationMembershipIds'
             'Remove-TfcWorkspaceVariable'   = 'WorkspaceId Key'
@@ -146,6 +148,21 @@ Describe 'Requests' {
         $null = Find-TfcWorkspace -ListOrganizations
 
         $sent.request | Should -Be 'GET /organizations (all pages)'
+    }
+
+    It 'Test-TfcRegistryModuleName returns <_>' -ForEach $true, $false {
+        $valid = $_
+        Mock Invoke-TfcApi -ModuleName TerraformCloud { $sent.Add("$Method $Uri"); [pscustomobject]@{ data = [pscustomobject]@{ attributes = [pscustomobject]@{ valid = $valid } } } }
+
+        Test-TfcRegistryModuleName -Organization 'my-org' -Name 'my vpc' -Provider 'aws' | Should -BeExactly $valid
+        $sent | Should -Be ' /organizations/my-org/registry-modules/validation?name=my%20vpc&provider=aws'
+    }
+
+    # PowerShell reads a number as a time span of that many ten-millionths of a second.
+    It 'Set-TfcTokenTtlPolicy refuses a number of days as a plain number' {
+        { Set-TfcTokenTtlPolicy -Organization 'my-org' -TokenType team -MaxTtl 90 } | Should -Throw '*New-TimeSpan -Days 90*'
+
+        $sent | Should -BeNullOrEmpty
     }
 
     It 'Get-TfcAdminUser takes an email address or a user name' {

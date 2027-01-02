@@ -45,6 +45,9 @@
         'DELETE /admin/user-tokens'                                                                       = 'enterprise: admin/user-tokens'
         'POST /admin/users/{}/actions/grant_site_auditor'                                                 = 'enterprise: admin/users'
         'POST /admin/users/{}/actions/revoke_site_auditor'                                                = 'enterprise: admin/users'
+        'GET /admin/data-retention-policy-settings'                                                       = 'enterprise: admin/settings'
+        'POST /admin/data-retention-policy-settings'                                                      = 'enterprise: admin/settings'
+        'DELETE /admin/data-retention-policy-settings'                                                    = 'enterprise: admin/settings'
         'GET /api/meta/ip-ranges'                                                                         = 'ip-ranges'
         'GET /api/registry/{}/v2/gpg-keys'                                                                = 'private-registry/providers/gpg-keys'
         'POST /api/registry/{}/v2/gpg-keys'                                                               = 'private-registry/providers/gpg-keys'
@@ -216,6 +219,7 @@
         'PUT /admin/organizations/{}/registry-partnerships' = @{ keys = @('data'); data = 'object'; attributes = @('module-consumers', 'provider-consumers') }
         'POST /admin/runs/{}/actions/force-cancel' = @{ keys = @('comment') }
         'DELETE /admin/user-tokens' = @{ keys = @('data'); data = 'array' }
+        'POST /admin/data-retention-policy-settings' = @{ keys = @('data'); data = 'object'; attributes = @('configuration-versions-delete-after-n-days', 'configuration-versions-keep-latest-count', 'delete-configuration-versions', 'delete-run-data-and-logs', 'delete-state-versions', 'run-data-and-logs-delete-after-n-days', 'run-data-keep-latest-count', 'state-versions-delete-after-n-days', 'state-versions-keep-latest-count') }
         'POST /admin/opa-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'PATCH /admin/opa-versions/{}' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'POST /admin/sentinel-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }

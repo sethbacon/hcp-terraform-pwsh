@@ -159,6 +159,23 @@ Describe 'Requests' {
         $sent | Should -Be ' /organizations/my-org/registry-modules/validation?name=my%20vpc&provider=aws'
     }
 
+    It 'Set-TfcDataRetentionPolicy refuses <why>' -ForEach @(
+        @{ why = 'a policy that says nothing'; arguments = @{ WorkspaceId = 'ws-1' }; message = '*Say what to delete*' }
+        @{ why = 'to keep and delete data at once'; arguments = @{ WorkspaceId = 'ws-1'; KeepAll = $true; RunsToKeep = 5 }; message = '*-KeepAll alone*' }
+        @{ why = 'to keep all data of all organizations'; arguments = @{ SiteWide = $true; KeepAll = $true }; message = '*Remove-TfcDataRetentionPolicy -SiteWide*' }
+        @{ why = 'zero days'; arguments = @{ WorkspaceId = 'ws-1'; StateVersionDays = 0 }; message = '*StateVersionDays*' }
+    ) {
+        { Set-TfcDataRetentionPolicy @arguments -Confirm:$false } | Should -Throw $message
+
+        $sent | Should -BeNullOrEmpty
+    }
+
+    It '<_> does not take -SiteWide:$false for all organizations' -ForEach 'Get-TfcDataRetentionPolicy', 'Remove-TfcDataRetentionPolicy' {
+        { & $_ -SiteWide:$false } | Should -Throw '*Give -WorkspaceId*'
+
+        $sent | Should -BeNullOrEmpty
+    }
+
     # PowerShell reads a number as a time span of that many ten-millionths of a second.
     It 'Set-TfcTokenTtlPolicy refuses a number of days as a plain number' {
         { Set-TfcTokenTtlPolicy -Organization 'my-org' -TokenType team -MaxTtl 90 } | Should -Throw '*New-TimeSpan -Days 90*'

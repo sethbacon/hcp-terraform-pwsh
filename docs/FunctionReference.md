@@ -10057,7 +10057,7 @@ as it is. Only for site administrators of Terraform Enterprise.
 - **Tool** (string): The tool: terraform, opa, sentinel, or tfpolicy for the Terraform policy plugin
 - **ToolVersionId** (string): The ID of the version (format: tool-xxxxx)
 - **Version** (string): The new version number
-- **Archs** (hashtable[]): A hashtable for each build, with url (the download address), sha (the SHA-256 checksum), os and arch. Without os and arch it is linux and amd64
+- **Archs** (hashtable[]): A hashtable for each build, with url (the download address), sha (the SHA-256 checksum), os and arch. Without os and arch it is linux and amd64. These take the place of all builds so far, so name the ones to keep too
 - **Official** (bool): Whether this is an official release. An official version cannot be removed
 - **Enabled** (bool): Whether workspaces and policy sets may use the version
 - **Beta** (bool): Whether this is a beta version

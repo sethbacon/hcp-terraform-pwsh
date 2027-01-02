@@ -7,6 +7,8 @@
     The name of the repository
 .PARAMETER Path
     The file
+.PARAMETER Command
+    The command that asks the repository
 .EXAMPLE
     Start-UpdateCheck -Repository PSGallery -Path ./newest-version.txt
 #>
@@ -17,14 +19,17 @@ function Start-UpdateCheck {
         [string]$Repository,
 
         [Parameter(Mandatory = $true)]
-        [string]$Path
+        [string]$Path,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Command = 'Find-PSResource'
     )
 
     $check = [powershell]::Create([initialsessionstate]::CreateDefault2())
     [void]$check.AddScript({
-            param($Repository, $Path)
-            $newest = Find-PSResource -Name TerraformCloud -Type Module -Repository $Repository -ErrorAction Stop
+            param($Repository, $Path, $Command)
+            $newest = & $Command -Name TerraformCloud -Type Module -Repository $Repository -ErrorAction Stop
             if ($newest) { [System.IO.File]::WriteAllText($Path, "$(@($newest)[0].Version)") }
-        }).AddArgument($Repository).AddArgument($Path)
+        }).AddArgument($Repository).AddArgument($Path).AddArgument($Command)
     [void]$check.BeginInvoke()
 }

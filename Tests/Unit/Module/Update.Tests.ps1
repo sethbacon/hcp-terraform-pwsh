@@ -148,6 +148,30 @@ Describe 'The notice about a new version' {
         { Show-Notice } | Should -Not -Throw
     }
 
+    It 'works in a home folder that does not have the folder yet' -Skip:(-not $IsLinux) {
+        $before = $env:XDG_DATA_HOME
+        try {
+            $env:XDG_DATA_HOME = Join-Path $TestDrive 'new' 'data'
+            InModuleScope TerraformCloud { Show-UpdateNotice }
+        } finally { if ($before) { $env:XDG_DATA_HOME = $before } else { Remove-Item env:XDG_DATA_HOME } }
+
+        Should -Invoke Start-UpdateCheck -ModuleName TerraformCloud -Times 1 -Exactly -ParameterFilter { $Path -eq (Join-Path $TestDrive 'new' 'data' 'TerraformCloud' 'newest-version.txt') }
+        Join-Path $TestDrive 'new' 'data' 'TerraformCloud' 'newest-version.txt' | Should -Exist
+    }
+
+    It 'the module loads without an error when there is no home folder' -Skip:$IsWindows {
+        $before = $env:HOME, $env:XDG_DATA_HOME
+        try {
+            $env:HOME = Join-Path $TestDrive 'missing'
+            Remove-Item env:XDG_DATA_HOME -ErrorAction SilentlyContinue
+            $answer = & (Get-Process -Id $PID).Path -NoProfile -NonInteractive -Command "Import-Module '$((Resolve-Path $output).Path)/TerraformCloud.psd1'" 2>&1 | Out-String
+        } finally {
+            $env:HOME = $before[0]
+            if ($before[1]) { $env:XDG_DATA_HOME = $before[1] }
+        }
+        $answer | Should -BeNullOrEmpty
+    }
+
     It 'is the last step when the module loads' {
         (Get-Content (Join-Path $output 'TerraformCloud.psm1') | Where-Object { $_ })[-1] | Should -Be 'Show-UpdateNotice'
     }
@@ -192,19 +216,72 @@ Describe 'The parts of the notice' {
     }
 
     It 'the check writes the newest version in the background' {
-        # A stand-in for the module that has Find-PSResource
-        New-Item (Join-Path $TestDrive 'modules' 'StandIn') -ItemType Directory -Force | Out-Null
-        Set-Content (Join-Path $TestDrive 'modules' 'StandIn' 'StandIn.psm1') 'function Find-PSResource { param($Name, $Type, $Repository) [System.Threading.Thread]::Sleep(500); if ($Repository -eq "Company" -and $Name -eq "TerraformCloud") { [pscustomobject]@{ Version = "2.1.0" } } }'
+        $standIn = Join-Path $TestDrive 'stand-in.ps1'
+        Set-Content $standIn 'param($Name, $Type, $Repository) [System.Threading.Thread]::Sleep(500); if ($Repository -eq "Company" -and $Name -eq "TerraformCloud") { [pscustomobject]@{ Version = "2.1.0" } }'
         $target = Join-Path $TestDrive 'newest.txt'
         Set-Content $target '' -NoNewline
-        $before = $env:PSModulePath
-        try {
-            $env:PSModulePath = Join-Path $TestDrive 'modules'
-            InModuleScope TerraformCloud -Parameters @{ target = $target } { param($target) Start-UpdateCheck -Repository Company -Path $target } | Should -BeNullOrEmpty
-            [System.IO.File]::ReadAllText($target) | Should -BeNullOrEmpty -Because 'it does not wait for the answer'
-            for ($i = 0; $i -lt 100 -and -not [System.IO.File]::ReadAllText($target); $i++) { Start-Sleep -Milliseconds 100 }
-        } finally { $env:PSModulePath = $before }
+
+        InModuleScope TerraformCloud -Parameters @{ target = $target; standIn = $standIn } { param($target, $standIn) Start-UpdateCheck -Repository Company -Path $target -Command $standIn } | Should -BeNullOrEmpty
+        [System.IO.File]::ReadAllText($target) | Should -BeNullOrEmpty -Because 'it does not wait for the answer'
+        for ($i = 0; $i -lt 100 -and -not [System.IO.File]::ReadAllText($target); $i++) { Start-Sleep -Milliseconds 100 }
         [System.IO.File]::ReadAllText($target) | Should -Be '2.1.0'
         Get-Job | Should -BeNullOrEmpty
+    }
+}
+
+# A PowerShell with a home folder of its own installs the module from a folder with packages and updates it. Windows does not
+# let a test choose the home folder, so it only runs there in GitHub Actions, where the computer is thrown away.
+Describe 'With a real repository' -Skip:($IsWindows -and -not $env:GITHUB_ACTIONS) {
+    BeforeAll {
+        $child = Join-Path $TestDrive 'child.ps1'
+        Set-Content $child @'
+param($Source, $Folder)
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+$repository = New-Item (Join-Path $Folder 'repository') -ItemType Directory
+Register-PSResourceRepository -Name TfcTest -Uri $repository.FullName
+foreach ($version in '90.0.0', '91.0.0') {
+    $package = New-Item (Join-Path $Folder $version 'TerraformCloud') -ItemType Directory
+    Copy-Item (Join-Path $Source '*') $package -Recurse
+    $manifest = Join-Path $package 'TerraformCloud.psd1'
+    (Get-Content $manifest -Raw) -replace "ModuleVersion = '[^']+'", "ModuleVersion = '$version'" | Set-Content $manifest
+    Publish-PSResource -Path $package -Repository TfcTest
+}
+Install-PSResource TerraformCloud -Version 90.0.0 -Repository TfcTest -TrustRepository
+Import-Module TerraformCloud -RequiredVersion 90.0.0
+$file = Join-Path $Folder 'newest.txt'
+[System.IO.File]::WriteAllText($file, '')
+& (Get-Module TerraformCloud) { Start-UpdateCheck -Repository TfcTest -Path $args[0] } $file
+for ($i = 0; $i -lt 200 -and -not [System.IO.File]::ReadAllText($file); $i++) { Start-Sleep -Milliseconds 100 }
+$refused = try { Update-TfcModule -Confirm:$false 3>$null; 'no error' } catch { "$_" }
+$between = @((Get-Module TerraformCloud -ListAvailable).Version | ForEach-Object { "$_" })
+$result = Update-TfcModule -Force -Confirm:$false 3>$null
+@{ powershell = "$($PSVersionTable.PSVersion)"; check = [System.IO.File]::ReadAllText($file); refused = $refused; between = $between; installed = $result.Installed
+    versions = @((Get-Module TerraformCloud -ListAvailable).Version | Sort-Object | ForEach-Object { "$_" }) } | ConvertTo-Json -Compress
+'@
+        $names = 'HOME', 'XDG_DATA_HOME', 'XDG_CONFIG_HOME', 'XDG_CACHE_HOME', 'PSModulePath'
+        $before = $names | ForEach-Object { [System.Environment]::GetEnvironmentVariable($_) }
+        $home2 = New-Item (Join-Path $TestDrive 'home') -ItemType Directory
+        try {
+            if (-not $IsWindows) { $env:HOME = $home2.FullName }
+            New-Item (Join-Path $home2 '.config') -ItemType Directory | Out-Null # without it, NuGet writes into the current folder
+            $names | Select-Object -Skip 1 | ForEach-Object { Remove-Item "env:$_" -ErrorAction SilentlyContinue }
+            $answer = & (Get-Process -Id $PID).Path -NoProfile -NonInteractive -File $child (Resolve-Path $output).Path $TestDrive 2>&1 | Out-String
+        } finally {
+            for ($i = 0; $i -lt $names.Count; $i++) { if ($before[$i]) { Set-Item "env:$($names[$i])" $before[$i] } }
+        }
+        $script:result = try { $answer.Trim().Split("`n")[-1] | ConvertFrom-Json -ErrorAction Stop } catch { throw "The other PowerShell failed: $answer" }
+    }
+
+    It 'the check finds the newest version' { $result.check | Should -Be '91.0.0' }
+
+    It 'a new major version is not installed without -Force' {
+        $result.refused | Should -BeLike '*91.0.0 is a new major version*'
+        $result.between | Should -Be '90.0.0'
+    }
+
+    It 'the update installs it next to the old one' {
+        $result.installed | Should -BeTrue
+        $result.versions | Should -Be '90.0.0', '91.0.0'
     }
 }

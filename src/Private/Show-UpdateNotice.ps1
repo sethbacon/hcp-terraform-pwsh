@@ -7,7 +7,7 @@
     Nothing happens when nobody can read it, when TFC_UPDATE_CHECK is false, or when the module was not installed from a
     repository. A problem never stops the module from loading.
 .PARAMETER Folder
-    The folder of the file
+    The folder of the file, which is in the application data of the user by default
 .EXAMPLE
     Show-UpdateNotice
 #>
@@ -15,7 +15,7 @@ function Show-UpdateNotice {
     [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '', Justification = 'The notice is for a person and must not become a result.')]
     param(
         [Parameter(Mandatory = $false)]
-        [string]$Folder = (Join-Path ([System.Environment]::GetFolderPath('LocalApplicationData')) 'TerraformCloud')
+        [string]$Folder
     )
 
     try {
@@ -23,6 +23,8 @@ function Show-UpdateNotice {
         $installation = Get-ModuleInstallation
         if (-not $installation) { return }
 
+        # DoNotVerify: otherwise the path is empty when the folder does not exist, for example in a new home folder.
+        if (-not $Folder) { $Folder = Join-Path ([System.Environment]::GetFolderPath('LocalApplicationData', 'DoNotVerify')) 'TerraformCloud' }
         $file = Join-Path $Folder 'newest-version.txt'
         $known = [System.IO.File]::Exists($file)
         if ($known) {

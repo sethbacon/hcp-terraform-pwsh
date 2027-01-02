@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **463 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **476 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -111,7 +111,7 @@ Get-TfcOrganization
 
 ## Available Functions
 
-**463 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**476 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 Every function that changes something in HCP Terraform has `-WhatIf`, which shows what it would do and sends no change, and `-Confirm`, which asks first. Functions that can do more harm, such as `Remove-TfcWorkspace`, ask without it: add `-Confirm:$false` in a script.
 
@@ -143,9 +143,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcRun`, `Get-TfcRunDetails`, `Show-TfcRun`, `New-TfcRun`, `Confirm-TfcRun`, `Deny-TfcRun`, `Stop-TfcRun`, `Stop-TfcRunForce`, `Stop-TfcRunWithComment`, `Invoke-TfcRunForceExecute`, `Get-TfcRunEvent`, `Get-TfcRunPermission`, `Get-TfcRunTaskStage`, `Get-TfcOrganizationRun`, `Get-TfcRunTrigger`, `New-TfcRunTrigger`, `Remove-TfcRunTrigger`, `Show-TfcRunTrigger`
 
-### Plans & Applies (11)
+### Plans & Applies (12)
 
-`Get-TfcPlan`, `Get-TfcPlanJson`, `Get-TfcPlanLog`, `Get-TfcPlanExport`, `New-TfcPlanExport`, `Remove-TfcPlanExport`, `Save-TfcPlanExport`, `Get-TfcApply`, `Get-TfcApplyLog`, `Get-TfcApplyErroredState`, `Get-TfcPlanSanitized`
+`Get-TfcPlan`, `Get-TfcPlanJson`, `Get-TfcPlanLog`, `Get-TfcPlanExport`, `New-TfcPlanExport`, `Remove-TfcPlanExport`, `Save-TfcPlanExport`, `Get-TfcApply`, `Get-TfcApplyLog`, `Get-TfcApplyErroredState`, `Get-TfcPlanSanitized`, `Get-TfcPlanJsonSchema`
 
 ### Terraform Actions (6)
 
@@ -167,9 +167,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcSCIMConfiguration`, `New-TfcSCIMConfiguration`, `Enable-TfcSCIMConfiguration`, `Disable-TfcSCIMConfiguration`, `Remove-TfcSCIMConfiguration`, `Get-TfcSCIMToken`, `New-TfcSCIMToken`
 
-### Policy Management (50)
+### Policy Management (51)
 
-`Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`, `Add-TfcPolicySetWorkspaceExclusion`, `Remove-TfcPolicySetWorkspaceExclusion`, `Add-TfcPolicySetProjectExclusion`, `Remove-TfcPolicySetProjectExclusion`, `Set-TfcPolicySetStack`, `Remove-TfcPolicySetStack`, `Add-TfcPolicySetStackExclusion`, `Remove-TfcPolicySetStackExclusion`, `Add-TfcPolicySetTagSelector`, `Remove-TfcPolicySetTagSelector`, `New-TfcPolicySetVersion`, `Invoke-TfcPolicySetVersionUpload`, `Get-TfcPolicySetVersion`, `Get-TfcTerraformPolicyEvaluation`, `Get-TfcTerraformPolicyEvaluationDetails`, `Set-TfcTerraformPolicyOverride`, `Get-TfcTerraformPolicySetOutcome`, `Get-TfcTerraformPolicySetOutcomeDetails`, `Get-TfcPrewrittenPolicy`, `Get-TfcPrewrittenPolicyFilterOption`, `Get-TfcPrewrittenPolicyDetails`, `Save-TfcPrewrittenPolicy`
+`Get-TfcPolicy`, `New-TfcPolicy`, `Update-TfcPolicy`, `Remove-TfcPolicy`, `Get-TfcPolicyContent`, `Invoke-TfcPolicyUpload`, `Get-TfcPolicySet`, `Show-TfcPolicySet`, `New-TfcPolicySet`, `Update-TfcPolicySet`, `Remove-TfcPolicySet`, `Add-TfcPolicySetPolicy`, `Remove-TfcPolicySetPolicy`, `Get-TfcPolicySetParameter`, `New-TfcPolicySetParameter`, `Update-TfcPolicySetParameter`, `Remove-TfcPolicySetParameter`, `Set-TfcPolicySetWorkspace`, `Remove-TfcPolicySetWorkspace`, `Set-TfcPolicySetProject`, `Remove-TfcPolicySetProject`, `Get-TfcPolicyCheck`, `Set-TfcPolicyCheckOverride`, `Get-TfcPolicyEvaluationDetails`, `Get-TfcPolicyEvaluationTask`, `Get-TfcPolicyEvaluationTaskDetails`, `Get-TfcPolicySetOutcome`, `Get-TfcPolicySetOutcomeDetails`, `Add-TfcPolicySetWorkspaceExclusion`, `Remove-TfcPolicySetWorkspaceExclusion`, `Add-TfcPolicySetProjectExclusion`, `Remove-TfcPolicySetProjectExclusion`, `Set-TfcPolicySetStack`, `Remove-TfcPolicySetStack`, `Add-TfcPolicySetStackExclusion`, `Remove-TfcPolicySetStackExclusion`, `Add-TfcPolicySetTagSelector`, `Remove-TfcPolicySetTagSelector`, `New-TfcPolicySetVersion`, `Invoke-TfcPolicySetVersionUpload`, `Get-TfcPolicySetVersion`, `Get-TfcTerraformPolicyEvaluation`, `Get-TfcTerraformPolicyEvaluationDetails`, `Set-TfcTerraformPolicyOverride`, `Get-TfcTerraformPolicySetOutcome`, `Get-TfcTerraformPolicySetOutcomeDetails`, `Get-TfcPrewrittenPolicy`, `Get-TfcPrewrittenPolicyFilterOption`, `Get-TfcPrewrittenPolicyDetails`, `Save-TfcPrewrittenPolicy`, `Get-TfcPolicyCheckOutput`
 
 ### Registry Modules (10)
 
@@ -211,7 +211,7 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcOAuthClient`, `Get-TfcOAuthClientDetails`, `New-TfcOAuthClient`, `Update-TfcOAuthClient`, `Remove-TfcOAuthClient`, `Get-TfcOAuthToken`, `Get-TfcOAuthTokenDetails`, `Update-TfcOAuthToken`, `Remove-TfcOAuthToken`, `Add-TfcOAuthClientProject`, `Remove-TfcOAuthClientProject`
 
-### Stacks & Deployments (41)
+### Stacks & Deployments (46)
 
 **Stacks core:** `Get-TfcStack`, `Get-TfcStackDetails`, `New-TfcStack`, `Update-TfcStack`, `Remove-TfcStack`
 
@@ -223,7 +223,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 **Deployment runs:** `Get-TfcStackDeploymentRun`, `Get-TfcStackDeploymentRunDetails`, `Approve-TfcStackDeploymentRunPlans`, `Stop-TfcStackDeploymentRun`
 
-**Deployment steps:** `Get-TfcStackDeploymentStep`, `Get-TfcStackDeploymentStepDetails`, `Get-TfcStackDeploymentStepDiagnostic`, `Get-TfcStackDeploymentStepArtifact`, `Invoke-TfcStackDeploymentStepAdvance`
+**Deployment steps:** `Get-TfcStackDeploymentStep`, `Get-TfcStackDeploymentStepDetails`, `Get-TfcStackDeploymentStepDiagnostic`, `Get-TfcStackDeploymentStepArtifact`, `Invoke-TfcStackDeploymentStepAdvance`, `Invoke-TfcStackDeploymentStepFail`, `Get-TfcStackDiagnosticDetails`
+
+**Outputs:** `Get-TfcStackPublishedOutput`, `Get-TfcStackOutputConsumer`, `Get-TfcStackOutputSummary`
 
 **States & policies:** `Get-TfcStackPolicyEvaluation`, `Get-TfcStackPolicySetOutcome`, `Get-TfcStackState`, `Get-TfcStackStateDetails`, `Get-TfcStackStateDescription`
 
@@ -245,9 +247,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcNoCodeModule`, `New-TfcNoCodeModule`, `Update-TfcNoCodeModule`, `Remove-TfcNoCodeModule`, `New-TfcNoCodeWorkspace`, `Get-TfcNoCodeWorkspaceUpgrade`, `Invoke-TfcNoCodeWorkspaceUpgrade`, `Confirm-TfcNoCodeWorkspaceUpgrade`
 
-### Provider Sets (5)
+### Provider Sets (11)
 
-`Get-TfcProviderSet`, `Get-TfcProviderSetDetails`, `New-TfcProviderSet`, `Update-TfcProviderSet`, `Remove-TfcProviderSet`
+`Get-TfcProviderSet`, `Get-TfcProviderSetDetails`, `New-TfcProviderSet`, `Update-TfcProviderSet`, `Remove-TfcProviderSet`, `Set-TfcProviderSetProject`, `Remove-TfcProviderSetProject`, `Get-TfcProjectProviderSet`, `Set-TfcProviderSetWorkspace`, `Remove-TfcProviderSetWorkspace`, `Get-TfcWorkspaceProviderSet`
 
 ### Cost Estimates (1)
 

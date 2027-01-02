@@ -1,6 +1,6 @@
 # HCP Terraform API coverage
 
-Measured on 1 January 2027, with 463 exported functions.
+Measured on 1 January 2027, with 476 exported functions.
 
 | | Count |
 | --- | ---: |

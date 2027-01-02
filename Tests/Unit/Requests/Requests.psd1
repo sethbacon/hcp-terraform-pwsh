@@ -383,6 +383,9 @@
     )
     'Get-TfcPlanJson' = @(
         @{ arguments = @{ PlanId = 'plan-1' }; request = 'GET /plans/plan-1/json-output' }
+        @{ arguments = @{ PlanId = 'plan-1'; Redacted = $true }; request = 'GET /plans/plan-1/json-output-redacted' }
+        @{ arguments = @{ RunId = 'run-1' }; request = 'GET /runs/run-1/plan/json-output' }
+        @{ arguments = @{ PlanId = 'plan-1' }; request = 'GET /plans/plan-1/json-output' }
         @{ arguments = @{ RunId = 'run-1' }; request = 'GET /runs/run-1/plan/json-output' }
     )
     'Get-TfcCurrentStateVersionOutput' = @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'GET /workspaces/ws-1/current-state-version-outputs' }
@@ -939,7 +942,11 @@
         @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/provider-sets' }
         @{ arguments = @{ Organization = 'my-org'; AllPages = $true }; request = 'GET /organizations/my-org/provider-sets (all pages)' }
     )
-    'Get-TfcProviderSetDetails' = @{ arguments = @{ ProviderSetId = 'provset-1' }; request = 'GET /provider-sets/provset-1' }
+    'Get-TfcProviderSetDetails' = @(
+        @{ arguments = @{ ProviderSetId = 'provset-1' }; request = 'GET /provider-sets/provset-1' }
+        @{ arguments = @{ ProviderSetId = 'provset-1' }; request = 'GET /provider-sets/provset-1' }
+        @{ arguments = @{ Organization = 'my-org'; Name = 'our aws' }; request = 'GET /organizations/my-org/provider-sets/our%20aws' }
+    )
     'New-TfcProviderSet' = @(
         @{
             arguments = @{ Organization = 'my-org'; Name = 'aws'; ProviderSource = 'registry.terraform.io/hashicorp/aws'; Configuration = 'provider "aws" {}'; Global = $true; Priority = $true; Description = 'd' }
@@ -1095,7 +1102,11 @@
     )
     'Get-TfcVariableSet' = @{ arguments = @{ Organization = 'my-org'; Search = 'aws' }; request = 'GET /organizations/my-org/varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws' }
     'Get-TfcProjectVariableSet' = @{ arguments = @{ ProjectId = 'prj-1'; Search = 'aws' }; request = 'GET /projects/prj-1/varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws' }
-    'Get-TfcWorkspaceVariableSet' = @{ arguments = @{ WorkspaceId = 'ws-1'; Search = 'aws' }; request = 'GET /workspaces/ws-1/varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws' }
+    'Get-TfcWorkspaceVariableSet' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-1'; Search = 'aws' }; request = 'GET /workspaces/ws-1/varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws' }
+        @{ arguments = @{ WorkspaceId = 'ws-1'; Available = $true; Search = 'aws'; AllPages = $true }; request = 'GET /workspaces/ws-1/applicable-varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1&q=aws (all pages)' }
+        @{ arguments = @{ WorkspaceId = 'ws-1' }; request = 'GET /workspaces/ws-1/varsets?page%5Bsize%5D=20&page%5Bnumber%5D=1' }
+    )
     'Get-TfcGPGKey' = @{ arguments = @{ RegistryName = 'private'; Namespace = 'my-org'; PageSize = 100; PageNumber = 2 }; request = 'GET https://app.terraform.io/api/registry/private/v2/gpg-keys?filter%5Bnamespace%5D=my-org&page%5Bsize%5D=100&page%5Bnumber%5D=2' }
     'Get-TfcAssessmentResult' = @{ arguments = @{ WorkspaceId = 'ws-1'; AllPages = $true }; request = 'GET /workspaces/ws-1/assessment-results (all pages)' }
     'Get-TfcComment' = @{ arguments = @{ RunId = 'run-1'; AllPages = $true }; request = 'GET /runs/run-1/comments (all pages)' }
@@ -1166,4 +1177,37 @@
 
     # The description of a test variable
     'Update-TfcRegistryModuleTestVariable' = @{ arguments = @{ Organization = 'my-org'; ModuleName = 'n'; ProviderName = 'aws'; VariableId = 'var-1'; Description = '' }; request = 'PATCH /organizations/my-org/tests/registry-modules/private/my-org/n/aws/vars/var-1'; body = '{"data":{"type":"vars","id":"var-1","attributes":{"description":""}}}' }
+
+    # Provider sets, variables, plans and Stacks
+    'Set-TfcProviderSetProject' = @{ arguments = @{ ProviderSetId = 'provset-1'; ProjectIds = 'prj-1', 'prj-2' }; request = 'POST /provider-sets/provset-1/relationships/projects'; body = '{"data":[{"type":"projects","id":"prj-1"},{"type":"projects","id":"prj-2"}]}'; result = $true }
+    'Remove-TfcProviderSetProject' = @{ arguments = @{ ProviderSetId = 'provset-1'; ProjectIds = 'prj-1', 'prj-2' }; request = 'DELETE /provider-sets/provset-1/relationships/projects'; body = '{"data":[{"type":"projects","id":"prj-1"},{"type":"projects","id":"prj-2"}]}'; result = $true }
+    'Get-TfcProjectProviderSet' = @{ arguments = @{ ProjectId = 'prj-1'; AllPages = $true }; request = 'GET /projects/prj-1/provider-sets (all pages)' }
+    'Set-TfcProviderSetWorkspace' = @{ arguments = @{ ProviderSetId = 'provset-1'; WorkspaceIds = 'ws-1', 'ws-2' }; request = 'POST /provider-sets/provset-1/relationships/workspaces'; body = '{"data":[{"type":"workspaces","id":"ws-1"},{"type":"workspaces","id":"ws-2"}]}'; result = $true }
+    'Remove-TfcProviderSetWorkspace' = @{ arguments = @{ ProviderSetId = 'provset-1'; WorkspaceIds = 'ws-1', 'ws-2' }; request = 'DELETE /provider-sets/provset-1/relationships/workspaces'; body = '{"data":[{"type":"workspaces","id":"ws-1"},{"type":"workspaces","id":"ws-2"}]}'; result = $true }
+    'Get-TfcWorkspaceProviderSet' = @{ arguments = @{ WorkspaceId = 'ws-1'; AllPages = $true }; request = 'GET /workspaces/ws-1/provider-sets (all pages)' }
+    'Get-TfcPlanJsonSchema' = @(
+        @{ arguments = @{ PlanId = 'plan-1' }; request = 'GET /plans/plan-1/json-schema' }
+        @{ arguments = @{ RunId = 'run-1' }; request = 'GET /runs/run-1/plan/json-schema' }
+    )
+    'Get-TfcPolicyCheckOutput' = @{ arguments = @{ PolicyCheckId = 'polchk-1' }; request = 'GET /policy-checks/polchk-1/output' }
+    'Get-TfcAssessmentResultJsonOutput' = @(
+        @{ arguments = @{ AssessmentResultId = 'asmtres-1' }; request = 'GET /assessment-results/asmtres-1/json-output' }
+        @{ arguments = @{ AssessmentResultId = 'asmtres-1'; Sanitized = $true }; request = 'GET /assessment-results/asmtres-1/sanitized-plan' }
+    )
+    'Get-TfcWorkspaceVariable' = @(
+        @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop' }; request = 'GET /workspaces/ws-abcdefghijklmnop/vars' }
+        @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; IncludeVariableSets = $true }; request = 'GET /workspaces/ws-abcdefghijklmnop/all-vars' }
+        @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; VariableId = 'var-1' }; request = 'GET /workspaces/ws-abcdefghijklmnop/vars/var-1' }
+    )
+    'Get-TfcStackOutputConsumer' = @(
+        @{ arguments = @{ StackId = 'st-1'; Direction = 'downstream' }; request = 'GET /stacks/st-1/stack-output-consumers/downstream' }
+        @{ arguments = @{ StackId = 'st-1'; Direction = 'upstream'; Sort = '-deployment'; AllPages = $true }; request = 'GET /stacks/st-1/stack-output-consumers/upstream?sort=-deployment (all pages)' }
+    )
+    'Get-TfcStackOutputSummary' = @{ arguments = @{ StackId = 'st-1' }; request = 'GET /stacks/st-1/latest-output-summary' }
+    'Get-TfcStackPublishedOutput' = @{ arguments = @{ StackConfigurationId = 'stc-1'; AllPages = $true }; request = 'GET /stack-configurations/stc-1/stack-published-outputs (all pages)' }
+    'Get-TfcStackDiagnosticDetails' = @{ arguments = @{ StackDiagnosticId = 'stf-1' }; request = 'GET /stack-diagnostics/stf-1' }
+    'Invoke-TfcStackDeploymentStepFail' = @(
+        @{ arguments = @{ StackDeploymentStepId = 'sds-1'; Reason = 'It hangs' }; request = 'POST /stack-deployment-steps/sds-1/fail'; body = '{"reason":"It hangs"}' }
+        @{ arguments = @{ StackDeploymentStepId = 'sds-1' }; request = 'POST /stack-deployment-steps/sds-1/fail' }
+    )
 }

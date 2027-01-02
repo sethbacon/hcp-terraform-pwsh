@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a variable from a workspace
 .DESCRIPTION
-    Deletes a variable from a Terraform Cloud workspace, which is found by its key or its ID
+    Deletes a variable from an HCP Terraform workspace, which is found by its key or its ID
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER Key

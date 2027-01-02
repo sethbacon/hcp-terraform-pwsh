@@ -2,7 +2,7 @@
 .SYNOPSIS
     Creates a new project
 .DESCRIPTION
-    Creates a new project in a Terraform Cloud organization. Supports project-level
+    Creates a new project in an HCP Terraform organization. Supports project-level
     defaults that inherit to workspaces (execution mode, agent pool, auto-destroy).
 .PARAMETER Organization
     The organization name

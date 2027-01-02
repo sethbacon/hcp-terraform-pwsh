@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets projects for an organization
 .DESCRIPTION
-    Retrieves projects from a Terraform Cloud organization, or one project by its ID
+    Retrieves projects from an HCP Terraform organization, or one project by its ID
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

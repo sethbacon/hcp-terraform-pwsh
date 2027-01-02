@@ -2,7 +2,7 @@
 .SYNOPSIS
     Overrides a policy check
 .DESCRIPTION
-    Overrides a soft-mandatory or advisory policy check to allow a run to proceed
+    Overrides a Sentinel policy check that failed, so that the run can go on. This is not possible when a hard-mandatory policy failed.
 .PARAMETER PolicyCheckId
     The policy check ID to override
 .EXAMPLE

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Creates a new variable set
 .DESCRIPTION
-    Creates a new variable set in a Terraform Cloud organization
+    Creates a new variable set in an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

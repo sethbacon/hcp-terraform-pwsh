@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Uploads a registry provider version binary
+    Uploads the checksums of a registry provider version
 .DESCRIPTION
-    Uploads a provider binary to a registry provider version.
-    The upload URL is obtained from a previously created provider version.
+    Uploads the file with the checksums of a provider version, or its signature. New-TfcRegistryProviderVersion returns an address
+    for each. Invoke-TfcRegistryProviderPlatformUpload uploads the provider itself.
 .PARAMETER UploadUrl
     The upload URL from the provider version (data.links.shasums-upload or data.links.shasums-sig-upload)
 .PARAMETER FilePath

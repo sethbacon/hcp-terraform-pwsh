@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a variable set
 .DESCRIPTION
-    Deletes a variable set from Terraform Cloud
+    Deletes a variable set from HCP Terraform
 .PARAMETER VariableSetId
     The variable set ID to delete
 .EXAMPLE

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Remove an OAuth token
 .DESCRIPTION
-    Deletes an OAuth token from Terraform Cloud
+    Deletes an OAuth token from HCP Terraform
 .PARAMETER OAuthTokenId
     The ID of the OAuth token to delete (format: ot-xxxxx)
 .EXAMPLE

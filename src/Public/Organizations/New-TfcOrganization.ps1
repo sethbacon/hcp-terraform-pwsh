@@ -2,7 +2,7 @@
 .SYNOPSIS
     Creates a new organization
 .DESCRIPTION
-    Creates a new organization in Terraform Cloud
+    Creates a new organization in HCP Terraform
 .PARAMETER Name
     The organization name
 .PARAMETER Email

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets variable sets for an organization
 .DESCRIPTION
-    Retrieves variable sets from a Terraform Cloud organization
+    Retrieves variable sets from an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER AllPages

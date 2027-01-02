@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a workspace
 .DESCRIPTION
-    Deletes a workspace from Terraform Cloud
+    Deletes a workspace from HCP Terraform
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

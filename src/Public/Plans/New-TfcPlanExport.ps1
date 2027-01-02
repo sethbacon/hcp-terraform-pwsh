@@ -2,11 +2,12 @@
 .SYNOPSIS
     Creates a plan export
 .DESCRIPTION
-    Creates an export of a plan for compliance and auditing
+    Exports the data of a plan, which Sentinel can use as mock data. Get-TfcPlanExport shows when the export is finished, and
+    Save-TfcPlanExport downloads it. HCP Terraform keeps it for an hour.
 .PARAMETER PlanId
     The plan ID to export
 .PARAMETER DataType
-    Export data type: 'sentinel-mock-bundle-v0' or 'opa-bundle-v0'
+    Export data type: 'sentinel-mock-bundle-v0' or 'opa-bundle-v0'. HashiCorp only documents 'sentinel-mock-bundle-v0'
 .EXAMPLE
     New-TfcPlanExport -PlanId "plan-abc123" -DataType "sentinel-mock-bundle-v0"
 .OUTPUTS

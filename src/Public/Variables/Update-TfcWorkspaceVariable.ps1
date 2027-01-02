@@ -2,7 +2,7 @@
 .SYNOPSIS
     Updates a variable in a workspace
 .DESCRIPTION
-    Updates an existing variable in a Terraform Cloud workspace, which is found by its key or its ID. What is not given stays as it is
+    Updates an existing variable in an HCP Terraform workspace, which is found by its key or its ID. What is not given stays as it is
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER VariableId

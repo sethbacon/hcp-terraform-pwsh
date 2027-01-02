@@ -1,11 +1,11 @@
 ﻿#!/usr/bin/env pwsh
-# Terraform Cloud Test Organization Setup Helper
+# HCP Terraform Test Organization Setup Helper
 # Copyright (c) 2025 Seth T. Bacon. All rights reserved.
-# Licensed under MIT License.
+# Licensed under the Apache License 2.0.
 
 <#
 .SYNOPSIS
-    Helps set up and validate a Terraform Cloud test organization for safe testing
+    Helps set up and validate an HCP Terraform test organization for safe testing
 .DESCRIPTION
     This script guides you through creating and configuring a test organization,
     setting up API tokens, and validating the test environment.
@@ -54,13 +54,13 @@ function Write-Info {
     Write-Host "💡 $Message" -ForegroundColor Blue
 }
 
-Write-Host "=== Terraform Cloud Test Organization Setup ===" -ForegroundColor Green
+Write-Host "=== HCP Terraform Test Organization Setup ===" -ForegroundColor Green
 
 switch ($SetupMode) {
     'guide' {
         Write-Host "This guide will help you set up a safe testing environment." -ForegroundColor White
         
-        Write-StepHeader "1" "Create Terraform Cloud Test Organization"
+        Write-StepHeader "1" "Create HCP Terraform Test Organization"
         Write-Host "1. Go to https://app.terraform.io" -ForegroundColor Gray
         Write-Host "2. Sign in to your account (or create a new one)" -ForegroundColor Gray
         Write-Host "3. Click 'Create Organization'" -ForegroundColor Gray
@@ -86,7 +86,7 @@ switch ($SetupMode) {
         $testOrgName = Read-Host "Enter your test organization name"
         if ($testOrgName) {
             Write-Host "Run this command to test:" -ForegroundColor Gray
-            Write-Host "   ./Test-Extended.ps1 -UseTestOrganization -TestOrganizationName '$testOrgName'" -ForegroundColor Yellow
+            Write-Host "   ./Setup-TestOrg.ps1 -SetupMode validate -TestOrgName '$testOrgName'" -ForegroundColor Yellow
         }
     }
     
@@ -103,7 +103,7 @@ switch ($SetupMode) {
         
         # Check if module can be loaded
         try {
-            Import-Module ./TerraformCloud.psd1 -Force
+            Import-Module (Join-Path $PSScriptRoot 'Output/TerraformCloud/TerraformCloud.psd1') -Force
             Write-Success "TerraformCloud module loaded successfully"
         }
         catch {
@@ -140,13 +140,6 @@ switch ($SetupMode) {
         else {
             Write-Warning "No test organization name provided - use -TestOrgName parameter"
         }
-        
-        Write-StepHeader "Next" "Run Tests"
-        if ($TestOrgName) {
-            Write-Host "Mock Mode (Safe):        ./Test-Extended.ps1 -MockMode" -ForegroundColor Yellow
-            Write-Host "Test Organization:       ./Test-Extended.ps1 -UseTestOrganization -TestOrganizationName '$TestOrgName'" -ForegroundColor Yellow
-            Write-Host "With Destructive Tests:  ./Test-Extended.ps1 -UseTestOrganization -TestOrganizationName '$TestOrgName' -SkipDestructiveTests:`$false" -ForegroundColor Yellow
-        }
     }
     
     'create' {
@@ -156,12 +149,11 @@ switch ($SetupMode) {
 }
 
 Write-Host "`n📚 Additional Resources:" -ForegroundColor Cyan
-Write-Host "- Terraform Cloud Documentation: https://developer.hashicorp.com/terraform/cloud-docs" -ForegroundColor Gray
+Write-Host "- HCP Terraform Documentation: https://developer.hashicorp.com/terraform/cloud-docs" -ForegroundColor Gray
 Write-Host "- API Documentation: https://developer.hashicorp.com/terraform/cloud-docs/api-docs" -ForegroundColor Gray
 Write-Host "- Testing Guide: See TESTING.md in this directory" -ForegroundColor Gray
 
 Write-Host "`n💡 Pro Tips:" -ForegroundColor Cyan
 Write-Host "- Keep test and production tokens separate" -ForegroundColor Gray
 Write-Host "- Use descriptive names for test organizations" -ForegroundColor Gray
-Write-Host "- Always start with mock mode for development" -ForegroundColor Gray
-Write-Host "- Review test results before running destructive tests" -ForegroundColor Gray
+Write-Host "- Use -WhatIf to see what a function would change" -ForegroundColor Gray

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Sets a variable in a workspace
 .DESCRIPTION
-    Creates a variable in a Terraform Cloud workspace, or updates the one with the same key and category. An update keeps the HCL and
+    Creates a variable in an HCP Terraform workspace, or updates the one with the same key and category. An update keeps the HCL and
     sensitive settings and the description unless they are given
 .PARAMETER WorkspaceId
     The workspace ID

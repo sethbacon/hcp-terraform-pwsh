@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets teams for an organization
 .DESCRIPTION
-    Retrieves teams from a Terraform Cloud organization
+    Retrieves teams from an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER AllPages

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Impersonate a user
 .DESCRIPTION
-    Creates an impersonation token to act as another user (requires admin access, audited)
+    Creates an impersonation token to act as another user. The audit log records it. Only for site administrators of Terraform Enterprise.
 .PARAMETER UserId
     The ID of the user to impersonate (format: user-xxxxx)
 .EXAMPLE

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Tests if a workspace ID is valid
 .DESCRIPTION
-    Validates the format of a Terraform Cloud workspace ID
+    Validates the format of an HCP Terraform workspace ID
 .PARAMETER WorkspaceId
     The workspace ID to validate
 .EXAMPLE

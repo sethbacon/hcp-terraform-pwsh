@@ -2,7 +2,8 @@
 .SYNOPSIS
     Creates a reserved tag key
 .DESCRIPTION
-    Creates a new reserved tag key that cannot be used for workspace tagging
+    Reserves a tag key of an organization, so that its projects and workspaces use the same key. With DisableOverrides, a
+    workspace cannot change a tag with this key that it gets from its project.
 .PARAMETER Organization
     The name of the organization
 .PARAMETER Key
@@ -10,7 +11,7 @@
 .PARAMETER DisableOverrides
     Whether workspaces have to use the value that their project has for the key
 .EXAMPLE
-    New-TfcReservedTagKey -Organization "my-org" -Key "production"
+    New-TfcReservedTagKey -Organization "my-org" -Key "environment" -DisableOverrides $true
 .OUTPUTS
     PSCustomObject representing the created reserved tag key
 #>

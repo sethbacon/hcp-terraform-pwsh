@@ -2,7 +2,7 @@
 .SYNOPSIS
     Updates a workspace
 .DESCRIPTION
-    Updates an existing workspace in Terraform Cloud
+    Updates an existing workspace in HCP Terraform
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

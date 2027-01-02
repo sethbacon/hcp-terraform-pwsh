@@ -2,7 +2,7 @@
 .SYNOPSIS
     Updates a project
 .DESCRIPTION
-    Updates an existing project in Terraform Cloud, including project-level
+    Updates an existing project in HCP Terraform, including project-level
     defaults that inherit to workspaces.
 .PARAMETER ProjectId
     The project ID

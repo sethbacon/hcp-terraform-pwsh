@@ -2,7 +2,7 @@
 .SYNOPSIS
     Disable drift detection for a workspace
 .DESCRIPTION
-    Disables automated drift detection for a workspace
+    Turns off the health assessments of a workspace, which include drift detection
 .PARAMETER WorkspaceId
     The ID of the workspace
 .EXAMPLE

@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    Gets organization module producers
+    Lists the organizations that share modules with an organization
 .DESCRIPTION
-    Lists all registry module producers configured for an organization
+    Lists the organizations whose registry modules an organization can use through module sharing. Only in Terraform Enterprise.
 .PARAMETER Organization
     The name of the organization
 .PARAMETER AllPages

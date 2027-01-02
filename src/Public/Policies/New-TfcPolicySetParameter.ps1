@@ -2,7 +2,7 @@
 .SYNOPSIS
     Creates a new policy set parameter
 .DESCRIPTION
-    Creates a new parameter for a policy set in Terraform Cloud
+    Creates a new parameter for a policy set in HCP Terraform
 .PARAMETER PolicySetId
     The ID of the policy set to add the parameter to
 .PARAMETER Key

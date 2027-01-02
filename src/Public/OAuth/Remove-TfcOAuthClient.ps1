@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes an OAuth client
 .DESCRIPTION
-    Deletes an OAuth client from Terraform Cloud. This will disconnect VCS integration for workspaces using this client.
+    Deletes an OAuth client from HCP Terraform. This will disconnect VCS integration for workspaces using this client.
 .PARAMETER OAuthClientId
     The ID of the OAuth client to remove
 .EXAMPLE

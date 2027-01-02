@@ -4,9 +4,9 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **567 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A PowerShell module for the APIs of [HCP Terraform](https://developer.hashicorp.com/terraform/cloud-docs/api-docs), which used to be called Terraform Cloud, and [Terraform Enterprise](https://developer.hashicorp.com/terraform/enterprise/api-docs). Provides **567 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
-The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
+The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that no function calls, and what to use in place of the functions that version 2.0.0 removed.
 
 ## Table of Contents
 
@@ -20,6 +20,8 @@ The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVE
 - [License](#license)
 
 ## Installation
+
+The module needs PowerShell 7.0 or later, on Windows, Linux or macOS. It does not work in Windows PowerShell 5.1.
 
 ### From PowerShell Gallery
 
@@ -52,8 +54,8 @@ Or copy `Output/TerraformCloud/` to your PowerShell modules directory:
 ```powershell
 Import-Module TerraformCloud
 
-# Set your Terraform Cloud token
-$env:TFE_TOKEN = "your-terraform-cloud-token-here"
+# Set your HCP Terraform token
+$env:TFE_TOKEN = "your-hcp-terraform-token-here"
 
 # Get your organizations
 Get-TfcOrganization
@@ -61,8 +63,8 @@ Get-TfcOrganization
 # Get workspaces from an organization
 Get-TfcWorkspace -Organization "my-org"
 
-# Find a specific workspace
-Find-TfcWorkspace -WorkspaceName "my-workspace" -Organization "my-org"
+# Find the workspaces whose names contain "app"
+Find-TfcWorkspace -WorkspaceName "app" -Organization "my-org"
 ```
 
 ## Authentication
@@ -72,7 +74,7 @@ The module supports two authentication methods, checked in order:
 ### Environment Variable (Recommended)
 
 ```powershell
-$env:TFE_TOKEN = "your-terraform-cloud-token-here"
+$env:TFE_TOKEN = "your-hcp-terraform-token-here"
 ```
 
 ### Terraform CLI Credentials File
@@ -83,7 +85,7 @@ The module automatically reads tokens from `~/.terraform.d/credentials.tfrc.json
 {
   "credentials": {
     "app.terraform.io": {
-      "token": "your-terraform-cloud-token-here"
+      "token": "your-hcp-terraform-token-here"
     }
   }
 }
@@ -290,7 +292,7 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcGPGKey`, `Get-TfcGPGKeyDetails`, `New-TfcGPGKey`, `Update-TfcGPGKey`, `Remove-TfcGPGKey`
 
-### Enterprise Admin (4)
+### Invoices & Subscriptions (4)
 
 `Get-TfcInvoice`, `Get-TfcNextInvoice`, `Get-TfcOrganizationSubscription`, `Get-TfcFeatureSet`
 
@@ -340,7 +342,7 @@ Get-TfcWorkspace -Organization "my-org"
 # Get all workspaces (all pages)
 Get-TfcWorkspace -Organization "my-org" -AllPages
 
-# Find workspaces across organizations
+# Find the workspaces whose names contain "prod"
 Find-TfcWorkspace -WorkspaceName "prod" -Organization "my-org"
 
 # Create a new workspace
@@ -663,14 +665,11 @@ Common error scenarios handled: authentication failures (401), authorization fai
 
 ## Testing
 
-The module includes a comprehensive test suite with three modes. See [TESTING.md](TESTING.md) for full details.
+The tests need no token and no network, and they change nothing in HCP Terraform. See [TESTING.md](TESTING.md) for what they check.
 
 ```powershell
-# Run unit tests with mock mode (no API calls)
-./Tests/Invoke-AllTests.ps1 -TestType Unit -Coverage
-
-# Run against a test organization
-./Test-TerraformCloudModule.ps1 -UseTestOrganization -TestOrganizationName "test-org"
+./Build-Module.ps1 -SkipTests
+./Tests/Invoke-AllTests.ps1
 ```
 
 ## Function Reference

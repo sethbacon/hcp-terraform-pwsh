@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a team
 .DESCRIPTION
-    Deletes a team from Terraform Cloud
+    Deletes a team from HCP Terraform
 .PARAMETER TeamId
     The team ID to delete
 .EXAMPLE

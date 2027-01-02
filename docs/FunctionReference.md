@@ -547,7 +547,7 @@ Disable-TfcAdminSCIM
 
 **Synopsis:** Disable drift detection for a workspace
 
-**Description:** Disables automated drift detection for a workspace
+**Description:** Turns off the health assessments of a workspace, which include drift detection
 
 **Parameters:**
 
@@ -584,7 +584,7 @@ Disable-TfcSCIMConfiguration -Organization "my-org"
 
 **Synopsis:** Disable two-factor authentication for a user
 
-**Description:** Disables 2FA for a user account (requires admin access, emergency use only)
+**Description:** Turns off two-factor authentication for a user who has lost access to it. Only for site administrators of Terraform Enterprise.
 
 **Parameters:**
 
@@ -617,7 +617,7 @@ Enable-TfcAdminSCIM
 
 **Synopsis:** Enable drift detection for a workspace
 
-**Description:** Enables automated drift detection for a workspace
+**Description:** Turns on the health assessments of a workspace, which include drift detection
 
 **Parameters:**
 
@@ -730,21 +730,18 @@ Find-TfcRegistryProvider -OrganizationName "my-org" -Query "aws"
 
 ## Find-TfcWorkspace
 
-**Synopsis:** Finds a workspace by name across organizations
+**Synopsis:** Finds the workspaces of an organization by a part of their name
 
-**Description:** Searches for a workspace by name, optionally within a specific organization
+**Description:** Lists the workspaces of an organization whose names contain a text, or the organizations that you can access. It writes text for
+reading: in a script, use Get-TfcWorkspace with -Search.
 
 **Parameters:**
 
-- **WorkspaceName** (string): The name of the workspace to find
-- **Organization** (string): Optional organization name to limit the search
+- **WorkspaceName** (string): The text to look for. Without it, all workspaces of the organization are listed
+- **Organization** (string): The organization to search. Needed unless ListOrganizations is given
 - **ListOrganizations** (switch): Switch to list all accessible organizations instead of searching for a workspace
 
 **Examples:**
-
-```powershell
-Find-TfcWorkspace -WorkspaceName "my-workspace"
-```
 
 ```powershell
 Find-TfcWorkspace -WorkspaceName "my-workspace" -Organization "my-org"
@@ -760,7 +757,7 @@ Find-TfcWorkspace -ListOrganizations
 
 **Synopsis:** Gets the current user account information
 
-**Description:** Retrieves information about the current user account from Terraform Cloud
+**Description:** Retrieves information about the current user account from HCP Terraform
 
 **Examples:**
 
@@ -985,9 +982,9 @@ Get-TfcAdminTeamSCIMGroup -TeamId "team-abc123"
 
 ## Get-TfcAdminUser
 
-**Synopsis:** List admin users
+**Synopsis:** Lists the users of Terraform Enterprise
 
-**Description:** Retrieves all admin users in Terraform Cloud (requires admin access)
+**Description:** Retrieves the user accounts of the whole server, or those that match the filters. Only for site administrators of Terraform Enterprise.
 
 **Parameters:**
 
@@ -1495,7 +1492,7 @@ Get-TfcCostEstimate -CostEstimateId "ce-abc123"
 
 **Synopsis:** Gets the current state version for a workspace
 
-**Description:** Retrieves the current state version from a Terraform Cloud workspace and optionally downloads the state file
+**Description:** Retrieves the current state version from an HCP Terraform workspace and optionally downloads the state file
 
 **Parameters:**
 
@@ -1979,7 +1976,7 @@ Get-TfcHYOKKeyVersionRefresh -ConfigurationId "hyok-abc123"
 
 **Synopsis:** List invoices
 
-**Description:** Retrieves billing invoices for an organization (requires admin access)
+**Description:** Retrieves the earlier invoices of an organization that pays by credit card. Only in HCP Terraform.
 
 **Parameters:**
 
@@ -2072,9 +2069,9 @@ Get-TfcIPAllowListRangeDetails -CidrRangeId "cidr-abc123"
 
 ## Get-TfcIPRange
 
-**Synopsis:** Get Terraform Cloud IP ranges
+**Synopsis:** Get HCP Terraform IP ranges
 
-**Description:** Retrieves the IP ranges used by Terraform Cloud for network configuration
+**Description:** Retrieves the IP ranges used by HCP Terraform for network configuration
 
 **Examples:**
 
@@ -2106,7 +2103,7 @@ Get-TfcMetricsToken -Organization "my-org"
 
 **Synopsis:** Gets the next invoice for an organization
 
-**Description:** Retrieves the upcoming invoice for a specified organization
+**Description:** Retrieves the upcoming invoice of an organization that pays by credit card. Only in HCP Terraform.
 
 **Parameters:**
 
@@ -2200,7 +2197,7 @@ Get-TfcNotificationConfigurationDetails -NotificationConfigurationId "nc-123"
 
 **Synopsis:** Gets OAuth clients for an organization
 
-**Description:** Retrieves VCS providers (OAuth clients) for a Terraform Cloud organization
+**Description:** Retrieves VCS providers (OAuth clients) for an HCP Terraform organization
 
 **Parameters:**
 
@@ -2442,9 +2439,9 @@ Get-TfcOrganizationMembershipDetails -MembershipId "om-123" -Include @('user', '
 
 ## Get-TfcOrganizationModuleProducer
 
-**Synopsis:** Gets organization module producers
+**Synopsis:** Lists the organizations that share modules with an organization
 
-**Description:** Lists all registry module producers configured for an organization
+**Description:** Lists the organizations whose registry modules an organization can use through module sharing. Only in Terraform Enterprise.
 
 **Parameters:**
 
@@ -2945,7 +2942,7 @@ Get-TfcPolicySetOutcomeDetails -PolicySetOutcomeId "psout-abc123"
 
 **Synopsis:** Gets policy set parameters
 
-**Description:** Retrieves parameters for a policy set in Terraform Cloud
+**Description:** Retrieves parameters for a policy set in HCP Terraform
 
 **Parameters:**
 
@@ -3063,7 +3060,7 @@ Get-TfcPrewrittenPolicyFilterOption -OrganizationName "my-org"
 
 **Synopsis:** Gets projects for an organization
 
-**Description:** Retrieves projects from a Terraform Cloud organization, or one project by its ID
+**Description:** Retrieves projects from an HCP Terraform organization, or one project by its ID
 
 **Parameters:**
 
@@ -3452,7 +3449,7 @@ Get-TfcRegistryComponentVersionTagBinding -ComponentVersionId "compver-123"
 
 **Synopsis:** Gets registry modules
 
-**Description:** Retrieves registry modules from a Terraform Cloud organization
+**Description:** Retrieves registry modules from an HCP Terraform organization
 
 **Parameters:**
 
@@ -3658,7 +3655,7 @@ Get-TfcRegistryModuleVersionTagBinding -ModuleVersionId "modver-123"
 
 **Synopsis:** Gets registry providers
 
-**Description:** Retrieves registry providers from a Terraform Cloud organization
+**Description:** Retrieves registry providers from an HCP Terraform organization
 
 **Parameters:**
 
@@ -3851,7 +3848,7 @@ Get-TfcRemoteStateConsumer -WorkspaceId "ws-123"
 
 **Synopsis:** Gets reserved tag keys
 
-**Description:** Lists all reserved tag keys in an organization that cannot be used for workspace tagging
+**Description:** Lists the tag keys that an organization has reserved, so that its projects and workspaces use the same keys
 
 **Parameters:**
 
@@ -3869,7 +3866,7 @@ Get-TfcReservedTagKey -Organization "my-org"
 
 **Synopsis:** Gets runs for a workspace
 
-**Description:** Retrieves runs from a Terraform Cloud workspace
+**Description:** Retrieves runs from an HCP Terraform workspace
 
 **Parameters:**
 
@@ -4104,7 +4101,7 @@ Get-TfcRunTaskResultOutcome -OutcomeId "taskrso-123" -Body
 
 **Synopsis:** Gets run task stages
 
-**Description:** Retrieves the run task stages for a run (pre-plan, post-plan, pre-apply)
+**Description:** Retrieves the run task stages for a run (pre-plan, post-plan, pre-apply, post-apply)
 
 **Parameters:**
 
@@ -4900,7 +4897,7 @@ Get-TfcStateFile -StateVersionId "sv-123"
 
 **Synopsis:** Gets state versions for a workspace
 
-**Description:** Retrieves state versions from a Terraform Cloud workspace
+**Description:** Retrieves state versions from an HCP Terraform workspace
 
 **Parameters:**
 
@@ -5119,7 +5116,7 @@ Get-TfcSystemUsage | ConvertTo-Json -Depth 20 | Set-Content usage.json
 
 **Synopsis:** Gets teams for an organization
 
-**Description:** Retrieves teams from a Terraform Cloud organization
+**Description:** Retrieves teams from an HCP Terraform organization
 
 **Parameters:**
 
@@ -5552,7 +5549,7 @@ Get-TfcUserToken
 
 **Synopsis:** Gets variable sets for an organization
 
-**Description:** Retrieves variable sets from a Terraform Cloud organization
+**Description:** Retrieves variable sets from an HCP Terraform organization
 
 **Parameters:**
 
@@ -5687,7 +5684,7 @@ Get-TfcVcsRepositoryDirectory -Organization "my-org" -OAuthTokenId "ot-123" -Rep
 
 **Synopsis:** Gets workspaces from an organization
 
-**Description:** Retrieves workspaces from a Terraform Cloud organization
+**Description:** Retrieves workspaces from an HCP Terraform organization
 
 **Parameters:**
 
@@ -5942,7 +5939,7 @@ Get-TfcWorkspaceVariableSet -WorkspaceId "ws-abc123" -AllPages
 
 **Synopsis:** Grant admin privileges to a user
 
-**Description:** Grants site admin privileges to a user (requires admin access)
+**Description:** Makes a user a site administrator. Only for site administrators of Terraform Enterprise.
 
 **Parameters:**
 
@@ -5999,7 +5996,8 @@ Invoke-TfcConfigurationUpload -UploadUrl $cv.data.attributes.'upload-url' -Tarba
 
 **Synopsis:** Archives a configuration version
 
-**Description:** Triggers the archive action on a configuration version, making it read-only
+**Description:** Lets HCP Terraform delete the uploaded files of a configuration version. This only works when the API or the CLI created the
+version, no run is using it, and it is not the current version of a workspace.
 
 **Parameters:**
 
@@ -6239,10 +6237,10 @@ Invoke-TfcRegistryProviderPlatformUpload -UploadUrl $platform.data.links.'provid
 
 ## Invoke-TfcRegistryProviderVersionUpload
 
-**Synopsis:** Uploads a registry provider version binary
+**Synopsis:** Uploads the checksums of a registry provider version
 
-**Description:** Uploads a provider binary to a registry provider version.
-The upload URL is obtained from a previously created provider version.
+**Description:** Uploads the file with the checksums of a provider version, or its signature. New-TfcRegistryProviderVersion returns an address
+for each. Invoke-TfcRegistryProviderPlatformUpload uploads the provider itself.
 
 **Parameters:**
 
@@ -6262,7 +6260,7 @@ Invoke-TfcRegistryProviderVersionUpload -UploadUrl $version.data.links.'shasums-
 
 **Synopsis:** Force executes a run
 
-**Description:** Forces a run to execute immediately, bypassing normal queue rules
+**Description:** Starts a pending run at once. HCP Terraform cancels all earlier runs of the workspace that are not complete.
 
 **Parameters:**
 
@@ -6889,7 +6887,7 @@ New-TfcOIDCConfiguration -Organization "my-org" -VaultAddress "https://vault.exa
 
 **Synopsis:** Creates a new organization
 
-**Description:** Creates a new organization in Terraform Cloud
+**Description:** Creates a new organization in HCP Terraform
 
 **Parameters:**
 
@@ -6947,12 +6945,13 @@ New-TfcOrganizationToken -Organization "my-org" -AuditTrails -ExpiredAt "2027-12
 
 **Synopsis:** Creates a plan export
 
-**Description:** Creates an export of a plan for compliance and auditing
+**Description:** Exports the data of a plan, which Sentinel can use as mock data. Get-TfcPlanExport shows when the export is finished, and
+Save-TfcPlanExport downloads it. HCP Terraform keeps it for an hour.
 
 **Parameters:**
 
 - **PlanId** (string): The plan ID to export
-- **DataType** (string): Export data type: 'sentinel-mock-bundle-v0' or 'opa-bundle-v0'
+- **DataType** (string): Export data type: 'sentinel-mock-bundle-v0' or 'opa-bundle-v0'. HashiCorp only documents 'sentinel-mock-bundle-v0'
 
 **Examples:**
 
@@ -7036,7 +7035,7 @@ New-TfcPolicySet -OrganizationName "my-org" -Name "production" -Kind "sentinel" 
 
 **Synopsis:** Creates a new policy set parameter
 
-**Description:** Creates a new parameter for a policy set in Terraform Cloud
+**Description:** Creates a new parameter for a policy set in HCP Terraform
 
 **Parameters:**
 
@@ -7082,7 +7081,7 @@ Invoke-TfcPolicySetVersionUpload -UploadUrl $version.data.links.upload -TarballP
 
 **Synopsis:** Creates a new project
 
-**Description:** Creates a new project in a Terraform Cloud organization. Supports project-level
+**Description:** Creates a new project in an HCP Terraform organization. Supports project-level
 defaults that inherit to workspaces (execution mode, agent pool, auto-destroy).
 
 **Parameters:**
@@ -7468,7 +7467,8 @@ New-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "private
 
 **Synopsis:** Creates a reserved tag key
 
-**Description:** Creates a new reserved tag key that cannot be used for workspace tagging
+**Description:** Reserves a tag key of an organization, so that its projects and workspaces use the same key. With DisableOverrides, a
+workspace cannot change a tag with this key that it gets from its project.
 
 **Parameters:**
 
@@ -7479,7 +7479,7 @@ New-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "private
 **Examples:**
 
 ```powershell
-New-TfcReservedTagKey -Organization "my-org" -Key "production"
+New-TfcReservedTagKey -Organization "my-org" -Key "environment" -DisableOverrides $true
 ```
 
 ---
@@ -7488,7 +7488,7 @@ New-TfcReservedTagKey -Organization "my-org" -Key "production"
 
 **Synopsis:** Creates a new run
 
-**Description:** Creates a new run in a Terraform Cloud workspace
+**Description:** Creates a new run in an HCP Terraform workspace
 
 **Parameters:**
 
@@ -7683,7 +7683,7 @@ New-TfcSSHKey -Organization "my-org" -Name "GitHub Key" -Value $sshKey
 
 **Synopsis:** Create a new stack
 
-**Description:** Creates a new Terraform stack for orchestrating multiple workspaces
+**Description:** Creates a Terraform Stack, which can deploy the same configuration several times, for example for each region
 
 **Parameters:**
 
@@ -7749,7 +7749,7 @@ New-TfcStackConfiguration -StackId "st-123" -Source "reuse" -DestroyAll
 
 **Synopsis:** Creates a new state version
 
-**Description:** Creates a new state version in a Terraform Cloud workspace
+**Description:** Creates a new state version in an HCP Terraform workspace
 
 **Parameters:**
 
@@ -7823,7 +7823,7 @@ Get-TfcSystemSupportBundle -BundleId $bundle.data.id
 
 **Synopsis:** Creates a new team
 
-**Description:** Creates a new team in a Terraform Cloud organization
+**Description:** Creates a new team in an HCP Terraform organization
 
 **Parameters:**
 
@@ -7940,7 +7940,7 @@ New-TfcToolVersion -Tool opa -Version "1.0.0" -Enabled $false -Archs @(
 
 **Synopsis:** Impersonate a user
 
-**Description:** Creates an impersonation token to act as another user (requires admin access, audited)
+**Description:** Creates an impersonation token to act as another user. The audit log records it. Only for site administrators of Terraform Enterprise.
 
 **Parameters:**
 
@@ -7977,7 +7977,7 @@ New-TfcUserToken -Description "CI/CD Pipeline Token"
 
 **Synopsis:** Creates a new variable set
 
-**Description:** Creates a new variable set in a Terraform Cloud organization
+**Description:** Creates a new variable set in an HCP Terraform organization
 
 **Parameters:**
 
@@ -8027,7 +8027,7 @@ New-TfcVariableSetVariable -VariableSetId "varset-abc123" -Key "region" -Value "
 
 **Synopsis:** Creates a new workspace
 
-**Description:** Creates a new workspace in a Terraform Cloud organization
+**Description:** Creates a new workspace in an HCP Terraform organization
 
 **Parameters:**
 
@@ -8496,7 +8496,7 @@ Remove-TfcMetricsToken -Organization "my-org" -TokenId "abc123"
 
 **Synopsis:** Remove a no-code module
 
-**Description:** Deletes a no-code module from Terraform Cloud
+**Description:** Deletes a no-code module from HCP Terraform
 
 **Parameters:**
 
@@ -8514,7 +8514,7 @@ Remove-TfcNoCodeModule -NoCodeModuleId ncm-abc123
 
 **Synopsis:** Removes a notification configuration
 
-**Description:** Deletes a notification configuration from a workspace
+**Description:** Deletes a notification configuration of a workspace, a project or a team
 
 **Parameters:**
 
@@ -8532,7 +8532,7 @@ Remove-TfcNotificationConfiguration -NotificationConfigurationId "nc-abc123"
 
 **Synopsis:** Removes an OAuth client
 
-**Description:** Deletes an OAuth client from Terraform Cloud. This will disconnect VCS integration for workspaces using this client.
+**Description:** Deletes an OAuth client from HCP Terraform. This will disconnect VCS integration for workspaces using this client.
 
 **Parameters:**
 
@@ -8569,7 +8569,7 @@ Remove-TfcOAuthClientProject -OAuthClientId "oc-123" -ProjectIds "prj-123"
 
 **Synopsis:** Remove an OAuth token
 
-**Description:** Deletes an OAuth token from Terraform Cloud
+**Description:** Deletes an OAuth token from HCP Terraform
 
 **Parameters:**
 
@@ -8605,7 +8605,7 @@ Remove-TfcOIDCConfiguration -OidcConfigurationId "awsoidc-123"
 
 **Synopsis:** Removes an organization
 
-**Description:** Deletes an organization from Terraform Cloud. This is a destructive operation that cannot be undone.
+**Description:** Deletes an organization from HCP Terraform. This is a destructive operation that cannot be undone.
 
 **Parameters:**
 
@@ -8779,7 +8779,7 @@ Remove-TfcPolicySet -PolicySetId "polset-123"
 
 **Synopsis:** Removes a policy set parameter
 
-**Description:** Deletes a parameter from a policy set in Terraform Cloud
+**Description:** Deletes a parameter from a policy set in HCP Terraform
 
 **Parameters:**
 
@@ -8798,7 +8798,7 @@ Remove-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456"
 
 **Synopsis:** Removes a policy from a policy set
 
-**Description:** Detaches/removes a policy from a policy set in Terraform Cloud
+**Description:** Detaches/removes a policy from a policy set in HCP Terraform
 
 **Parameters:**
 
@@ -8951,7 +8951,7 @@ Remove-TfcPolicySetWorkspaceExclusion -PolicySetId "polset-123" -WorkspaceIds "w
 
 **Synopsis:** Removes a project
 
-**Description:** Deletes a project from Terraform Cloud
+**Description:** Deletes a project from HCP Terraform
 
 **Parameters:**
 
@@ -9102,7 +9102,7 @@ Remove-TfcRegistryComponentVersion -ComponentId "comp-123" -Version "1.0.0"
 
 **Synopsis:** Removes a registry module
 
-**Description:** Deletes a registry module from Terraform Cloud
+**Description:** Deletes a registry module from HCP Terraform
 
 **Parameters:**
 
@@ -9168,7 +9168,7 @@ Remove-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "privat
 
 **Synopsis:** Removes a registry provider
 
-**Description:** Deletes a registry provider from Terraform Cloud
+**Description:** Deletes a registry provider from HCP Terraform
 
 **Parameters:**
 
@@ -9404,7 +9404,7 @@ Remove-TfcSystemSupportBundle -BundleId "2027-01-31T09:21:06Z"
 
 **Synopsis:** Removes a team
 
-**Description:** Deletes a team from Terraform Cloud
+**Description:** Deletes a team from HCP Terraform
 
 **Parameters:**
 
@@ -9482,13 +9482,14 @@ Remove-TfcToolVersion -Tool terraform -ToolVersionId "tool-123"
 
 ## Remove-TfcUser
 
-**Synopsis:** Removes a user from the organization
+**Synopsis:** Deletes a user account
 
-**Description:** Deletes a user account from HCP Terraform (admin only)
+**Description:** Deletes the account of a user on the whole server. To remove someone from one organization, use Remove-TfcOrganizationMembership.
+The only owner of an organization cannot be deleted. Only for site administrators of Terraform Enterprise.
 
 **Parameters:**
 
-- **UserId** (string): The ID of the user to remove
+- **UserId** (string): The ID of the user to delete (format: user-xxxxx)
 
 **Examples:**
 
@@ -9520,7 +9521,7 @@ Remove-TfcUserToken -TokenId "at-abc123"
 
 **Synopsis:** Removes a variable set
 
-**Description:** Deletes a variable set from Terraform Cloud
+**Description:** Deletes a variable set from HCP Terraform
 
 **Parameters:**
 
@@ -9614,7 +9615,7 @@ Remove-TfcVariableSetWorkspace -VariableSetId "varset-abc123" -WorkspaceIds @("w
 
 **Synopsis:** Removes a workspace
 
-**Description:** Deletes a workspace from Terraform Cloud
+**Description:** Deletes a workspace from HCP Terraform
 
 **Parameters:**
 
@@ -9718,7 +9719,7 @@ Remove-TfcWorkspaceTeamAccess -TeamWorkspaceId "tws-abc123"
 
 **Synopsis:** Removes a variable from a workspace
 
-**Description:** Deletes a variable from a Terraform Cloud workspace, which is found by its key or its ID
+**Description:** Deletes a variable from an HCP Terraform workspace, which is found by its key or its ID
 
 **Parameters:**
 
@@ -9831,7 +9832,7 @@ Restore-TfcRecoverableItem -RecoverableItemId (Get-TfcRecoverableItem -Organizat
 
 **Synopsis:** Reactivate a suspended user account
 
-**Description:** Reactivates a suspended user account in Terraform Cloud (requires admin access)
+**Description:** Lets a suspended user sign in again. Only for site administrators of Terraform Enterprise.
 
 **Parameters:**
 
@@ -9868,7 +9869,7 @@ Resume-TfcWorkspaceTransfer -TransferId "wt-abc123"
 
 **Synopsis:** Revoke admin privileges from a user
 
-**Description:** Revokes site admin privileges from a user (requires admin access)
+**Description:** Takes the rights of a site administrator away from a user. Only for site administrators of Terraform Enterprise.
 
 **Parameters:**
 
@@ -10141,7 +10142,7 @@ Set-TfcDataRetentionPolicy -WorkspaceId "ws-abc123" -KeepAll
 
 **Synopsis:** Overrides a policy check
 
-**Description:** Overrides a soft-mandatory or advisory policy check to allow a run to proceed
+**Description:** Overrides a Sentinel policy check that failed, so that the run can go on. This is not possible when a hard-mandatory policy failed.
 
 **Parameters:**
 
@@ -10660,7 +10661,7 @@ Set-TfcWorkspaceTagBinding -WorkspaceId "ws-123" -TagBindings @() -Replace
 
 **Synopsis:** Sets a variable in a workspace
 
-**Description:** Creates a variable in a Terraform Cloud workspace, or updates the one with the same key and category. An update keeps the HCL and
+**Description:** Creates a variable in an HCP Terraform workspace, or updates the one with the same key and category. An update keeps the HCL and
 sensitive settings and the description unless they are given
 
 **Parameters:**
@@ -11045,7 +11046,7 @@ Stop-TfcWorkspaceTransfer -TransferId "wt-abc123"
 
 **Synopsis:** Suspend a user account
 
-**Description:** Suspends a user account in Terraform Cloud (requires admin access)
+**Description:** Suspends a user account, which cannot sign in until Resume-TfcUser reactivates it. Only for site administrators of Terraform Enterprise.
 
 **Parameters:**
 
@@ -11178,7 +11179,7 @@ Test-TfcSystemConnection
 
 **Synopsis:** Tests if a workspace ID is valid
 
-**Description:** Validates the format of a Terraform Cloud workspace ID
+**Description:** Validates the format of an HCP Terraform workspace ID
 
 **Parameters:**
 
@@ -11740,7 +11741,7 @@ Update-TfcNotificationConfiguration -NotificationConfigurationId "nc-abc123" -En
 
 **Synopsis:** Updates an OAuth client
 
-**Description:** Updates an existing OAuth client configuration in Terraform Cloud
+**Description:** Updates an existing OAuth client configuration in HCP Terraform
 
 **Parameters:**
 
@@ -11930,7 +11931,7 @@ Update-TfcPolicySet -PolicySetId "polset-abc123" -ProjectIds "prj-abc123" -Exclu
 
 **Synopsis:** Updates a policy set parameter
 
-**Description:** Updates an existing parameter for a policy set in Terraform Cloud
+**Description:** Updates an existing parameter for a policy set in HCP Terraform
 
 **Parameters:**
 
@@ -11976,7 +11977,7 @@ Update-TfcPolicySetPrewrittenPolicy -PolicySetId "polset-123" -PolicyIds "pol-1"
 
 **Synopsis:** Updates a project
 
-**Description:** Updates an existing project in Terraform Cloud, including project-level
+**Description:** Updates an existing project in HCP Terraform, including project-level
 defaults that inherit to workspaces.
 
 **Parameters:**
@@ -12410,7 +12411,7 @@ Update-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xy
 
 **Synopsis:** Updates a workspace
 
-**Description:** Updates an existing workspace in Terraform Cloud
+**Description:** Updates an existing workspace in HCP Terraform
 
 **Parameters:**
 
@@ -12507,7 +12508,7 @@ Update-TfcWorkspaceTeamAccess -TeamWorkspaceId "tws-abc123" -Access "plan"
 
 **Synopsis:** Updates a variable in a workspace
 
-**Description:** Updates an existing variable in a Terraform Cloud workspace, which is found by its key or its ID. What is not given stays as it is
+**Description:** Updates an existing variable in an HCP Terraform workspace, which is found by its key or its ID. What is not given stays as it is
 
 **Parameters:**
 

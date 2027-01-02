@@ -2,7 +2,7 @@
 .SYNOPSIS
     Creates a new team
 .DESCRIPTION
-    Creates a new team in a Terraform Cloud organization
+    Creates a new team in an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

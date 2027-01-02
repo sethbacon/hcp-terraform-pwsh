@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a notification configuration
 .DESCRIPTION
-    Deletes a notification configuration from a workspace
+    Deletes a notification configuration of a workspace, a project or a team
 .PARAMETER NotificationConfigurationId
     The notification configuration ID to delete
 .EXAMPLE

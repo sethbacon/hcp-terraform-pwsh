@@ -2,7 +2,7 @@
 .SYNOPSIS
     List invoices
 .DESCRIPTION
-    Retrieves billing invoices for an organization (requires admin access)
+    Retrieves the earlier invoices of an organization that pays by credit card. Only in HCP Terraform.
 .PARAMETER OrganizationName
     The name of the organization
 .EXAMPLE

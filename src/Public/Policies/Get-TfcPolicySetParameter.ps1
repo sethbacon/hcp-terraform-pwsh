@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets policy set parameters
 .DESCRIPTION
-    Retrieves parameters for a policy set in Terraform Cloud
+    Retrieves parameters for a policy set in HCP Terraform
 .PARAMETER PolicySetId
     The ID of the policy set to get parameters for
 .PARAMETER ParameterId

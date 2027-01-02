@@ -2,7 +2,7 @@
 .SYNOPSIS
     Grant admin privileges to a user
 .DESCRIPTION
-    Grants site admin privileges to a user (requires admin access)
+    Makes a user a site administrator. Only for site administrators of Terraform Enterprise.
 .PARAMETER UserId
     The ID of the user (format: user-xxxxx)
 .EXAMPLE

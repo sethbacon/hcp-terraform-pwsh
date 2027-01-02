@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets OAuth clients for an organization
 .DESCRIPTION
-    Retrieves VCS providers (OAuth clients) for a Terraform Cloud organization
+    Retrieves VCS providers (OAuth clients) for an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER AllPages

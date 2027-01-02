@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    List admin users
+    Lists the users of Terraform Enterprise
 .DESCRIPTION
-    Retrieves all admin users in Terraform Cloud (requires admin access)
+    Retrieves the user accounts of the whole server, or those that match the filters. Only for site administrators of Terraform Enterprise.
 .PARAMETER Email
     Only list users with this email address
 .PARAMETER Username

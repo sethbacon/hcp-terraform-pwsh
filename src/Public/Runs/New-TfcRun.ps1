@@ -2,7 +2,7 @@
 .SYNOPSIS
     Creates a new run
 .DESCRIPTION
-    Creates a new run in a Terraform Cloud workspace
+    Creates a new run in an HCP Terraform workspace
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER Message

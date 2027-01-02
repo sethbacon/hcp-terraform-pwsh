@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-    Invokes the Terraform Cloud API
+    Invokes the HCP Terraform API
 .DESCRIPTION
-    A generic function for making API calls to Terraform Cloud
+    A generic function for making API calls to HCP Terraform
 .PARAMETER Uri
     The API endpoint URI (relative to the base API URL)
 .PARAMETER Method

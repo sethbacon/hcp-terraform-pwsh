@@ -1,10 +1,11 @@
 <#
 .SYNOPSIS
-    Removes a user from the organization
+    Deletes a user account
 .DESCRIPTION
-    Deletes a user account from HCP Terraform (admin only)
+    Deletes the account of a user on the whole server. To remove someone from one organization, use Remove-TfcOrganizationMembership.
+    The only owner of an organization cannot be deleted. Only for site administrators of Terraform Enterprise.
 .PARAMETER UserId
-    The ID of the user to remove
+    The ID of the user to delete (format: user-xxxxx)
 .EXAMPLE
     Remove-TfcUser -UserId "user-123"
 .OUTPUTS

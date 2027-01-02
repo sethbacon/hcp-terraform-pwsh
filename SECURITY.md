@@ -69,9 +69,11 @@ supply chain:
 ### Branch Protection (`main`)
 
 - Required status checks (strict — branch must be up-to-date with `main`):
-  `Build Module`, `Code Analysis`, `Test (PS 5.1-windows-latest)`,
-  `Test (PS 7.x-ubuntu-latest)`, `Test (PS 7.x-windows-latest)`,
-  `Test (PS 7.x-macos-latest)`, `Conventional PR Title`
+  `Build Module`, `Code Analysis`, `Test (PS 7.x-ubuntu-latest)`,
+  `Test (PS 7.x-windows-latest)`, `Test (PS 7.x-macos-latest)`,
+  `Integration Tests`, `Conventional PR Title`, `Dependency Review`,
+  `release-please can read the merged commit`, and the workflow checks
+  (hardening, zizmor and actionlint)
 - Required pull request reviews: 1 approving review, dismiss stale reviews,
   require code-owner review
 - Required conversation resolution: yes

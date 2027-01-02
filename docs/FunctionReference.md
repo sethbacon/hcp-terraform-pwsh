@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 536 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 555 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -434,6 +434,22 @@ Approve-TfcStackDeploymentRunPlans -StackDeploymentRunId "sdr-abc123"
 
 ---
 
+## Clear-TfcAdminOldOIDCKey
+
+**Synopsis:** Deletes old keys that signed workload tokens
+
+**Description:** Terraform Enterprise signs the tokens of dynamic provider credentials with this key. It deletes old
+ones 30 days after a change itself, so this is only for a key that somebody else may have. Use Reset-TfcAdminOIDCKey first.
+Only for site administrators of Terraform Enterprise.
+
+**Examples:**
+
+```powershell
+Clear-TfcAdminOldOIDCKey
+```
+
+---
+
 ## Close-TfcChangeRequest
 
 **Synopsis:** Archives a change request
@@ -754,6 +770,28 @@ Get-TfcAccount
 
 ---
 
+## Get-TfcAdminBanner
+
+**Synopsis:** Lists the announcements of Terraform Enterprise
+
+**Description:** Shows the banners of Terraform Enterprise, also those that start later. Only site administrators can do this without -Active.
+
+**Parameters:**
+
+- **Active** (switch): Only what users see now. This does not need a site administrator
+
+**Examples:**
+
+```powershell
+Get-TfcAdminBanner
+```
+
+```powershell
+Get-TfcAdminBanner -Active
+```
+
+---
+
 ## Get-TfcAdminOrganization
 
 **Synopsis:** Lists all organizations of Terraform Enterprise
@@ -836,6 +874,25 @@ Get-TfcAdminRun -From (Get-Date).AddDays(-1)
 
 ---
 
+## Get-TfcAdminSAMLCertificate
+
+**Synopsis:** Lists the certificates of the identity provider
+
+**Description:** Shows the certificates with which Terraform Enterprise checks the answers of the identity provider, or one of them, with the PEM text
+(cert) and the date when it expires. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **CertificateId** (string): The ID of one certificate (format: idpc-xxxxx)
+
+**Examples:**
+
+```powershell
+(Get-TfcAdminSAMLCertificate).data.attributes | Select-Object display-name, expires-at
+```
+
+---
+
 ## Get-TfcAdminSCIMGroup
 
 **Synopsis:** Lists the groups of the identity provider
@@ -886,6 +943,24 @@ answer. Only for site administrators of Terraform Enterprise.
 
 ```powershell
 Get-TfcAdminSCIMToken
+```
+
+---
+
+## Get-TfcAdminSettings
+
+**Synopsis:** Shows settings of Terraform Enterprise
+
+**Description:** Retrieves one kind of settings of the whole server. Passwords and keys are not in the answer. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Type** (string): The kind of settings: general, cost-estimation, customization, saml, smtp or twilio
+
+**Examples:**
+
+```powershell
+(Get-TfcAdminSettings -Type general).data.attributes
 ```
 
 ---
@@ -6166,6 +6241,53 @@ Move-TfcWorkspaceToProject -ProjectId "prj-abc123" -WorkspaceIds @("ws-123", "ws
 
 ---
 
+## New-TfcAdminBanner
+
+**Synopsis:** Shows an announcement on all pages of Terraform Enterprise
+
+**Description:** Puts a banner on all pages, now or at a given time. There can only be one: delete the old one first. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Title** (string): The heading, up to 100 characters
+- **Body** (string): The text, up to 500 characters. It can have HTML
+- **Style** (string): How the banner looks: info, warning or critical
+- **SignedInOnly** (switch): Do not show the banner on the sign-in page
+- **PublishAt** (datetime): Show the banner from this time on. It needs -ExpireAt, too
+- **ExpireAt** (datetime): Show the banner until this time. It needs -PublishAt, too
+
+**Examples:**
+
+```powershell
+New-TfcAdminBanner -Title "Maintenance" -Body "No runs on Saturday." -Style warning
+```
+
+```powershell
+New-TfcAdminBanner -Title "Maintenance" -Body "No runs now." -PublishAt "2027-02-06 08:00" -ExpireAt "2027-02-06 12:00"
+```
+
+---
+
+## New-TfcAdminSAMLCertificate
+
+**Synopsis:** Adds a certificate of the identity provider
+
+**Description:** Makes Terraform Enterprise trust one more certificate. Add the new one before the identity provider uses it, and delete the old one
+later. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Name** (string): A name for the certificate
+- **Certificate** (string): The certificate as PEM text
+
+**Examples:**
+
+```powershell
+New-TfcAdminSAMLCertificate -Name "Entra ID 2027" -Certificate (Get-Content ./entra.pem -Raw)
+```
+
+---
+
 ## New-TfcAdminSCIMToken
 
 **Synopsis:** Creates a SCIM token for Terraform Enterprise
@@ -7780,6 +7902,24 @@ New-TfcWorkspaceTransfer -WorkspaceId "ws-abc123" -DestinationOrganizationId "or
 
 ---
 
+## Remove-TfcAdminBanner
+
+**Synopsis:** Removes an announcement from Terraform Enterprise
+
+**Description:** Stops showing a banner. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **BannerId** (string): The ID of the banner (format: ab-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcAdminBanner -BannerId "ab-abc123"
+```
+
+---
+
 ## Remove-TfcAdminOrganization
 
 **Synopsis:** Deletes an organization of Terraform Enterprise
@@ -7794,6 +7934,24 @@ New-TfcWorkspaceTransfer -WorkspaceId "ws-abc123" -DestinationOrganizationId "or
 
 ```powershell
 Remove-TfcAdminOrganization -Organization "my-org"
+```
+
+---
+
+## Remove-TfcAdminSAMLCertificate
+
+**Synopsis:** Deletes a certificate of the identity provider
+
+**Description:** Makes Terraform Enterprise stop trusting a certificate. While SAML is on, the last certificate cannot be deleted. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **CertificateId** (string): The ID of the certificate (format: idpc-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcAdminSAMLCertificate -CertificateId "idpc-abc123"
 ```
 
 ---
@@ -9372,6 +9530,21 @@ Remove-TfcWorkspaceVCS -WorkspaceId "ws-123"
 
 ---
 
+## Reset-TfcAdminOIDCKey
+
+**Synopsis:** Replaces the key that signs workload tokens
+
+**Description:** Terraform Enterprise signs the tokens of dynamic provider credentials with this key. It changes the
+key every 90 days itself, so this is only for a key that somebody else may have. Then use Clear-TfcAdminOldOIDCKey. Only for site administrators of Terraform Enterprise.
+
+**Examples:**
+
+```powershell
+Reset-TfcAdminOIDCKey
+```
+
+---
+
 ## Restart-TfcStackDeploymentGroup
 
 **Synopsis:** Reruns a stack deployment group
@@ -9638,6 +9811,24 @@ is provided, writes the bundle to disk; otherwise returns the raw bytes.
 
 ```powershell
 Save-TfcStackConfigurationSourceBundle -StackConfigurationId "stackcfg-abc123" -OutputPath ./bundle.tar.gz
+```
+
+---
+
+## Send-TfcAdminTwilioTest
+
+**Synopsis:** Sends a test text message from Terraform Enterprise
+
+**Description:** Checks the text message settings with a message to a phone number. The number is not saved. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **PhoneNumber** (string): The phone number that gets the message
+
+**Examples:**
+
+```powershell
+Send-TfcAdminTwilioTest -PhoneNumber "555-555-0100"
 ```
 
 ---
@@ -10621,6 +10812,25 @@ Suspend-TfcUser -UserId user-abc123
 
 ---
 
+## Test-TfcAdminSAMLCertificate
+
+**Synopsis:** Checks a certificate before it is added
+
+**Description:** Shows whether Terraform Enterprise can read a certificate and whether it has expired (data.attributes.is-valid). Nothing is saved.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Certificate** (string): The certificate as PEM text
+
+**Examples:**
+
+```powershell
+(Test-TfcAdminSAMLCertificate -Certificate (Get-Content ./entra.pem -Raw)).data.attributes
+```
+
+---
+
 ## Test-TfcHYOKConfiguration
 
 **Synopsis:** Tests an existing HYOK configuration
@@ -10778,6 +10988,121 @@ Update-TfcAccountPassword -CurrentPassword (ConvertTo-SecureString "old" -AsPlai
 
 ---
 
+## Update-TfcAdminBanner
+
+**Synopsis:** Changes an announcement of Terraform Enterprise
+
+**Description:** Changes a banner. Settings that are not given stay as they are. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **BannerId** (string): The ID of the banner (format: ab-xxxxx)
+- **Title** (string): The new heading, up to 100 characters
+- **Body** (string): The new text, up to 500 characters. It can have HTML
+- **Style** (string): How the banner looks: info, warning or critical
+- **SignedInOnly** (bool): $true hides the banner on the sign-in page, $false shows it there, too
+- **PublishAt** (datetime): Show the banner from this time on. It needs -ExpireAt, too
+- **ExpireAt** (datetime): Show the banner until this time. It needs -PublishAt, too
+- **RemoveSchedule** (switch): Show the banner from now on until it is deleted
+
+**Examples:**
+
+```powershell
+Update-TfcAdminBanner -BannerId "ab-abc123" -Style critical -Body "The maintenance takes longer."
+```
+
+---
+
+## Update-TfcAdminCostEstimationSettings
+
+**Synopsis:** Changes the cost estimation settings of Terraform Enterprise
+
+**Description:** Turns cost estimation on or off for the whole server, and sets with which accounts it reads the prices of the clouds. Settings that are not given stay as they are.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Enabled** (bool): Whether organizations can use cost estimation
+- **AwsAccessKeyId** (string): The ID of an AWS access key
+- **AwsSecretKey** (securestring): The secret of the AWS access key
+- **GcpCredentials** (securestring): The JSON key of a service account of Google Cloud
+- **AzureClientId** (string): The client ID of an Azure application
+- **AzureClientSecret** (securestring): The client secret of the Azure application
+- **AzureSubscriptionId** (string): The ID of the Azure subscription
+- **AzureTenantId** (string): The ID of the Azure tenant
+
+**Examples:**
+
+```powershell
+Update-TfcAdminCostEstimationSettings -Enabled $true -AwsAccessKeyId "AKIAEXAMPLE" -AwsSecretKey (Read-Host -AsSecureString)
+```
+
+---
+
+## Update-TfcAdminCustomizationSettings
+
+**Synopsis:** Changes texts and links of Terraform Enterprise
+
+**Description:** Changes what users see on the pages of Terraform Enterprise. The texts can have HTML. Settings that are not given stay as they are.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **SupportEmailAddress** (string): The address for support in emails of Terraform Enterprise
+- **LoginHelp** (string): The text on the sign-in page
+- **Footer** (string): The text at the bottom of each page
+- **ErrorText** (string): The text on an error page
+- **NewUserText** (string): The text for users who are not in an organization yet
+- **InternalSupportUrl** (string): The address of the support link in the help menu
+- **InternalDocumentationUrl** (string): The address of the documentation link in the help menu
+- **InternalTutorialsUrl** (string): The address of the tutorials link in the help menu
+- **AvatarSources** (hashtable[]): Where pictures of users come from, such as @{ source = 'gravatar'; enabled = $false }
+
+**Examples:**
+
+```powershell
+Update-TfcAdminCustomizationSettings -LoginHelp "Sign in with your company account."
+```
+
+---
+
+## Update-TfcAdminGeneralSettings
+
+**Synopsis:** Changes the general settings of Terraform Enterprise
+
+**Description:** Changes limits and defaults of the whole server. Settings that are not given stay as they are.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **RequireTwoFactorForAdmins** (bool): Whether site administrators need two-factor authentication
+- **LimitUserOrganizationCreation** (bool): Whether only site administrators can create organizations
+- **EnablePublicRegistration** (bool): Whether anybody can create an account on the sign-up page
+- **ApiRateLimitingEnabled** (bool): Whether the number of API requests is limited
+- **ApiRateLimit** (int): The number of API requests per second that a client can send, at least 30
+- **PlanTimeout** (string): The longest time for a plan, such as "2h". An organization can have its own
+- **ApplyTimeout** (string): The longest time for an apply, such as "24h". An organization can have its own
+- **DefaultRemoteStateAccess** (bool): Whether the other workspaces of an organization can read the state of a new workspace
+- **SendPassingStatusesForUntriggeredSpeculativePlans** (bool): Whether pull requests that do not change the files of a workspace get a passing status
+- **AllowSpeculativePlansOnPullRequestsFromForks** (bool): Whether pull requests from forks start plans. Code from a fork can then read what a plan can read
+- **LimitOrganizationsPerUser** (bool): Whether the number of organizations of a user is limited
+- **DefaultOrganizationsPerUserCeiling** (int): The largest number of organizations of a user
+- **LimitWorkspacesPerOrganization** (bool): Whether the number of workspaces of an organization is limited
+- **DefaultWorkspacesPerOrganizationCeiling** (int): The largest number of workspaces of an organization
+- **AgentsEnabled** (bool): Whether agents can be used
+- **AgentPollingRetryAfter** (int): The seconds that an agent waits before it asks for work again
+- **AutomaticAssessmentInterval** (int): The hours between two automatic health assessments of a workspace
+- **MaximumConcurrentAssessments** (int): The largest number of health assessments at the same time
+- **StacksEnabled** (bool): Whether Stacks can be used
+
+**Examples:**
+
+```powershell
+Update-TfcAdminGeneralSettings -ApiRateLimit 50 -PlanTimeout "1h"
+```
+
+---
+
 ## Update-TfcAdminOrganization
 
 **Synopsis:** Changes the limits and the sharing of an organization
@@ -10800,6 +11125,65 @@ are. Only for site administrators of Terraform Enterprise.
 
 ```powershell
 Update-TfcAdminOrganization -Organization "my-org" -WorkspaceLimit 50 -PlanTimeout "1h"
+```
+
+---
+
+## Update-TfcAdminSAMLCertificate
+
+**Synopsis:** Changes a certificate of the identity provider
+
+**Description:** Renames a certificate of the identity provider, or replaces it. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **CertificateId** (string): The ID of the certificate (format: idpc-xxxxx)
+- **Name** (string): The new name
+- **Certificate** (string): The new certificate as PEM text
+
+**Examples:**
+
+```powershell
+Update-TfcAdminSAMLCertificate -CertificateId "idpc-abc123" -Name "Entra ID, old"
+```
+
+---
+
+## Update-TfcAdminSAMLSettings
+
+**Synopsis:** Changes the SAML settings of Terraform Enterprise
+
+**Description:** Sets how users sign in to the whole server with an identity provider. Wrong settings can lock users out. New-TfcAdminSAMLCertificate
+adds the certificate of the identity provider. Settings that are not given stay as they are.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Enabled** (bool): Whether users sign in with the identity provider
+- **ShowDebugDialog** (bool): Whether a site administrator sees the answer of the identity provider when signing in
+- **ProviderType** (string): The kind of identity provider: entra, okta or saml
+- **SsoEndpointUrl** (string): The address of the identity provider for signing in
+- **SloEndpointUrl** (string): The address of the identity provider for signing out
+- **AttrUsername** (string): The name of the SAML attribute with the user name
+- **AttrGroups** (string): The name of the SAML attribute with the teams
+- **TeamManagementEnabled** (bool): Whether the identity provider decides who is in which team
+- **AttrSiteAdmin** (string): The name of the SAML attribute that makes a user a site administrator
+- **SiteAdminRole** (string): The team name that makes a user a site administrator
+- **AttrSiteAuditor** (string): The name of the SAML attribute that makes a user a site auditor
+- **SiteAuditorRole** (string): The team name that makes a user a site auditor
+- **SsoApiTokenSessionTimeout** (int): The seconds after which a user has to sign in again to use API tokens
+- **AuthnRequestsSigned** (bool): Whether Terraform Enterprise signs its requests
+- **WantAssertionsSigned** (bool): Whether the identity provider has to sign its answers
+- **Certificate** (string): The certificate for signing requests, as PEM text
+- **PrivateKey** (securestring): The private key of the certificate, as PEM text
+- **SignatureSigningMethod** (string): How requests are signed: SHA1 or SHA256
+- **SignatureDigestMethod** (string): The digest of the signature: SHA1 or SHA256
+- **MaxMessageSizeInBytes** (int): The largest size of a SAML message
+
+**Examples:**
+
+```powershell
+Update-TfcAdminSAMLSettings -AttrGroups "MemberOf" -SsoApiTokenSessionTimeout 1209600
 ```
 
 ---
@@ -10829,6 +11213,32 @@ Update-TfcAdminSCIMSettings -SiteAuditorGroupId (Get-TfcAdminSCIMGroup -Search "
 
 ---
 
+## Update-TfcAdminSMTPSettings
+
+**Synopsis:** Changes the email settings of Terraform Enterprise
+
+**Description:** Sets with which server Terraform Enterprise sends emails. Settings that are not given stay as they are.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Enabled** (bool): Whether Terraform Enterprise sends emails
+- **Server** (string): The address of the mail server
+- **Port** (int): The port of the mail server
+- **Sender** (string): The email address of the sender
+- **Auth** (string): How to sign in to the mail server: none, plain or login
+- **Username** (string): The user name for the mail server
+- **Password** (securestring): The password for the mail server
+- **TestEmailAddress** (string): Send a test message to this address. The address is not saved
+
+**Examples:**
+
+```powershell
+Update-TfcAdminSMTPSettings -Enabled $true -Server "mail.example.com" -Port 587 -Sender "terraform@example.com" -Auth login -Username "terraform" -Password (Read-Host -AsSecureString)
+```
+
+---
+
 ## Update-TfcAdminTeamSCIMGroup
 
 **Synopsis:** Pauses or continues the updates of a team by its group
@@ -10845,6 +11255,28 @@ of the group. Only for site administrators of Terraform Enterprise.
 
 ```powershell
 Update-TfcAdminTeamSCIMGroup -TeamId "team-abc123" -Paused $true
+```
+
+---
+
+## Update-TfcAdminTwilioSettings
+
+**Synopsis:** Changes the text message settings of Terraform Enterprise
+
+**Description:** Sets with which Twilio account Terraform Enterprise sends text messages for two-factor authentication. Settings that are not given stay as they are.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Enabled** (bool): Whether Terraform Enterprise sends text messages
+- **AccountSid** (string): The ID of the Twilio account
+- **AuthToken** (securestring): The token of the Twilio account
+- **FromNumber** (string): The phone number that sends the messages
+
+**Examples:**
+
+```powershell
+Update-TfcAdminTwilioSettings -Enabled $true -AccountSid "AC123" -AuthToken (Read-Host -AsSecureString) -FromNumber "555-555-0100"
 ```
 
 ---

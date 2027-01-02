@@ -48,6 +48,15 @@
         'GET /admin/data-retention-policy-settings'                                                       = 'enterprise: admin/settings'
         'POST /admin/data-retention-policy-settings'                                                      = 'enterprise: admin/settings'
         'DELETE /admin/data-retention-policy-settings'                                                    = 'enterprise: admin/settings'
+        'GET /admin/cost-estimation-settings'                                                             = 'enterprise: admin/settings'
+        'PATCH /admin/cost-estimation-settings'                                                           = 'enterprise: admin/settings'
+        'GET /admin/smtp-settings'                                                                        = 'enterprise: admin/settings'
+        'PATCH /admin/smtp-settings'                                                                      = 'enterprise: admin/settings'
+        'GET /admin/twilio-settings'                                                                      = 'enterprise: admin/settings'
+        'PATCH /admin/twilio-settings'                                                                    = 'enterprise: admin/settings'
+        'POST /admin/twilio-settings/verify'                                                              = 'enterprise: admin/settings'
+        'POST /admin/oidc-settings/actions/rotate-key'                                                    = 'enterprise: admin/settings'
+        'POST /admin/oidc-settings/actions/trim-key'                                                      = 'enterprise: admin/settings'
         'GET /api/meta/ip-ranges'                                                                         = 'ip-ranges'
         'GET /api/registry/{}/v2/gpg-keys'                                                                = 'private-registry/providers/gpg-keys'
         'POST /api/registry/{}/v2/gpg-keys'                                                               = 'private-registry/providers/gpg-keys'
@@ -222,6 +231,10 @@
         'POST /admin/data-retention-policy-settings' = @{ keys = @('data'); data = 'object'; attributes = @('configuration-versions-delete-after-n-days', 'configuration-versions-keep-latest-count', 'delete-configuration-versions', 'delete-run-data-and-logs', 'delete-state-versions', 'run-data-and-logs-delete-after-n-days', 'run-data-keep-latest-count', 'state-versions-delete-after-n-days', 'state-versions-keep-latest-count') }
         # The specification takes the answer for the request here; this is the documentation page.
         'POST /workspace-transfers' = @{ keys = @('data'); data = 'object'; attributes = @('approval-mode', 'cleanup-on-failure', 'history-cutoff', 'policy-set-mode', 'variable-mode', 'workspace-prefix', 'workspace-suffix'); relationships = @('destination-organization', 'destination-project', 'source-workspace') }
+        'PATCH /admin/cost-estimation-settings' = @{ keys = @('data'); data = 'object'; attributes = @('aws-access-key-id', 'aws-secret-key', 'azure-client-id', 'azure-client-secret', 'azure-subscription-id', 'azure-tenant-id', 'enabled', 'gcp-credentials') }
+        'PATCH /admin/smtp-settings' = @{ keys = @('data'); data = 'object'; attributes = @('auth', 'enabled', 'host', 'password', 'port', 'sender', 'test-email-address', 'username') }
+        'PATCH /admin/twilio-settings' = @{ keys = @('data'); data = 'object'; attributes = @('account-sid', 'auth-token', 'enabled', 'from-number') }
+        'POST /admin/twilio-settings/verify' = @{ keys = @('data'); data = 'object'; attributes = @('test-number') }
         'POST /admin/opa-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'PATCH /admin/opa-versions/{}' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'POST /admin/sentinel-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }

@@ -61,6 +61,7 @@ Describe 'Secrets' {
         @{ name = 'Get-TfcTeam'; arguments = @{ Organization = 'my-org'; AllPages = $true } }
         @{ name = 'Get-TfcCurrentUser'; arguments = @{ UserToken = 'secret-token' } }
         @{ name = 'Save-TfcPlanExport'; arguments = @{ PlanExportId = 'pe-1'; OutputPath = 'x' } }
+        @{ name = 'Update-TfcAdminSMTPSettings'; arguments = @{ Password = [System.Net.NetworkCredential]::new('', 'secret-token').SecurePassword; Confirm = $false } }
     ) {
         Get-Text $name $arguments | Should -Not -Match 'secret-token'
     }

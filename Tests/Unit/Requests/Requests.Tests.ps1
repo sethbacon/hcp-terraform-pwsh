@@ -29,6 +29,14 @@ BeforeAll {
     function Format-Json([string]$Json) {
         if ($Json) { ConvertTo-Json (ConvertTo-Sorted ($Json | ConvertFrom-Json -AsHashtable -NoEnumerate)) -Depth 20 -Compress }
     }
+    # Requests.psd1 is data and cannot make a secure string, so a secret is a plain text there.
+    function Get-Value([string]$Name, [hashtable]$Arguments) {
+        $values = $Arguments.Clone()
+        foreach ($key in $Arguments.Keys | Where-Object { (Get-Command $Name).Parameters[$_].ParameterType -eq [securestring] }) {
+            $values[$key] = [System.Net.NetworkCredential]::new('', $Arguments[$key]).SecurePassword
+        }
+        return $values
+    }
 }
 
 AfterAll {
@@ -52,15 +60,18 @@ Describe 'Requests' {
 
     It '<name> sends <request>' -ForEach $cases {
         $confirm = if ((Get-Command $name).Parameters.ContainsKey('Confirm')) { @{ Confirm = $false } } else { @{} }
-        $answer = & $name @arguments @confirm
+        $values = Get-Value $name $arguments
+        $answer = & $name @values @confirm
 
         $sent.request | Should -BeExactly $request
         Format-Json (-join $sent.body) | Should -BeExactly (Format-Json $body)
         if ($result) { $answer | Should -BeTrue } else { $answer.data.id | Should -Be 'x-answer' }
     }
 
-    It '<name> changes nothing with -WhatIf' -ForEach ($cases | Where-Object { $_.request[-1] -notlike 'GET *' -or $_.request.Count -gt 1 } | Sort-Object { $_.name } -Unique) {
-        $null = & $name @arguments -WhatIf
+    # Test-TfcAdminSAMLCertificate sends a certificate only to have it checked.
+    It '<name> changes nothing with -WhatIf' -ForEach ($cases | Where-Object { $_.name -ne 'Test-TfcAdminSAMLCertificate' -and ($_.request[-1] -notlike 'GET *' -or $_.request.Count -gt 1) } | Sort-Object { $_.name } -Unique) {
+        $values = Get-Value $name $arguments
+        $null = & $name @values -WhatIf
 
         $sent | Where-Object request -notlike 'GET *' | Should -BeNullOrEmpty
     }
@@ -72,6 +83,9 @@ Describe 'Requests' {
         @{ name = 'Update-TfcStack'; arguments = @{ StackId = 'st-1' } }
         @{ name = 'Update-TfcAdminOrganization'; arguments = @{ Organization = 'my-org' } }
         @{ name = 'Update-TfcAdminSCIMSettings'; arguments = @{} }
+        @{ name = 'Update-TfcAdminGeneralSettings'; arguments = @{} }
+        @{ name = 'Update-TfcAdminSAMLCertificate'; arguments = @{ CertificateId = 'idpc-1' } }
+        @{ name = 'Update-TfcAdminBanner'; arguments = @{ BannerId = 'ab-1' } }
         @{ name = 'Update-TfcToolVersion'; arguments = @{ Tool = 'opa'; ToolVersionId = 'tool-1' } }
         @{ name = 'Update-TfcHYOKConfiguration'; arguments = @{ ConfigurationId = 'hyokc-1' } }
     ) {
@@ -173,6 +187,20 @@ Describe 'Requests' {
 
     It '<_> does not take -SiteWide:$false for all organizations' -ForEach 'Get-TfcDataRetentionPolicy', 'Remove-TfcDataRetentionPolicy' {
         { & $_ -SiteWide:$false } | Should -Throw '*Give -WorkspaceId*'
+
+        $sent | Should -BeNullOrEmpty
+    }
+
+    It 'a banner needs both times of its schedule: <_>' -ForEach 'PublishAt', 'ExpireAt' {
+        $one = @{ $_ = '2027-02-06T08:00:00Z' }
+        { New-TfcAdminBanner -Title 'a' -Body 'b' @one } | Should -Throw '*together*'
+        { Update-TfcAdminBanner -BannerId 'ab-1' @one } | Should -Throw '*together*'
+
+        $sent | Should -BeNullOrEmpty
+    }
+
+    It 'Update-TfcAdminBanner refuses to set and remove a schedule at once' {
+        { Update-TfcAdminBanner -BannerId 'ab-1' -PublishAt '2027-02-06' -ExpireAt '2027-02-07' -RemoveSchedule } | Should -Throw '*RemoveSchedule*'
 
         $sent | Should -BeNullOrEmpty
     }

@@ -1388,4 +1388,46 @@
         @{ arguments = @{ TeamId = 'team-1'; Paused = $false }; request = 'PATCH /admin/teams/team-1/scim-group-mapping'; body = '{"data":{"type":"scim-group-mapping","attributes":{"scim-sync-paused":false}}}'; result = $true }
     )
     'Remove-TfcAdminTeamSCIMGroup' = @{ arguments = @{ TeamId = 'team-1' }; request = 'DELETE /admin/teams/team-1/scim-group-mapping'; result = $true }
+
+    # Terraform Enterprise: settings
+    'Get-TfcAdminSettings' = @(
+        @{ arguments = @{ Type = 'Cost-Estimation' }; request = 'GET /admin/cost-estimation-settings' }
+        @{ arguments = @{ Type = 'saml' }; request = 'GET /admin/saml-settings' }
+    )
+    'Update-TfcAdminGeneralSettings' = @{ arguments = @{ RequireTwoFactorForAdmins = $true; LimitUserOrganizationCreation = $false; EnablePublicRegistration = $false; ApiRateLimitingEnabled = $true; ApiRateLimit = 50; PlanTimeout = '1h'; ApplyTimeout = '24h'; DefaultRemoteStateAccess = $false; SendPassingStatusesForUntriggeredSpeculativePlans = $true; AllowSpeculativePlansOnPullRequestsFromForks = $false; LimitOrganizationsPerUser = $true; DefaultOrganizationsPerUserCeiling = 3; LimitWorkspacesPerOrganization = $true; DefaultWorkspacesPerOrganizationCeiling = 100; AgentsEnabled = $true; AgentPollingRetryAfter = 20; AutomaticAssessmentInterval = 24; MaximumConcurrentAssessments = 5; StacksEnabled = $true }; request = 'PATCH /admin/general-settings'; body = '{"data":{"type":"general-settings","attributes":{"require-two-factor-for-admins":true,"limit-user-organization-creation":false,"enable-public-registration":false,"api-rate-limiting-enabled":true,"api-rate-limit":50,"plan-timeout":"1h","apply-timeout":"24h","default-remote-state-access":false,"send-passing-statuses-for-untriggered-speculative-plans":true,"allow-speculative-plans-on-pull-requests-from-forks":false,"limit-organizations-per-user":true,"default-organizations-per-user-ceiling":3,"limit-workspaces-per-organization":true,"default-workspaces-per-organization-ceiling":100,"agents-enabled":true,"agent-polling-retry-after":20,"automatic-assessment-interval":24,"maximum-concurrent-assessments":5,"stacks-enabled":true}}}' }
+    'Update-TfcAdminCostEstimationSettings' = @{ arguments = @{ Enabled = $true; AwsAccessKeyId = 'a'; AwsSecretKey = 's1'; GcpCredentials = 's2'; AzureClientId = 'c'; AzureClientSecret = 's3'; AzureSubscriptionId = 'd'; AzureTenantId = 'e' }; request = 'PATCH /admin/cost-estimation-settings'; body = '{"data":{"type":"cost-estimation-settings","attributes":{"enabled":true,"aws-access-key-id":"a","aws-secret-key":"s1","gcp-credentials":"s2","azure-client-id":"c","azure-client-secret":"s3","azure-subscription-id":"d","azure-tenant-id":"e"}}}' }
+    'Update-TfcAdminSAMLSettings' = @{ arguments = @{ Enabled = $true; ShowDebugDialog = $false; ProviderType = 'entra'; SsoEndpointUrl = 'https://a'; SloEndpointUrl = 'https://b'; AttrUsername = 'c'; AttrGroups = 'd'; TeamManagementEnabled = $true; AttrSiteAdmin = 'e'; SiteAdminRole = 'f'; AttrSiteAuditor = 'g'; SiteAuditorRole = 'h'; SsoApiTokenSessionTimeout = 60; AuthnRequestsSigned = $true; WantAssertionsSigned = $false; Certificate = 'i'; PrivateKey = 'j'; SignatureSigningMethod = 'SHA256'; SignatureDigestMethod = 'SHA256'; MaxMessageSizeInBytes = 9 }; request = 'PATCH /admin/saml-settings'; body = '{"data":{"type":"saml-settings","attributes":{"enabled":true,"debug":false,"provider-type":"entra","sso-endpoint-url":"https://a","slo-endpoint-url":"https://b","attr-username":"c","attr-groups":"d","team-management-enabled":true,"attr-site-admin":"e","site-admin-role":"f","attr-site-auditor":"g","site-auditor-role":"h","sso-api-token-session-timeout":60,"authn-requests-signed":true,"want-assertions-signed":false,"certificate":"i","private-key":"j","signature-signing-method":"SHA256","signature-digest-method":"SHA256","max-message-size-in-bytes":9}}}' }
+    'Update-TfcAdminSMTPSettings' = @{ arguments = @{ Enabled = $true; Server = 'mail'; Port = 587; Sender = 'a@b'; Auth = 'login'; Username = 'c'; Password = 'd'; TestEmailAddress = 'e@f' }; request = 'PATCH /admin/smtp-settings'; body = '{"data":{"type":"smtp-settings","attributes":{"enabled":true,"host":"mail","port":587,"sender":"a@b","auth":"login","username":"c","password":"d","test-email-address":"e@f"}}}' }
+    'Update-TfcAdminTwilioSettings' = @{ arguments = @{ Enabled = $true; AccountSid = 'a'; AuthToken = 'b'; FromNumber = 'c' }; request = 'PATCH /admin/twilio-settings'; body = '{"data":{"type":"twilio-settings","attributes":{"enabled":true,"account-sid":"a","auth-token":"b","from-number":"c"}}}' }
+    'Send-TfcAdminTwilioTest' = @{ arguments = @{ PhoneNumber = '555' }; request = 'POST /admin/twilio-settings/verify'; body = '{"data":{"attributes":{"test-number":"555"}}}'; result = $true }
+    'Update-TfcAdminCustomizationSettings' = @(
+        @{ arguments = @{ SupportEmailAddress = 'a@b'; LoginHelp = 'c'; Footer = 'd'; ErrorText = 'e'; NewUserText = 'f'; InternalSupportUrl = 'https://g'; InternalDocumentationUrl = 'https://h'; InternalTutorialsUrl = 'https://i' }; request = 'PATCH /admin/customization-settings'; body = '{"data":{"type":"customization-settings","attributes":{"support-email-address":"a@b","login-help":"c","footer":"d","error":"e","new-user":"f","internal-support-url":"https://g","internal-documentation-url":"https://h","internal-tutorials-url":"https://i"}}}' }
+        @{ arguments = @{ LoginHelp = ''; AvatarSources = @{ source = 'gravatar'; enabled = $false } }; request = 'PATCH /admin/customization-settings'; body = '{"data":{"type":"customization-settings","attributes":{"login-help":"","avatar-sources":[{"source":"gravatar","enabled":false}]}}}' }
+    )
+    'Get-TfcAdminSAMLCertificate' = @(
+        @{ arguments = @{  }; request = 'GET /admin/saml-settings/idp-certificates' }
+        @{ arguments = @{ CertificateId = 'idpc-1' }; request = 'GET /admin/saml-settings/idp-certificates/idpc-1' }
+    )
+    'New-TfcAdminSAMLCertificate' = @{ arguments = @{ Name = 'a'; Certificate = 'pem' }; request = 'POST /admin/saml-settings/idp-certificates'; body = '{"data":{"type":"saml-idp-certificates","attributes":{"display-name":"a","cert":"pem"}}}' }
+    'Update-TfcAdminSAMLCertificate' = @(
+        @{ arguments = @{ CertificateId = 'idpc-1'; Name = 'a' }; request = 'PATCH /admin/saml-settings/idp-certificates/idpc-1'; body = '{"data":{"type":"saml-idp-certificates","attributes":{"display-name":"a"}}}' }
+        @{ arguments = @{ CertificateId = 'idpc-1'; Certificate = 'pem' }; request = 'PATCH /admin/saml-settings/idp-certificates/idpc-1'; body = '{"data":{"type":"saml-idp-certificates","attributes":{"cert":"pem"}}}' }
+    )
+    'Remove-TfcAdminSAMLCertificate' = @{ arguments = @{ CertificateId = 'idpc-1' }; request = 'DELETE /admin/saml-settings/idp-certificates/idpc-1'; result = $true }
+    'Test-TfcAdminSAMLCertificate' = @{ arguments = @{ Certificate = 'pem' }; request = 'POST /admin/saml-settings/actions/cert-validation'; body = '{"data":{"type":"saml-cert-validations","attributes":{"cert":"pem"}}}' }
+    'Get-TfcAdminBanner' = @(
+        @{ arguments = @{  }; request = 'GET /admin/banners' }
+        @{ arguments = @{ Active = $true }; request = 'GET /banners' }
+    )
+    'New-TfcAdminBanner' = @(
+        @{ arguments = @{ Title = 'a'; Body = 'b' }; request = 'POST /admin/banners'; body = '{"data":{"type":"admin-banners","attributes":{"title":"a","body":"b","style":"info","audience":"all_users"}}}' }
+        @{ arguments = @{ Title = 'a'; Body = 'b'; Style = 'critical'; SignedInOnly = $true; PublishAt = '2027-02-06T08:00:00Z'; ExpireAt = '2027-02-06T12:00:00Z' }; request = 'POST /admin/banners'; body = '{"data":{"type":"admin-banners","attributes":{"title":"a","body":"b","style":"critical","audience":"authenticated_only","scheduled-publish-at":"2027-02-06T08:00:00Z","scheduled-expire-at":"2027-02-06T12:00:00Z","timezone":"UTC"}}}' }
+    )
+    'Update-TfcAdminBanner' = @(
+        @{ arguments = @{ BannerId = 'ab-1'; Title = 'a'; Body = 'b'; Style = 'warning'; SignedInOnly = $false; PublishAt = '2027-02-06T08:00:00Z'; ExpireAt = '2027-02-06T12:00:00Z' }; request = 'PATCH /admin/banners/ab-1'; body = '{"data":{"type":"admin-banners","attributes":{"title":"a","body":"b","style":"warning","audience":"all_users","scheduled-publish-at":"2027-02-06T08:00:00Z","scheduled-expire-at":"2027-02-06T12:00:00Z","timezone":"UTC"}}}' }
+        @{ arguments = @{ BannerId = 'ab-1'; SignedInOnly = $true; RemoveSchedule = $true }; request = 'PATCH /admin/banners/ab-1'; body = '{"data":{"type":"admin-banners","attributes":{"audience":"authenticated_only","scheduled-publish-at":null,"scheduled-expire-at":null,"timezone":null}}}' }
+    )
+    'Remove-TfcAdminBanner' = @{ arguments = @{ BannerId = 'ab-1' }; request = 'DELETE /admin/banners/ab-1'; result = $true }
+    'Reset-TfcAdminOIDCKey' = @{ arguments = @{  }; request = 'POST /admin/oidc-settings/actions/rotate-key'; result = $true }
+    'Clear-TfcAdminOldOIDCKey' = @{ arguments = @{  }; request = 'POST /admin/oidc-settings/actions/trim-key'; result = $true }
 }

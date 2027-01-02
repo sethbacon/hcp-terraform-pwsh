@@ -1,6 +1,6 @@
 # HCP Terraform API coverage
 
-Measured on 1 January 2027, with 536 exported functions.
+Measured on 1 January 2027, with 555 exported functions.
 
 | | Count |
 | --- | ---: |
@@ -37,8 +37,8 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 | `Get-TfcStackDeploymentLog` | `Get-TfcStackDeploymentStepDetails` and `Get-TfcStackDeploymentStepArtifact` |
 | `Get-TfcStackOutput`, `Get-TfcStackResource` | `Get-TfcStackStateDescription` |
 | `Get-TfcTwoFactorSettings`, `Update-TfcTwoFactorSettings` | `Get-TfcOrganization`, and `Update-TfcOrganization` with `-CollaboratorAuthPolicy` |
-| `Get-TfcAdminSettings`, `Update-TfcAdminSettings` | `/admin/general-settings`, only in Terraform Enterprise |
-| `Get-TfcSAMLSettings`, `Update-TfcSAMLSettings`, `Revoke-TfcSAMLSettings` | `/admin/saml-settings`, only in Terraform Enterprise |
+| `Update-TfcAdminSettings` | `Update-TfcAdminGeneralSettings`, only in Terraform Enterprise. `Get-TfcAdminSettings` is back and works now |
+| `Get-TfcSAMLSettings`, `Update-TfcSAMLSettings`, `Revoke-TfcSAMLSettings` | `Get-TfcAdminSettings -Type saml` and `Update-TfcAdminSAMLSettings`, only in Terraform Enterprise |
 
 ### The API has nothing like this
 

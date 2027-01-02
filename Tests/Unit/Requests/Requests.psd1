@@ -338,6 +338,8 @@
     'Get-TfcRunTaskStageDetails' = @{ arguments = @{ TaskStageId = 'ts-1' }; request = 'GET /task-stages/ts-1' }
     'Set-TfcRunTaskStageOverride' = @{ arguments = @{ TaskStageId = 'ts-1' }; request = 'POST /task-stages/ts-1/actions/override' }
     'Get-TfcRunTaskConfig' = @(
+        @{ arguments = @{ Organization = 'my-org'; ProjectId = 'prj-1'; AllPages = $true }; request = 'GET /organizations/my-org/task-configs?filter[target_type]=projects&filter[target_id]=prj-1 (all pages)' }
+        @{ arguments = @{ Organization = 'my-org'; RunTaskId = 'task-1' }; request = 'GET /organizations/my-org/task-configs/for-owner?q[task_id]=task-1&q[owner_type]=organizations&q[owner_id]=my-org' }
         @{ arguments = @{ Organization = 'my-org'; ProjectId = 'prj-1' }; request = 'GET /organizations/my-org/task-configs?filter[target_type]=projects&filter[target_id]=prj-1' }
         @{ arguments = @{ Organization = 'my-org'; ProjectId = 'prj-1'; AllPages = $true }; request = 'GET /organizations/my-org/task-configs?filter[target_type]=projects&filter[target_id]=prj-1 (all pages)' }
     )
@@ -1116,7 +1118,12 @@
     'Get-TfcProjectNotificationConfiguration' = @{ arguments = @{ ProjectId = 'prj-1'; AllPages = $true }; request = 'GET /projects/prj-1/notification-configurations (all pages)' }
     'Get-TfcTeamNotificationConfiguration' = @{ arguments = @{ TeamId = 'team-1'; AllPages = $true }; request = 'GET /teams/team-1/notification-configurations (all pages)' }
     'Get-TfcOAuthClient' = @{ arguments = @{ Organization = 'my-org'; AllPages = $true }; request = 'GET /organizations/my-org/oauth-clients (all pages)' }
-    'Get-TfcOAuthToken' = @{ arguments = @{ OAuthClientId = 'oc-1'; AllPages = $true }; request = 'GET /oauth-clients/oc-1/oauth-tokens (all pages)' }
+    'Get-TfcOAuthToken' = @(
+        @{ arguments = @{ OAuthClientId = 'oc-1'; AllPages = $true }; request = 'GET /oauth-clients/oc-1/oauth-tokens (all pages)' }
+        @{ arguments = @{ OAuthClientId = 'oc-1'; AllPages = $true }; request = 'GET /oauth-clients/oc-1/oauth-tokens (all pages)' }
+        @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/oauth-tokens' }
+        @{ arguments = @{ Organization = 'my-org'; Provider = 'github'; AllPages = $true }; request = 'GET /organizations/my-org/oauth-tokens?filter[provider]=github (all pages)' }
+    )
     'Get-TfcPolicyCheck' = @{ arguments = @{ RunId = 'run-1'; AllPages = $true }; request = 'GET /runs/run-1/policy-checks (all pages)' }
     'Get-TfcPolicyEvaluationTask' = @{ arguments = @{ TaskStageId = 'ts-1'; AllPages = $true }; request = 'GET /task-stages/ts-1/policy-evaluations (all pages)' }
     'Get-TfcPolicySetParameter' = @{ arguments = @{ PolicySetId = 'polset-1'; AllPages = $true }; request = 'GET /policy-sets/polset-1/parameters (all pages)' }
@@ -1210,4 +1217,30 @@
         @{ arguments = @{ StackDeploymentStepId = 'sds-1'; Reason = 'It hangs' }; request = 'POST /stack-deployment-steps/sds-1/fail'; body = '{"reason":"It hangs"}' }
         @{ arguments = @{ StackDeploymentStepId = 'sds-1' }; request = 'POST /stack-deployment-steps/sds-1/fail' }
     )
+
+    # Repositories and run tasks
+    'Get-TfcOAuthTokenRepository' = @(
+        @{ arguments = @{ OAuthTokenId = 'ot-1' }; request = 'GET /oauth-tokens/ot-1/authorized-repos?page[number]=1&page[size]=20' }
+        @{ arguments = @{ OAuthTokenId = 'ot-1'; VcsOrganization = 'my devops'; PageNumber = 2; PageSize = 50 }; request = 'GET /oauth-tokens/ot-1/authorized-repos?organization=my%20devops&page[number]=2&page[size]=50' }
+    )
+    'Get-TfcOAuthTokenVcsOrganization' = @{ arguments = @{ OAuthTokenId = 'ot-1' }; request = 'GET /oauth-tokens/ot-1/vcs-organizations' }
+    'Get-TfcVcsRepository' = @{ arguments = @{ Organization = 'my-org'; OAuthTokenId = 'ot-1'; Repository = 'me/app' }; request = 'GET /organizations/my-org/vcs/repo?oauth_token_id=ot-1&identifier=me%2Fapp' }
+    'Get-TfcVcsRepositoryDirectory' = @(
+        @{ arguments = @{ Organization = 'my-org'; OAuthTokenId = 'ot-1'; Repository = 'me/app' }; request = 'GET /organizations/my-org/vcs/tree?oauth_token_id=ot-1&identifier=me%2Fapp' }
+        @{ arguments = @{ Organization = 'my-org'; OAuthTokenId = 'ot-1'; Repository = 'me/app'; Branch = 'feat/a' }; request = 'GET /organizations/my-org/vcs/tree?oauth_token_id=ot-1&identifier=me%2Fapp&branch=feat%2Fa' }
+    )
+    'Get-TfcGitHubAppRepository' = @{ arguments = @{ OrganizationName = 'my-org'; InstallationId = 'ghain-1'; AllPages = $true }; request = 'GET /organizations/my-org/github-app-installations/ghain-1/repos (all pages)' }
+    'Get-TfcGitHubAppOAuthToken' = @{ arguments = @{ UserId = 'user-1'; AllPages = $true }; request = 'GET /users/user-1/github-app-oauth-tokens (all pages)' }
+    'Add-TfcGitHubAppInstallation' = @{ arguments = @{ OrganizationName = 'my-org'; InstallationId = 'ghain-1' }; request = 'POST /organizations/my-org/github-app-installations/ghain-1/link-account'; result = $true }
+    'Get-TfcRunTaskIntegration' = @(
+        @{ arguments = @{ AllPages = $true }; request = 'GET /tasks/integrations (all pages)' }
+        @{ arguments = @{ Search = 'cloud'; IncludeInactive = $true }; request = 'GET /tasks/integrations?search=cloud&include_inactive=true' }
+    )
+    'Get-TfcRunTaskWorkspace' = @{ arguments = @{ RunTaskId = 'task-1'; Include = 'workspace'; AllPages = $true }; request = 'GET /tasks/task-1/relationships/workspace-tasks?include=workspace (all pages)' }
+    'Get-TfcRunTaskResultOutcome' = @(
+        @{ arguments = @{ TaskResultId = 'taskrs-1'; AllPages = $true }; request = 'GET /task-results/taskrs-1/outcomes (all pages)' }
+        @{ arguments = @{ OutcomeId = 'taskrso-1' }; request = 'GET /task-result-outcomes/taskrso-1' }
+        @{ arguments = @{ OutcomeId = 'taskrso-1'; Body = $true }; request = 'GET /task-result-outcomes/taskrso-1/body' }
+    )
+    'Get-TfcRunTaskResultBody' = @{ arguments = @{ TaskResultId = 'taskrs-1' }; request = 'GET /task-results/taskrs-1/body' }
 }

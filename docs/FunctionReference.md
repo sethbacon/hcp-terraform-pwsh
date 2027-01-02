@@ -1,6 +1,25 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 476 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 487 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+
+---
+
+## Add-TfcGitHubAppInstallation
+
+**Synopsis:** Links a GitHub App installation to an organization
+
+**Description:** Lets an organization use a GitHub App installation, so that its workspaces and modules can use the repositories.
+
+**Parameters:**
+
+- **OrganizationName** (string): The organization name
+- **InstallationId** (string): The ID of the GitHub App installation (format: ghain-xxxxx). Get-TfcGitHubAppInstallation lists them
+
+**Examples:**
+
+```powershell
+Add-TfcGitHubAppInstallation -OrganizationName "my-org" -InstallationId "ghain-123"
+```
 
 ---
 
@@ -1356,6 +1375,45 @@ Get-TfcGitHubAppInstallationDetails -InstallationId ghain-abc123
 
 ---
 
+## Get-TfcGitHubAppOAuthToken
+
+**Synopsis:** Lists the GitHub App tokens of a user
+
+**Description:** Retrieves the connections between a user and GitHub Apps. The answer does not have the tokens themselves.
+
+**Parameters:**
+
+- **UserId** (string): The ID of the user (format: user-xxxxx)
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcGitHubAppOAuthToken -UserId (Get-TfcAccount).data.id
+```
+
+---
+
+## Get-TfcGitHubAppRepository
+
+**Synopsis:** Lists the repositories of a GitHub App installation
+
+**Description:** Retrieves the repositories that an organization can use through a GitHub App installation.
+
+**Parameters:**
+
+- **OrganizationName** (string): The organization name
+- **InstallationId** (string): The ID of the GitHub App installation (format: ghain-xxxxx). Get-TfcGitHubAppInstallation lists them
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcGitHubAppRepository -OrganizationName "my-org" -InstallationId "ghain-123" -AllPages
+```
+
+---
+
 ## Get-TfcGPGKey
 
 **Synopsis:** Lists GPG keys for a registry
@@ -1829,19 +1887,25 @@ Get-TfcOAuthClientDetails -OAuthClientId "oc-123" -Include "oauth_tokens,project
 
 ## Get-TfcOAuthToken
 
-**Synopsis:** List OAuth tokens for an OAuth client
+**Synopsis:** Lists the OAuth tokens of an OAuth client or an organization
 
-**Description:** Retrieves all OAuth tokens associated with an OAuth client
+**Description:** Retrieves the OAuth tokens of one OAuth client, or of all OAuth clients of an organization
 
 **Parameters:**
 
 - **OAuthClientId** (string): The ID of the OAuth client (format: oc-xxxxx)
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **Organization** (string): The organization name, to list the tokens of all its OAuth clients
+- **Provider** (string): Only list the tokens for this VCS provider, for example github
 
 **Examples:**
 
 ```powershell
 Get-TfcOAuthToken -OAuthClientId oc-abc123
+```
+
+```powershell
+Get-TfcOAuthToken -Organization "my-org" -Provider github
 ```
 
 ---
@@ -1860,6 +1924,49 @@ Get-TfcOAuthToken -OAuthClientId oc-abc123
 
 ```powershell
 Get-TfcOAuthTokenDetails -OAuthTokenId ot-abc123
+```
+
+---
+
+## Get-TfcOAuthTokenRepository
+
+**Synopsis:** Lists the repositories of a VCS connection
+
+**Description:** Retrieves the repositories that an OAuth token can read. When there are more pages, meta.next-page of the answer has the number of the next one.
+
+**Parameters:**
+
+- **OAuthTokenId** (string): The ID of the OAuth token (format: ot-xxxxx). Get-TfcOAuthToken lists them
+- **VcsOrganization** (string): The name of the organization at the VCS provider. Azure DevOps needs it, and Get-TfcOAuthTokenVcsOrganization lists them
+- **PageNumber** (int): The page number to retrieve
+- **PageSize** (int): The number of results per page
+
+**Examples:**
+
+```powershell
+Get-TfcOAuthTokenRepository -OAuthTokenId "ot-123"
+```
+
+```powershell
+Get-TfcOAuthTokenRepository -OAuthTokenId "ot-123" -VcsOrganization "my-devops-org" -PageNumber 2
+```
+
+---
+
+## Get-TfcOAuthTokenVcsOrganization
+
+**Synopsis:** Lists the Azure DevOps organizations of a VCS connection
+
+**Description:** Retrieves the organizations at the VCS provider that an OAuth token can read. Only connections to Azure DevOps have them.
+
+**Parameters:**
+
+- **OAuthTokenId** (string): The ID of the OAuth token (format: ot-xxxxx). Get-TfcOAuthToken lists them
+
+**Examples:**
+
+```powershell
+Get-TfcOAuthTokenVcsOrganization -OAuthTokenId "ot-123"
 ```
 
 ---
@@ -3441,17 +3548,22 @@ Get-TfcRunTask -Organization "my-org"
 
 ## Get-TfcRunTaskConfig
 
-**Synopsis:** Lists the run task configurations of a project
+**Synopsis:** Gets the run task configurations of a project or an organization
 
-**Description:** Retrieves the configurations that attach run tasks to a project.
+**Description:** Retrieves the configurations that attach run tasks to a project, or the one that attaches a run task to the whole organization.
 
 **Parameters:**
 
 - **Organization** (string): The name of the organization
 - **ProjectId** (string): The ID of the project
 - **AllPages** (switch): Switch to retrieve all pages of results
+- **RunTaskId** (string): The ID of a run task, to get its configuration for the whole organization
 
 **Examples:**
+
+```powershell
+Get-TfcRunTaskConfig -Organization "my-org" -RunTaskId "task-123"
+```
 
 ```powershell
 Get-TfcRunTaskConfig -Organization "my-org" -ProjectId "prj-123"
@@ -3478,6 +3590,45 @@ Get-TfcRunTaskDetails -TaskId "task-abc123"
 
 ---
 
+## Get-TfcRunTaskIntegration
+
+**Synopsis:** Lists the services that HCP Terraform has run tasks for
+
+**Description:** Retrieves the integrations that a run task can use, with the stages and settings of each.
+
+**Parameters:**
+
+- **Search** (string): Only list integrations with this text in their name
+- **IncludeInactive** (switch): Also list integrations that are not active
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRunTaskIntegration
+```
+
+---
+
+## Get-TfcRunTaskResultBody
+
+**Synopsis:** Gets the data of a run task of HCP Terraform
+
+**Description:** Retrieves the data of a result from a run task that runs in HCP Terraform itself. Results of other services have none, and the answer
+is 404.
+
+**Parameters:**
+
+- **TaskResultId** (string): The ID of the run task result (format: taskrs-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcRunTaskResultBody -TaskResultId "taskrs-123"
+```
+
+---
+
 ## Get-TfcRunTaskResultDetails
 
 **Synopsis:** Get detailed run task result information
@@ -3492,6 +3643,32 @@ Get-TfcRunTaskDetails -TaskId "task-abc123"
 
 ```powershell
 Get-TfcRunTaskResultDetails -TaskResultId taskrs-abc123
+```
+
+---
+
+## Get-TfcRunTaskResultOutcome
+
+**Synopsis:** Gets the findings of a run task
+
+**Description:** Retrieves the outcomes that a service sent with its run task result, each with a description, tags and a link.
+When body-uploaded is true, the outcome also has a text in Markdown.
+
+**Parameters:**
+
+- **TaskResultId** (string): The ID of the run task result (format: taskrs-xxxxx), to list all its outcomes
+- **OutcomeId** (string): The ID of one outcome (format: taskrso-xxxxx)
+- **Body** (switch): Get the text of the outcome in place of its description, tags and link
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRunTaskResultOutcome -TaskResultId "taskrs-123"
+```
+
+```powershell
+Get-TfcRunTaskResultOutcome -OutcomeId "taskrso-123" -Body
 ```
 
 ---
@@ -3529,6 +3706,26 @@ Get-TfcRunTaskStage -RunId "run-123"
 
 ```powershell
 Get-TfcRunTaskStageDetails -TaskStageId "ts-123"
+```
+
+---
+
+## Get-TfcRunTaskWorkspace
+
+**Synopsis:** Lists the workspaces that use a run task
+
+**Description:** Retrieves the connections between a run task and workspaces, with the stages and the enforcement level of each.
+
+**Parameters:**
+
+- **RunTaskId** (string): The ID of the run task (format: task-xxxxx)
+- **Include** (string[]): Also return these related objects, under "included"
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRunTaskWorkspace -RunTaskId "task-123" -Include workspace
 ```
 
 ---
@@ -4806,6 +5003,48 @@ HCP Terraform returns the events of the last 10 days.
 
 ```powershell
 Get-TfcVCSEvent -Organization "my-org" -Level "error"
+```
+
+---
+
+## Get-TfcVcsRepository
+
+**Synopsis:** Checks whether a VCS connection can read a repository
+
+**Description:** Asks the VCS provider for a repository. The attribute exists of the answer says whether it is there and can be read.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **OAuthTokenId** (string): The ID of the OAuth token (format: ot-xxxxx). Get-TfcOAuthToken lists them
+- **Repository** (string): The repository, for example my-github-org/my-repo
+
+**Examples:**
+
+```powershell
+(Get-TfcVcsRepository -Organization "my-org" -OAuthTokenId "ot-123" -Repository "my-github-org/my-repo").data.attributes.exists
+```
+
+---
+
+## Get-TfcVcsRepositoryDirectory
+
+**Synopsis:** Lists the directories of a repository
+
+**Description:** Retrieves the directories of a repository through a VCS connection, for example to choose the working directory of a workspace.
+Files are not in the list.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **OAuthTokenId** (string): The ID of the OAuth token (format: ot-xxxxx). Get-TfcOAuthToken lists them
+- **Repository** (string): The repository, for example my-github-org/my-repo
+- **Branch** (string): The branch, tag or commit. Without it, the default branch is used
+
+**Examples:**
+
+```powershell
+Get-TfcVcsRepositoryDirectory -Organization "my-org" -OAuthTokenId "ot-123" -Repository "my-github-org/my-repo" -Branch "main"
 ```
 
 ---

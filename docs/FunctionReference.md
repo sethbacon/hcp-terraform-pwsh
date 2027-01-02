@@ -1,6 +1,26 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 520 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 536 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+
+---
+
+## Add-TfcAdminTeamSCIMGroup
+
+**Synopsis:** Connects a team to a group of the identity provider
+
+**Description:** Makes the members of a SCIM group the members of a team. Users who are not in the group lose their place in the team; service accounts
+stay. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **TeamId** (string): The ID of the team (format: team-xxxxx)
+- **SCIMGroupId** (string): The ID of the group. Get-TfcAdminSCIMGroup lists them
+
+**Examples:**
+
+```powershell
+Add-TfcAdminTeamSCIMGroup -TeamId "team-abc123" -SCIMGroupId "ef498761-2cc7-4569-9bd9-970a270dbb88"
+```
 
 ---
 
@@ -491,6 +511,22 @@ Deny-TfcRun -RunId "run-123" -Comment "Changes not approved"
 
 ---
 
+## Disable-TfcAdminSCIM
+
+**Synopsis:** Turns SCIM off and resets it
+
+**Description:** Ends the work of the identity provider for the whole server. It also removes the groups of the site administrators and the site
+auditors from the settings. To stop it only for a while, use Update-TfcAdminSCIMSettings -Paused $true.
+Only for site administrators of Terraform Enterprise.
+
+**Examples:**
+
+```powershell
+Disable-TfcAdminSCIM
+```
+
+---
+
 ## Disable-TfcDriftDetection
 
 **Synopsis:** Disable drift detection for a workspace
@@ -542,6 +578,21 @@ Disable-TfcSCIMConfiguration -Organization "my-org"
 
 ```powershell
 Disable-TfcUserTwoFactor -UserId user-abc123
+```
+
+---
+
+## Enable-TfcAdminSCIM
+
+**Synopsis:** Turns SCIM on for Terraform Enterprise
+
+**Description:** Lets an identity provider manage the users and groups of the whole server. SAML sign-on must already be on.
+Only for site administrators of Terraform Enterprise.
+
+**Examples:**
+
+```powershell
+Enable-TfcAdminSCIM
 ```
 
 ---
@@ -781,6 +832,78 @@ Get-TfcAdminRun -Status pending, plan_queued -Include workspace -AllPages
 
 ```powershell
 Get-TfcAdminRun -From (Get-Date).AddDays(-1)
+```
+
+---
+
+## Get-TfcAdminSCIMGroup
+
+**Synopsis:** Lists the groups of the identity provider
+
+**Description:** Shows the groups that the identity provider has sent to Terraform Enterprise with SCIM. Add-TfcAdminTeamSCIMGroup connects one to a
+team. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Search** (string): Only groups with this text in their name
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcAdminSCIMGroup -Search "platform"
+```
+
+---
+
+## Get-TfcAdminSCIMSettings
+
+**Synopsis:** Shows the SCIM settings of Terraform Enterprise
+
+**Description:** Shows whether an identity provider manages the users and groups of the whole server, and which groups make users site administrators
+and site auditors. Only for site administrators of Terraform Enterprise.
+
+**Examples:**
+
+```powershell
+Get-TfcAdminSCIMSettings
+```
+
+---
+
+## Get-TfcAdminSCIMToken
+
+**Synopsis:** Lists the SCIM tokens of Terraform Enterprise
+
+**Description:** Shows the tokens with which an identity provider signs in to the whole server, or one of them. The tokens themselves are not in the
+answer. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **TokenId** (string): The ID of one token (format: at-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcAdminSCIMToken
+```
+
+---
+
+## Get-TfcAdminTeamSCIMGroup
+
+**Synopsis:** Shows which group of the identity provider a team has
+
+**Description:** Shows the SCIM group that decides who is in a team. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **TeamId** (string): The ID of the team (format: team-xxxxx)
+
+**Examples:**
+
+```powershell
+Get-TfcAdminTeamSCIMGroup -TeamId "team-abc123"
 ```
 
 ---
@@ -5477,6 +5600,30 @@ Get-TfcWorkspaceTagBinding -WorkspaceId "ws-123"
 
 ---
 
+## Get-TfcWorkspaceTransfer
+
+**Synopsis:** Lists the transfers of workspaces to other organizations
+
+**Description:** Shows the transfers that you have access to, or one of them, with the status and what it waits for. Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **TransferId** (string): The ID of one transfer (format: wt-xxxxx)
+- **IncludeEvents** (switch): Also return what happened in a transfer, such as errors, under "included"
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcWorkspaceTransfer -AllPages
+```
+
+```powershell
+Get-TfcWorkspaceTransfer -TransferId "wt-abc123" -IncludeEvents
+```
+
+---
+
 ## Get-TfcWorkspaceVariable
 
 **Synopsis:** Gets variables from a workspace
@@ -6015,6 +6162,27 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -Reason "Maintenan
 
 ```powershell
 Move-TfcWorkspaceToProject -ProjectId "prj-abc123" -WorkspaceIds @("ws-123", "ws-456")
+```
+
+---
+
+## New-TfcAdminSCIMToken
+
+**Synopsis:** Creates a SCIM token for Terraform Enterprise
+
+**Description:** Creates a token with which an identity provider signs in to the whole server. Only the answer to this request contains the token
+(data.attributes.token). Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Description** (string): What the token is for
+- **ExpiresAt** (datetime): When the token expires: at least 29 and at most 365 days from now. 365 days is the default
+
+**Examples:**
+
+```powershell
+$token = New-TfcAdminSCIMToken -Description "Entra ID" -ExpiresAt (Get-Date).AddDays(90)
+$token.data.attributes.token
 ```
 
 ---
@@ -7582,6 +7750,36 @@ New-TfcWorkspace -Organization "my-org" -Name "new-workspace" -TagBindings @{ ke
 
 ---
 
+## New-TfcWorkspaceTransfer
+
+**Synopsis:** Moves a workspace to another organization
+
+**Description:** Copies a workspace with its runs, states, variables and tags to another organization. Then the transfer waits until
+Resume-TfcWorkspaceTransfer approves it, and deletes the workspace in the old organization. The new workspace keeps the ID.
+Connections to a repository, SSH keys, variable sets, notifications, run triggers, agent pools, run tasks and team access are not
+copied. It needs a user token of a site administrator or of an owner of both organizations. Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace to move (format: ws-xxxxx). It must not be locked
+- **DestinationOrganizationId** (string): The ID of the other organization (format: org-xxxxx), data.attributes.external-id of Get-TfcOrganization
+- **DestinationProjectId** (string): The ID of a project in the other organization (format: prj-xxxxx)
+- **NamePrefix** (string): A text to put before the name of the workspace
+- **NameSuffix** (string): A text to put after the name of the workspace
+- **HistorySince** (datetime): Only copy runs and states after this time. The default is all
+- **SkipVariables** (switch): Do not copy the variables
+- **SkipPolicySets** (switch): Do not connect policy sets that have the same name in the other organization
+- **CleanupOnFailure** (switch): Delete the new workspace when the transfer fails
+- **AutoApprove** (switch): Delete the workspace in the old organization without waiting for an approval
+
+**Examples:**
+
+```powershell
+New-TfcWorkspaceTransfer -WorkspaceId "ws-abc123" -DestinationOrganizationId "org-abc123" -DestinationProjectId "prj-abc123"
+```
+
+---
+
 ## Remove-TfcAdminOrganization
 
 **Synopsis:** Deletes an organization of Terraform Enterprise
@@ -7596,6 +7794,42 @@ New-TfcWorkspace -Organization "my-org" -Name "new-workspace" -TagBindings @{ ke
 
 ```powershell
 Remove-TfcAdminOrganization -Organization "my-org"
+```
+
+---
+
+## Remove-TfcAdminSCIMToken
+
+**Synopsis:** Deletes a SCIM token of Terraform Enterprise
+
+**Description:** Deletes a token with which an identity provider signs in to the whole server. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **TokenId** (string): The ID of the token (format: at-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcAdminSCIMToken -TokenId "at-abc123"
+```
+
+---
+
+## Remove-TfcAdminTeamSCIMGroup
+
+**Synopsis:** Disconnects a team from its group of the identity provider
+
+**Description:** Ends the connection of a team with a SCIM group. The current members stay in the team. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **TeamId** (string): The ID of the team (format: team-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcAdminTeamSCIMGroup -TeamId "team-abc123"
 ```
 
 ---
@@ -9212,6 +9446,25 @@ Resume-TfcUser -UserId user-abc123
 
 ---
 
+## Resume-TfcWorkspaceTransfer
+
+**Synopsis:** Approves or continues the transfer of a workspace
+
+**Description:** Continues a transfer that waits. When it waits for an approval, this approves it: the workspace in the old organization is deleted,
+and the new one takes its ID. A canceled transfer cannot continue. Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **TransferId** (string): The ID of the transfer (format: wt-xxxxx)
+
+**Examples:**
+
+```powershell
+Resume-TfcWorkspaceTransfer -TransferId "wt-abc123"
+```
+
+---
+
 ## Revoke-TfcAdminPrivilege
 
 **Synopsis:** Revoke admin privileges from a user
@@ -10331,6 +10584,25 @@ Stop-TfcUserImpersonation
 
 ---
 
+## Stop-TfcWorkspaceTransfer
+
+**Synopsis:** Cancels the transfer of a workspace
+
+**Description:** Cancels a transfer before it deletes the workspace in the old organization. That workspace stays locked, and the new one stays, too:
+unlock the one and delete the other yourself. Only in Terraform Enterprise.
+
+**Parameters:**
+
+- **TransferId** (string): The ID of the transfer (format: wt-xxxxx)
+
+**Examples:**
+
+```powershell
+Stop-TfcWorkspaceTransfer -TransferId "wt-abc123"
+```
+
+---
+
 ## Suspend-TfcUser
 
 **Synopsis:** Suspend a user account
@@ -10528,6 +10800,51 @@ are. Only for site administrators of Terraform Enterprise.
 
 ```powershell
 Update-TfcAdminOrganization -Organization "my-org" -WorkspaceLimit 50 -PlanTimeout "1h"
+```
+
+---
+
+## Update-TfcAdminSCIMSettings
+
+**Synopsis:** Changes the SCIM settings of Terraform Enterprise
+
+**Description:** Pauses SCIM, or sets which groups of the identity provider make users site administrators and site auditors. Settings that are not
+given stay as they are. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Paused** (bool): $true stops changes by the identity provider for a while, $false continues
+- **SiteAdminGroupId** (string): The ID of the group whose members are site administrators. With an empty text, no group is
+- **SiteAuditorGroupId** (string): The ID of the group whose members are site auditors. With an empty text, no group is
+
+**Examples:**
+
+```powershell
+Update-TfcAdminSCIMSettings -Paused $true
+```
+
+```powershell
+Update-TfcAdminSCIMSettings -SiteAuditorGroupId (Get-TfcAdminSCIMGroup -Search "auditors").data[0].id
+```
+
+---
+
+## Update-TfcAdminTeamSCIMGroup
+
+**Synopsis:** Pauses or continues the updates of a team by its group
+
+**Description:** Stops or continues changes to a team by the SCIM group that it is connected to. When it continues, the team gets the current members
+of the group. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **TeamId** (string): The ID of the team (format: team-xxxxx)
+- **Paused** (bool): $true stops the changes for a while, $false continues
+
+**Examples:**
+
+```powershell
+Update-TfcAdminTeamSCIMGroup -TeamId "team-abc123" -Paused $true
 ```
 
 ---

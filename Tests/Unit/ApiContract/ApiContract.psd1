@@ -220,6 +220,8 @@
         'POST /admin/runs/{}/actions/force-cancel' = @{ keys = @('comment') }
         'DELETE /admin/user-tokens' = @{ keys = @('data'); data = 'array' }
         'POST /admin/data-retention-policy-settings' = @{ keys = @('data'); data = 'object'; attributes = @('configuration-versions-delete-after-n-days', 'configuration-versions-keep-latest-count', 'delete-configuration-versions', 'delete-run-data-and-logs', 'delete-state-versions', 'run-data-and-logs-delete-after-n-days', 'run-data-keep-latest-count', 'state-versions-delete-after-n-days', 'state-versions-keep-latest-count') }
+        # The specification takes the answer for the request here; this is the documentation page.
+        'POST /workspace-transfers' = @{ keys = @('data'); data = 'object'; attributes = @('approval-mode', 'cleanup-on-failure', 'history-cutoff', 'policy-set-mode', 'variable-mode', 'workspace-prefix', 'workspace-suffix'); relationships = @('destination-organization', 'destination-project', 'source-workspace') }
         'POST /admin/opa-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'PATCH /admin/opa-versions/{}' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'POST /admin/sentinel-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }

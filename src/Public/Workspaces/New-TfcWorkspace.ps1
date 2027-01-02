@@ -56,6 +56,10 @@
 .PARAMETER HyokEnabled
     Whether to encrypt the artifacts of the workspace with your own key. HCP Terraform ignores this without an error when the
     organization does not have it
+.PARAMETER TriggerPrefixes
+    Folders of the repository, next to the working directory, whose changes start a run. Use -TriggerPatterns or this
+.PARAMETER ProjectRemoteState
+    Whether all workspaces of the project can read the state (Terraform Enterprise only). Do not use it together with -GlobalRemoteState
 .EXAMPLE
     New-TfcWorkspace -Organization "my-org" -Name "new-workspace"
 .EXAMPLE
@@ -144,7 +148,13 @@ function New-TfcWorkspace {
         [string]$SourceUrl,
 
         [Parameter(Mandatory = $false)]
-        [bool]$HyokEnabled
+        [bool]$HyokEnabled,
+
+        [Parameter(Mandatory = $false)]
+        [string[]]$TriggerPrefixes,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$ProjectRemoteState
     )
 
     $attributes = ConvertTo-WorkspaceAttribute -Parameters $PSBoundParameters

@@ -13,8 +13,38 @@
     New session remember duration in minutes (optional)
 .PARAMETER CollaboratorAuthPolicy
     New authentication policy (optional)
+.PARAMETER NewName
+    A new name for the organization. Its address changes with it
+.PARAMETER DefaultExecutionMode
+    Where runs of the workspaces take place by default: remote, local or agent
+.PARAMETER DefaultAgentPoolId
+    The ID of the agent pool for the default execution mode agent
+.PARAMETER AssessmentsEnforced
+    Whether all workspaces have health assessments, whatever their own setting says
+.PARAMETER CostEstimationEnabled
+    Whether the plans show estimated costs
+.PARAMETER AllowForceDeleteWorkspaces
+    Whether administrators of a workspace can delete it while it still manages resources
+.PARAMETER AggregatedCommitStatusEnabled
+    Whether a commit gets one status for all its workspaces
+.PARAMETER SendPassingStatuses
+    Whether a commit gets a status from the workspaces whose files it does not change too. Only without -AggregatedCommitStatusEnabled
+.PARAMETER SpeculativePlanManagementEnabled
+    Whether a new commit cancels the plans of the commits before it in the same pull request
+.PARAMETER OwnersTeamSamlRoleId
+    The name of the team in your SAML provider whose members are owners
+.PARAMETER EnforceHyok
+    Whether new workspaces encrypt their data with your own key
+.PARAMETER UserTokensEnabled
+    Whether user tokens have access to the organization. Without it, only team and organization tokens work
+.PARAMETER StacksDefaultExecutionMode
+    Where runs of the Stacks take place by default: remote or agent
+.PARAMETER StacksDefaultAgentPoolId
+    The ID of the agent pool for the default execution mode agent of the Stacks
 .EXAMPLE
     Update-TfcOrganization -Organization "my-org" -Email "newemail@example.com"
+.EXAMPLE
+    Update-TfcOrganization -Organization "my-org" -DefaultExecutionMode "agent" -DefaultAgentPoolId "apool-abc123"
 .OUTPUTS
     PSCustomObject representing the updated organization
 #>
@@ -35,26 +65,55 @@ function Update-TfcOrganization {
 
         [Parameter()]
         [ValidateSet('password', 'two_factor_mandatory')]
-        [string]$CollaboratorAuthPolicy
+        [string]$CollaboratorAuthPolicy,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNullOrEmpty()]
+        [string]$NewName,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('remote', 'local', 'agent')]
+        [string]$DefaultExecutionMode,
+
+        [Parameter(Mandatory = $false)]
+        [string]$DefaultAgentPoolId,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$AssessmentsEnforced,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$CostEstimationEnabled,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$AllowForceDeleteWorkspaces,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$AggregatedCommitStatusEnabled,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$SendPassingStatuses,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$SpeculativePlanManagementEnabled,
+
+        [Parameter(Mandatory = $false)]
+        [string]$OwnersTeamSamlRoleId,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$EnforceHyok,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$UserTokensEnabled,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('remote', 'agent')]
+        [string]$StacksDefaultExecutionMode,
+
+        [Parameter(Mandatory = $false)]
+        [string]$StacksDefaultAgentPoolId
     )
 
-    $attributes = @{}
-
-    if ($PSBoundParameters.ContainsKey('Email')) {
-        $attributes['email'] = $Email
-    }
-
-    if ($PSBoundParameters.ContainsKey('SessionTimeout')) {
-        $attributes['session-timeout'] = $SessionTimeout
-    }
-
-    if ($PSBoundParameters.ContainsKey('SessionRemember')) {
-        $attributes['session-remember'] = $SessionRemember
-    }
-
-    if ($PSBoundParameters.ContainsKey('CollaboratorAuthPolicy')) {
-        $attributes['collaborator-auth-policy'] = $CollaboratorAuthPolicy
-    }
+    $attributes = ConvertTo-OrganizationAttribute -Parameters $PSBoundParameters
 
     if ($attributes.Count -eq 0) {
         Write-Error "At least one attribute must be specified for update"

@@ -24,6 +24,8 @@
     User IDs to email (for email type)
 .PARAMETER Token
     Optional secure token for authenticity verification
+.PARAMETER EmailAllMembers
+    Whether all members of the project get the emails (only for the destination type email)
 .EXAMPLE
     New-TfcProjectNotificationConfiguration -ProjectId "prj-abc123" -DestinationType "slack" -Name "Project Alerts" -Url "https://hooks.slack.com/..." -Triggers @("run:completed")
 .OUTPUTS
@@ -58,7 +60,10 @@ function New-TfcProjectNotificationConfiguration {
         [string[]]$EmailUserIds,
 
         [Parameter(Mandatory = $false)]
-        [string]$Token
+        [string]$Token,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$EmailAllMembers
     )
 
     $attributes = @{
@@ -70,6 +75,7 @@ function New-TfcProjectNotificationConfiguration {
     if ($Triggers) { $attributes['triggers'] = $Triggers }
     if ($EmailAddresses) { $attributes['email-addresses'] = $EmailAddresses }
     if ($Token) { $attributes['token'] = $Token }
+    if ($PSBoundParameters.ContainsKey('EmailAllMembers')) { $attributes['email_all_members'] = $EmailAllMembers }
 
     $body = @{
         data = @{

@@ -7,6 +7,8 @@
     The reserved tag ID
 .PARAMETER Key
     The new key name
+.PARAMETER DisableOverrides
+    Whether workspaces have to use the value that their project has for the key
 .EXAMPLE
     Update-TfcReservedTagKey -ReservedTagId "rtag-abc123" -Key "new-key-name"
 .OUTPUTS
@@ -19,16 +21,20 @@ function Update-TfcReservedTagKey {
         [string]$ReservedTagId,
 
         [Parameter(Mandatory = $true)]
-        [string]$Key
+        [string]$Key,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$DisableOverrides
     )
+
+    $attributes = @{ key = $Key }
+    if ($PSBoundParameters.ContainsKey('DisableOverrides')) { $attributes['disable-overrides'] = $DisableOverrides }
 
     $body = @{
         data = @{
             type       = "reserved-tag-keys"
             id         = $ReservedTagId
-            attributes = @{
-                key = $Key
-            }
+            attributes = $attributes
         }
     } | ConvertTo-Json -Depth 5
 

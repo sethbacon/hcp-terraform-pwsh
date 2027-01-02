@@ -15,6 +15,12 @@
     The lineage for the state
 .PARAMETER Force
     Force push even if serial/lineage don't match
+.PARAMETER JsonState
+    The output of 'terraform show -json' for this state
+.PARAMETER JsonStateOutputs
+    The outputs of this state as JSON, as in the values of 'terraform show -json'. With it, the outputs of the workspace are there at once
+.PARAMETER RunId
+    The ID of the run that made this state
 .EXAMPLE
     $stateJson = Get-Content ./terraform.tfstate -Raw
     New-TfcStateVersion -WorkspaceId "ws-123" -StateData $stateJson -MD5 "abc123..." -Serial 1
@@ -40,7 +46,16 @@ function New-TfcStateVersion {
         [string]$Lineage,
 
         [Parameter(Mandatory = $false)]
-        [switch]$Force
+        [switch]$Force,
+
+        [Parameter(Mandatory = $false)]
+        [string]$JsonState,
+
+        [Parameter(Mandatory = $false)]
+        [string]$JsonStateOutputs,
+
+        [Parameter(Mandatory = $false)]
+        [string]$RunId
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
@@ -65,18 +80,17 @@ function New-TfcStateVersion {
         $attributes['lineage'] = $Lineage
     }
 
+    if ($JsonState) { $attributes['json-state'] = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($JsonState)) }
+    if ($JsonStateOutputs) { $attributes['json-state-outputs'] = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes($JsonStateOutputs)) }
+
+    $relationships = @{ workspace = @{ data = @{ type = 'workspaces'; id = $WorkspaceId } } }
+    if ($RunId) { $relationships['run'] = @{ data = @{ type = 'runs'; id = $RunId } } }
+
     $body = @{
         data = @{
             type = "state-versions"
             attributes = $attributes
-            relationships = @{
-                workspace = @{
-                    data = @{
-                        type = "workspaces"
-                        id = $WorkspaceId
-                    }
-                }
-            }
+            relationships = $relationships
         }
     } | ConvertTo-Json -Depth 10
 

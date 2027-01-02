@@ -2,7 +2,7 @@
 # Tests/Unit/ApiContract shows that the API has such a request, this shows that the arguments end up in it.
 
 BeforeDiscovery {
-    $functions = Import-PowerShellDataFile (Join-Path $PSScriptRoot 'Requests.psd1')
+    $functions = Import-PowerShellDataFile (Join-Path $PSScriptRoot 'Requests.psd1') -SkipLimitCheck
     $cases = foreach ($name in $functions.Keys) {
         foreach ($case in $functions[$name]) {
             @{ name = $name; arguments = $case.arguments; request = @($case.request); body = $case.body; current = $case.current; result = $case.result }

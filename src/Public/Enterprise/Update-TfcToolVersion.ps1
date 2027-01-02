@@ -12,7 +12,7 @@
     The new version number
 .PARAMETER Archs
     A hashtable for each build, with url (the download address), sha (the SHA-256 checksum), os and arch. Without os and arch it is
-    linux and amd64
+    linux and amd64. These take the place of all builds so far, so name the ones to keep too
 .PARAMETER Official
     Whether this is an official release. An official version cannot be removed
 .PARAMETER Enabled

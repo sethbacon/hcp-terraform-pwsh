@@ -18,6 +18,10 @@
     Inactivity duration before auto-destroy (e.g., "14d", "30d")
 .PARAMETER TagBindings
     The tags of the project, each a hashtable with key and value. Its workspaces inherit them
+.PARAMETER StacksDefaultExecutionMode
+    Where runs of the Stacks in the project take place by default: remote or agent
+.PARAMETER StacksDefaultAgentPoolId
+    The ID of the agent pool for the default execution mode agent of the Stacks
 .EXAMPLE
     New-TfcProject -Organization "my-org" -Name "production" -Description "Production workspaces"
 .EXAMPLE
@@ -50,7 +54,14 @@ function New-TfcProject {
         [string]$AutoDestroyActivityDuration,
 
         [Parameter(Mandatory = $false)]
-        [hashtable[]]$TagBindings
+        [hashtable[]]$TagBindings,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('remote', 'agent')]
+        [string]$StacksDefaultExecutionMode,
+
+        [Parameter(Mandatory = $false)]
+        [string]$StacksDefaultAgentPoolId
     )
 
     $attributes = @{
@@ -59,6 +70,7 @@ function New-TfcProject {
 
     if ($Description) { $attributes['description'] = $Description }
     if ($DefaultExecutionMode) { $attributes['default-execution-mode'] = $DefaultExecutionMode }
+    if ($StacksDefaultExecutionMode) { $attributes['stacks-default-execution-mode'] = $StacksDefaultExecutionMode }
     if ($AutoDestroyActivityDuration) { $attributes['auto-destroy-activity-duration'] = $AutoDestroyActivityDuration }
 
     $data = @{
@@ -66,9 +78,10 @@ function New-TfcProject {
         attributes = $attributes
     }
 
-    if ($DefaultAgentPoolId -or $TagBindings) {
+    if ($DefaultAgentPoolId -or $StacksDefaultAgentPoolId -or $TagBindings) {
         $data['relationships'] = @{}
         if ($DefaultAgentPoolId) { $data.relationships['default-agent-pool'] = @{ data = @{ type = 'agent-pools'; id = $DefaultAgentPoolId } } }
+        if ($StacksDefaultAgentPoolId) { $data.relationships['stacks-default-agent-pool'] = @{ data = @{ type = 'agent-pools'; id = $StacksDefaultAgentPoolId } } }
         if ($TagBindings) { $data.relationships['tag-bindings'] = @{ data = @(ConvertTo-TagBinding $TagBindings) } }
     }
 

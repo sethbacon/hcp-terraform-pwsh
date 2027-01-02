@@ -60,6 +60,7 @@
 
     # Workspaces and projects
     'New-TfcProject' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 'n'; StacksDefaultExecutionMode = 'agent'; StacksDefaultAgentPoolId = 'apool-1' }; request = 'POST /organizations/my-org/projects'; body = '{"data":{"type":"projects","attributes":{"name":"n","stacks-default-execution-mode":"agent"},"relationships":{"stacks-default-agent-pool":{"data":{"type":"agent-pools","id":"apool-1"}}}}}' }
         @{ arguments = @{ Organization = 'my-org'; Name = 'p' }; request = 'POST /organizations/my-org/projects'; body = '{"data":{"type":"projects","attributes":{"name":"p"}}}' }
         @{
             arguments = @{ Organization = 'my-org'; Name = 'p'; DefaultExecutionMode = 'agent'; DefaultAgentPoolId = 'apool-1'; TagBindings = @(@{ key = 'env'; value = 'test' }, @{ key = 'x' }) }; request = 'POST /organizations/my-org/projects'
@@ -67,6 +68,8 @@
         }
     )
     'Update-TfcProject' = @(
+        @{ arguments = @{ ProjectId = 'prj-1'; StacksDefaultExecutionMode = 'agent'; StacksDefaultAgentPoolId = 'apool-1'; DefaultExecutionMode = 'inherit' }; request = 'PATCH /projects/prj-1'; body = '{"data":{"type":"projects","attributes":{"stacks-default-execution-mode":"agent","setting-overwrites":{"default-execution-mode":false,"default-agent-pool":false}},"relationships":{"stacks-default-agent-pool":{"data":{"type":"agent-pools","id":"apool-1"}}}}}' }
+        @{ arguments = @{ ProjectId = 'prj-1'; StacksDefaultExecutionMode = 'inherit'; DefaultExecutionMode = 'local'; DefaultAgentPoolId = '' }; request = 'PATCH /projects/prj-1'; body = '{"data":{"type":"projects","attributes":{"default-execution-mode":"local","setting-overwrites":{"stacks-default-execution-mode":false,"stacks-default-agent-pool":false}},"relationships":{"default-agent-pool":{"data":null}}}}' }
         @{ arguments = @{ ProjectId = 'prj-1'; Name = 'p' }; request = 'PATCH /projects/prj-1'; body = '{"data":{"type":"projects","attributes":{"name":"p"}}}' }
         @{
             arguments = @{ ProjectId = 'prj-1'; TagBindings = @(@{ key = 'env'; value = 'test' }) }; request = 'PATCH /projects/prj-1'
@@ -82,6 +85,7 @@
         }
     )
     'Update-TfcTeam' = @(
+        @{ arguments = @{ TeamId = 'team-1'; AllowTeamTokenManagement = $false }; request = 'PATCH /teams/team-1'; body = '{"data":{"type":"teams","id":"team-1","attributes":{"allow-team-token-management":false}}}' }
         @{ arguments = @{ TeamId = 'team-1'; SsoTeamId = 'group-1' }; request = 'PATCH /teams/team-1'; body = '{"data":{"type":"teams","id":"team-1","attributes":{"sso-team-id":"group-1"}}}' }
         @{ arguments = @{ TeamId = 'team-1'; AllowMemberTokenManagement = $false }; request = 'PATCH /teams/team-1'; body = '{"data":{"type":"teams","id":"team-1","attributes":{"allow-member-token-management":false}}}' }
     )
@@ -141,10 +145,13 @@
             body = '{"data":{"type":"team-workspaces","attributes":{"access":"custom","runs":"plan","workspace-locking":false},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}},"team":{"data":{"type":"teams","id":"team-1"}}}}}'
         }
     )
-    'Add-TfcWorkspaceRunTask' = @{
+    'Add-TfcWorkspaceRunTask' = @(
+        @{
         arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; RunTaskId = 'task-1'; EnforcementLevel = 'mandatory'; Stage = 'pre_plan' }; request = 'POST /workspaces/ws-abcdefghijklmnop/tasks'
         body = '{"data":{"type":"workspace-tasks","attributes":{"enforcement-level":"mandatory","stage":"pre_plan"},"relationships":{"task":{"data":{"type":"tasks","id":"task-1"}}}}}'
     }
+        @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; RunTaskId = 'task-1'; EnforcementLevel = 'advisory'; Stages = 'pre_plan', 'post_plan' }; request = 'POST /workspaces/ws-abcdefghijklmnop/tasks'; body = '{"data":{"type":"workspace-tasks","attributes":{"enforcement-level":"advisory","stages":["pre_plan","post_plan"]},"relationships":{"task":{"data":{"type":"tasks","id":"task-1"}}}}}' }
+    )
     'Test-TfcNotificationConfiguration' = @{ arguments = @{ NotificationConfigurationId = 'nc-1' }; request = 'POST /notification-configurations/nc-1/actions/verify' }
     'Test-TfcHYOKConfiguration' = @{ arguments = @{ ConfigurationId = 'hyokc-1' }; request = 'POST /hyok-configurations/hyokc-1/actions/test' }
     'Test-TfcHYOKConfigurationNew' = @{
@@ -243,6 +250,7 @@
         }
     )
     'New-TfcRegistryModuleTestVariable' = @(
+        @{ arguments = @{ Organization = 'my-org'; ModuleName = 'n'; ProviderName = 'aws'; Key = 'K'; Description = 'd' }; request = 'POST /organizations/my-org/tests/registry-modules/private/my-org/n/aws/vars'; body = '{"data":{"type":"vars","attributes":{"key":"K","value":"","category":"env","hcl":false,"sensitive":false,"description":"d"}}}' }
         @{
             arguments = @{ Organization = 'org'; ModuleName = 'vpc'; ProviderName = 'aws'; Key = 'TF_VAR_region'; Value = 'us-east-1' }
             request = 'POST /organizations/org/tests/registry-modules/private/org/vpc/aws/vars'
@@ -277,6 +285,7 @@
         }
     )
     'New-TfcWorkspace' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 'n'; TriggerPrefixes = '/modules', '/shared'; ProjectRemoteState = $true }; request = 'POST /organizations/my-org/workspaces'; body = '{"data":{"type":"workspaces","attributes":{"name":"n","terraform-version":"latest","auto-apply":false,"trigger-prefixes":["/modules","/shared"],"project-remote-state":true}}}' }
         @{
             arguments = @{ Organization = 'my-org'; Name = 'app' }; request = 'POST /organizations/my-org/workspaces'
             body = '{"data":{"type":"workspaces","attributes":{"name":"app","terraform-version":"latest","auto-apply":false}}}'
@@ -293,6 +302,7 @@
         }
     )
     'Update-TfcWorkspace' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 'n'; TriggerPrefixes = @(); ProjectRemoteState = $false }; request = 'PATCH /organizations/my-org/workspaces/n'; body = '{"data":{"type":"workspaces","attributes":{"trigger-prefixes":[],"project-remote-state":false}}}' }
         @{ arguments = @{ Organization = 'my-org'; Name = 'app'; Description = ''; WorkingDirectory = '' }; request = 'PATCH /organizations/my-org/workspaces/app'; body = '{"data":{"type":"workspaces","attributes":{"description":"","working-directory":""}}}' }
         @{
             arguments = @{ Organization = 'my-org'; Name = 'app'; ProjectId = 'prj-1' }; request = 'PATCH /organizations/my-org/workspaces/app'
@@ -437,12 +447,18 @@
     }
     'New-TfcPolicySetVersion' = @{ arguments = @{ PolicySetId = 'polset-1' }; request = 'POST /policy-sets/polset-1/versions' }
     'Get-TfcPolicySetVersion' = @{ arguments = @{ PolicySetVersionId = 'polsetver-1' }; request = 'GET /policy-set-versions/polsetver-1' }
-    'New-TfcPolicySet' = @{
+    'New-TfcPolicySet' = @(
+        @{
         arguments = @{ OrganizationName = 'my-org'; Name = 'set'; Kind = 'sentinel'; AgentEnabled = $true; PolicyToolVersion = '0.40.0'; VcsRepo = @{ identifier = 'org/repo' }; PoliciesPath = '/policies'; TagMatchingLogic = 'any' }
         request = 'POST /organizations/my-org/policy-sets'
         body = '{"data":{"type":"policy-sets","attributes":{"name":"set","kind":"sentinel","global":false,"overridable":false,"agent-enabled":true,"policy-tool-version":"0.40.0","vcs-repo":{"identifier":"org/repo"},"policies-path":"/policies","tag-selector-matching-logic":"any"}}}'
     }
+        @{ arguments = @{ OrganizationName = 'my-org'; Name = 'n'; Kind = 'tfpolicy'; WorkspaceIds = 'ws-1'; ProjectIds = 'prj-1', 'prj-2'; StackIds = 'st-1'; ExcludedWorkspaceIds = 'ws-2'; ExcludedProjectIds = 'prj-3'; ExcludedStackIds = 'st-2'; ScopingType = 'explicit'; PolicyUpdatePatterns = 'policies/**/*' }; request = 'POST /organizations/my-org/policy-sets'; body = '{"data":{"type":"policy-sets","attributes":{"name":"n","kind":"tfpolicy","global":false,"overridable":false,"scoping-type":"explicit","policy-update-patterns":["policies/**/*"]},"relationships":{"workspaces":{"data":[{"type":"workspaces","id":"ws-1"}]},"projects":{"data":[{"type":"projects","id":"prj-1"},{"type":"projects","id":"prj-2"}]},"stacks":{"data":[{"type":"stacks","id":"st-1"}]},"workspace-exclusions":{"data":[{"type":"workspaces","id":"ws-2"}]},"project-exclusions":{"data":[{"type":"projects","id":"prj-3"}]},"stack-exclusions":{"data":[{"type":"stacks","id":"st-2"}]}}}}' }
+        @{ arguments = @{ OrganizationName = 'my-org'; Name = 'n'; Kind = 'tfpolicy'; TagSelectors = @{ key = 'env'; value = 'prod' }, @{ key = 'old'; exclude = $true } }; request = 'POST /organizations/my-org/policy-sets'; body = '{"data":{"type":"policy-sets","attributes":{"name":"n","kind":"tfpolicy","global":false,"overridable":false,"tag-selectors":[{"tag-key":"env","tag-value":"prod","is-exclude":false},{"tag-key":"old","tag-value":null,"is-exclude":true}]}}}' }
+    )
     'Update-TfcPolicySet' = @(
+        @{ arguments = @{ PolicySetId = 'polset-1'; WorkspaceIds = 'ws-1'; ProjectIds = 'prj-1', 'prj-2'; StackIds = 'st-1'; ExcludedWorkspaceIds = 'ws-2'; ExcludedProjectIds = 'prj-3'; ExcludedStackIds = 'st-2'; ScopingType = 'explicit'; PolicyUpdatePatterns = 'policies/**/*' }; request = 'PATCH /policy-sets/polset-1'; body = '{"data":{"type":"policy-sets","attributes":{"scoping-type":"explicit","policy-update-patterns":["policies/**/*"]},"relationships":{"workspaces":{"data":[{"type":"workspaces","id":"ws-1"}]},"projects":{"data":[{"type":"projects","id":"prj-1"},{"type":"projects","id":"prj-2"}]},"stacks":{"data":[{"type":"stacks","id":"st-1"}]},"workspace-exclusions":{"data":[{"type":"workspaces","id":"ws-2"}]},"project-exclusions":{"data":[{"type":"projects","id":"prj-3"}]},"stack-exclusions":{"data":[{"type":"stacks","id":"st-2"}]}}}}' }
+        @{ arguments = @{ PolicySetId = 'polset-1'; WorkspaceIds = @(); ScopingType = 'tag'; TagSelectors = @{ key = 'env'; value = 'prod' }, @{ key = 'old'; exclude = $true } }; request = 'PATCH /policy-sets/polset-1'; body = '{"data":{"type":"policy-sets","attributes":{"scoping-type":"tag","tag-selectors":[{"tag-key":"env","tag-value":"prod","is-exclude":false},{"tag-key":"old","tag-value":null,"is-exclude":true}]},"relationships":{"workspaces":{"data":[]}}}}' }
         @{
         arguments = @{ PolicySetId = 'polset-1'; AgentEnabled = $false; PolicyToolVersion = '0.40.0'; VcsRepo = @{ identifier = 'org/repo' }; PoliciesPath = '/policies'; TagMatchingLogic = 'all' }
         request = 'PATCH /policy-sets/polset-1'
@@ -588,6 +604,8 @@
 
     # Registry
     'New-TfcRegistryModule' = @(
+        @{ arguments = @{ Organization = 'my-org'; VcsRepoIdentifier = 'o/r'; OAuthTokenId = 'ot-1'; Branch = 'main'; InitialVersion = '1.0.0'; TestConfig = @{ 'tests-enabled' = $true }; NoCode = $true }; request = 'POST /organizations/my-org/registry-modules/vcs'; body = '{"data":{"type":"registry-modules","attributes":{"vcs-repo":{"identifier":"o/r","oauth-token-id":"ot-1","display-identifier":"o/r","branch":"main"},"initial-version":"1.0.0","test-config":{"tests-enabled":true},"no-code":true}}}' }
+        @{ arguments = @{ Organization = 'my-org'; Name = 'n'; Provider = 'aws'; NoCode = $false }; request = 'POST /organizations/my-org/registry-modules'; body = '{"data":{"type":"registry-modules","attributes":{"name":"n","provider":"aws","registry-name":"private","no-code":false}}}' }
         @{
             arguments = @{ Organization = 'my-org'; VcsRepoIdentifier = 'my-org/vpc'; OAuthTokenId = 'ot-1' }; request = 'POST /organizations/my-org/registry-modules/vcs'
             body = '{"data":{"type":"registry-modules","attributes":{"vcs-repo":{"identifier":"my-org/vpc","oauth-token-id":"ot-1","display-identifier":"my-org/vpc"}}}}'
@@ -1109,4 +1127,43 @@
         @{ arguments = @{ VariableSetId = 'varset-1'; VariableId = 'var-1'; Key = 'k'; Value = 'v'; Category = 'env'; Sensitive = $false }; request = 'PATCH /varsets/varset-1/relationships/vars/var-1'; body = '{"data":{"type":"vars","id":"var-1","attributes":{"key":"k","value":"v","category":"env","sensitive":false}}}' }
     )
     'Update-TfcPolicySetParameter' = @{ arguments = @{ PolicySetId = 'polset-1'; ParameterId = 'var-1'; Value = '' }; request = 'PATCH /policy-sets/polset-1/parameters/var-1'; body = '{"data":{"type":"vars","id":"var-1","attributes":{"value":""}}}' }
+
+    # More options
+    'New-TfcAgentPool' = @{ arguments = @{ Organization = 'my-org'; Name = 'n'; OrganizationScoped = $false; AllowedWorkspaces = 'ws-1', 'ws-2'; AllowedStacks = 'st-1'; AllowedModules = 'mod-1'; ExcludedStacks = 'st-2'; ExcludedModules = 'mod-2'; AllowedProjects = 'prj-1'; ExcludedWorkspaces = 'ws-3' }; request = 'POST /organizations/my-org/agent-pools'; body = '{"data":{"type":"agent-pools","attributes":{"name":"n","organization-scoped":false},"relationships":{"allowed-workspaces":{"data":[{"type":"workspaces","id":"ws-1"},{"type":"workspaces","id":"ws-2"}]},"allowed-stacks":{"data":[{"type":"stacks","id":"st-1"}]},"allowed-modules":{"data":[{"type":"registry-modules","id":"mod-1"}]},"excluded-stacks":{"data":[{"type":"stacks","id":"st-2"}]},"excluded-modules":{"data":[{"type":"registry-modules","id":"mod-2"}]},"allowed-projects":{"data":[{"type":"projects","id":"prj-1"}]},"excluded-workspaces":{"data":[{"type":"workspaces","id":"ws-3"}]}}}}' }
+    'Update-TfcAgentPool' = @(
+        @{ arguments = @{ AgentPoolId = 'apool-1'; AllowedWorkspaces = 'ws-1', 'ws-2'; AllowedStacks = 'st-1'; AllowedModules = 'mod-1'; ExcludedStacks = 'st-2'; ExcludedModules = 'mod-2'; AllowedProjects = 'prj-1'; ExcludedWorkspaces = 'ws-3' }; request = 'PATCH /agent-pools/apool-1'; body = '{"data":{"type":"agent-pools","relationships":{"allowed-workspaces":{"data":[{"type":"workspaces","id":"ws-1"},{"type":"workspaces","id":"ws-2"}]},"allowed-stacks":{"data":[{"type":"stacks","id":"st-1"}]},"allowed-modules":{"data":[{"type":"registry-modules","id":"mod-1"}]},"excluded-stacks":{"data":[{"type":"stacks","id":"st-2"}]},"excluded-modules":{"data":[{"type":"registry-modules","id":"mod-2"}]},"allowed-projects":{"data":[{"type":"projects","id":"prj-1"}]},"excluded-workspaces":{"data":[{"type":"workspaces","id":"ws-3"}]}}}}' }
+        @{ arguments = @{ AgentPoolId = 'apool-1'; AllowedStacks = @() }; request = 'PATCH /agent-pools/apool-1'; body = '{"data":{"type":"agent-pools","relationships":{"allowed-stacks":{"data":[]}}}}' }
+    )
+    'New-TfcOrganization' = @{ arguments = @{ Name = 'my-org'; Email = 'a@example.com'; SessionTimeout = 60; DefaultExecutionMode = 'agent'; DefaultAgentPoolId = 'apool-1'; AssessmentsEnforced = $true; CostEstimationEnabled = $false; AllowForceDeleteWorkspaces = $true; AggregatedCommitStatusEnabled = $false; SendPassingStatuses = $true; SpeculativePlanManagementEnabled = $false; OwnersTeamSamlRoleId = 'owners'; EnforceHyok = $false; UserTokensEnabled = $true }; request = 'POST /organizations'; body = '{"data":{"type":"organizations","attributes":{"name":"my-org","email":"a@example.com","session-timeout":60,"default-execution-mode":"agent","default-agent-pool-id":"apool-1","assessments-enforced":true,"cost-estimation-enabled":false,"allow-force-delete-workspaces":true,"aggregated-commit-status-enabled":false,"send-passing-statuses-for-untriggered-speculative-plans":true,"speculative-plan-management-enabled":false,"owners-team-saml-role-id":"owners","enforce-hyok":false,"user-tokens-enabled":true}}}' }
+    'Update-TfcOrganization' = @(
+        @{ arguments = @{ Organization = 'my-org'; NewName = 'our-org'; StacksDefaultExecutionMode = 'agent'; StacksDefaultAgentPoolId = 'apool-2'; DefaultExecutionMode = 'agent'; DefaultAgentPoolId = 'apool-1'; AssessmentsEnforced = $true; CostEstimationEnabled = $false; AllowForceDeleteWorkspaces = $true; AggregatedCommitStatusEnabled = $false; SendPassingStatuses = $true; SpeculativePlanManagementEnabled = $false; OwnersTeamSamlRoleId = 'owners'; EnforceHyok = $false; UserTokensEnabled = $true }; request = 'PATCH /organizations/my-org'; body = '{"data":{"type":"organizations","attributes":{"name":"our-org","stacks-default-execution-mode":"agent","stacks-default-agent-pool-id":"apool-2","default-execution-mode":"agent","default-agent-pool-id":"apool-1","assessments-enforced":true,"cost-estimation-enabled":false,"allow-force-delete-workspaces":true,"aggregated-commit-status-enabled":false,"send-passing-statuses-for-untriggered-speculative-plans":true,"speculative-plan-management-enabled":false,"owners-team-saml-role-id":"owners","enforce-hyok":false,"user-tokens-enabled":true}}}' }
+        @{ arguments = @{ Organization = 'my-org'; Email = 'a@example.com'; SessionTimeout = 60; SessionRemember = 90; CollaboratorAuthPolicy = 'password' }; request = 'PATCH /organizations/my-org'; body = '{"data":{"type":"organizations","attributes":{"email":"a@example.com","session-timeout":60,"session-remember":90,"collaborator-auth-policy":"password"}}}' }
+    )
+    'New-TfcStateVersion' = @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; StateData = '{}'; MD5 = 'm'; JsonState = '{"values":1}'; JsonStateOutputs = '{"x":2}'; RunId = 'run-1' }; request = 'POST /workspaces/ws-abcdefghijklmnop/state-versions'; body = '{"data":{"type":"state-versions","attributes":{"state":"e30=","md5":"m","force":false,"json-state":"eyJ2YWx1ZXMiOjF9","json-state-outputs":"eyJ4IjoyfQ=="},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}},"run":{"data":{"type":"runs","id":"run-1"}}}}}' }
+    'New-TfcNotificationConfiguration' = @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; DestinationType = 'generic'; Name = 'n'; Url = 'https://example.com'; Token = 's' }; request = 'POST /workspaces/ws-abcdefghijklmnop/notification-configurations'; body = '{"data":{"type":"notification-configurations","attributes":{"destination-type":"generic","name":"n","enabled":true,"url":"https://example.com","token":"s"}}}' }
+    'New-TfcTeamNotificationConfiguration' = @{ arguments = @{ TeamId = 'team-1'; DestinationType = 'email'; Name = 'n'; EmailAllMembers = $true }; request = 'POST /teams/team-1/notification-configurations'; body = '{"data":{"type":"notification-configurations","attributes":{"destination-type":"email","name":"n","enabled":true,"email_all_members":true}}}' }
+    'New-TfcProjectNotificationConfiguration' = @{ arguments = @{ ProjectId = 'prj-1'; DestinationType = 'email'; Name = 'n'; EmailAllMembers = $false }; request = 'POST /projects/prj-1/notification-configurations'; body = '{"data":{"type":"notification-configurations","attributes":{"destination-type":"email","name":"n","enabled":true,"email_all_members":false}}}' }
+    'Update-TfcNotificationConfiguration' = @(
+        @{ arguments = @{ NotificationConfigurationId = 'nc-1'; Token = '' }; request = 'PATCH /notification-configurations/nc-1'; body = '{"data":{"type":"notification-configurations","attributes":{"token":""}}}' }
+        @{ arguments = @{ NotificationConfigurationId = 'nc-1'; EmailUserIds = 'user-1', 'user-2' }; request = 'PATCH /notification-configurations/nc-1'; body = '{"data":{"type":"notification-configurations","attributes":{},"relationships":{"users":{"data":[{"type":"users","id":"user-1"},{"type":"users","id":"user-2"}]}}}}' }
+    )
+    'New-TfcRegistryModuleVersion' = @{ arguments = @{ OrganizationName = 'my-org'; RegistryName = 'private'; Namespace = 'my-org'; Name = 'n'; Provider = 'aws'; Version = '1.0.0'; CommitSha = 'abc' }; request = 'POST /organizations/my-org/registry-modules/private/my-org/n/aws/versions'; body = '{"data":{"type":"registry-module-versions","attributes":{"version":"1.0.0","commit-sha":"abc"}}}' }
+    'New-TfcRegistryModuleTestRun' = @{ arguments = @{ Organization = 'my-org'; ModuleName = 'n'; ProviderName = 'aws'; Filters = 'tests/a.tftest.hcl'; TestDirectory = 'checks'; Variables = @{ size = 3; region = 'us-east-1' }; Detailed = $true }; request = 'POST /organizations/my-org/tests/registry-modules/private/my-org/n/aws/test-runs'; body = '{"data":{"type":"test-runs","attributes":{"filters":["tests/a.tftest.hcl"],"test-directory":"checks","variables":[{"key":"region","value":"\"us-east-1\""},{"key":"size","value":"3"}],"verbose":true}}}' }
+    'Add-TfcProjectTeamAccess' = @{ arguments = @{ ProjectId = 'prj-1'; TeamId = 'team-1'; Access = 'custom'; SettingsAccess = 'update'; TeamsAccess = 'manage'; WorkspaceCreateAccess = $true; WorkspaceDeleteAccess = $false; WorkspaceMoveAccess = $true; RunTasksAccess = $false; RunsAccess = 'plan'; WorkspaceLockingAccess = $true }; request = 'POST /team-projects'; body = '{"data":{"type":"team-projects","attributes":{"access":"custom","project-access":{"settings":"update","teams":"manage"},"workspace-access":{"create":true,"delete":false,"move":true,"run-tasks":false,"runs":"plan","locking":true}},"relationships":{"project":{"data":{"type":"projects","id":"prj-1"}},"team":{"data":{"type":"teams","id":"team-1"}}}}}' }
+    'Update-TfcProjectTeamAccess' = @(
+        @{ arguments = @{ TeamProjectId = 'tprj-1'; Access = 'custom'; SettingsAccess = 'update'; TeamsAccess = 'manage'; WorkspaceCreateAccess = $true; WorkspaceDeleteAccess = $false; WorkspaceMoveAccess = $true; RunTasksAccess = $false; RunsAccess = 'plan'; WorkspaceLockingAccess = $true }; request = 'PATCH /team-projects/tprj-1'; body = '{"data":{"type":"team-projects","attributes":{"access":"custom","project-access":{"settings":"update","teams":"manage"},"workspace-access":{"create":true,"delete":false,"move":true,"run-tasks":false,"runs":"plan","locking":true}}}}' }
+        @{ arguments = @{ TeamProjectId = 'tprj-1'; VariablesAccess = 'read'; StateVersionsAccess = 'read-outputs'; SentinelMocksAccess = 'read' }; request = 'PATCH /team-projects/tprj-1'; body = '{"data":{"type":"team-projects","attributes":{"workspace-access":{"variables":"read","state-versions":"read-outputs","sentinel-mocks":"read"}}}}' }
+    )
+    'New-TfcReservedTagKey' = @{ arguments = @{ Organization = 'my-org'; Key = 'env'; DisableOverrides = $true }; request = 'POST /organizations/my-org/reserved-tag-keys'; body = '{"data":{"type":"reserved-tag-keys","attributes":{"key":"env","disable-overrides":true}}}' }
+    'Update-TfcReservedTagKey' = @{ arguments = @{ ReservedTagId = 'rtk-1'; Key = 'env'; DisableOverrides = $false }; request = 'PATCH /reserved-tag-keys/rtk-1'; body = '{"data":{"type":"reserved-tag-keys","id":"rtk-1","attributes":{"key":"env","disable-overrides":false}}}' }
+    'Update-TfcWorkspaceRunTask' = @{ arguments = @{ WorkspaceId = 'ws-1'; WorkspaceTaskId = 'wstask-1'; Stages = 'pre_apply' }; request = 'PATCH /workspaces/ws-1/tasks/wstask-1'; body = '{"data":{"type":"workspace-tasks","attributes":{"stages":["pre_apply"]}}}' }
+    'New-TfcQuery' = @{ arguments = @{ WorkspaceId = 'ws-abcdefghijklmnop'; Variables = @{ size = 3; region = 'us-east-1' }; GenerateConfigOut = $false; PolicyEvaluationOptIn = $false; PolicyPaths = './policies' }; request = 'POST /queries'; body = '{"data":{"type":"queries","attributes":{"source":"tfe-api","variables":[{"key":"region","value":"\"us-east-1\""},{"key":"size","value":"3"}],"generate-config-out":false,"policy-evaluation-opt-in":false,"policy-paths":["./policies"]},"relationships":{"workspace":{"data":{"type":"workspaces","id":"ws-abcdefghijklmnop"}}}}}' }
+    'New-TfcNoCodeModule' = @{ arguments = @{ OrganizationName = 'my-org'; RegistryModuleId = 'mod-1'; Name = 'n'; VersionPin = '1.0.1'; VariableOptions = @{ region = 'us-east-1', 'eu-west-1'; size = 1, 3; spot = $true } }; request = 'POST /organizations/my-org/no-code-modules'; body = '{"data":{"type":"no-code-modules","attributes":{"enabled":true,"version-pin":"1.0.1"},"relationships":{"registry-module":{"data":{"type":"registry-modules","id":"mod-1"}},"variable-options":{"data":[{"type":"variable-options","attributes":{"variable-name":"region","variable-type":"string","options":["us-east-1","eu-west-1"]}},{"type":"variable-options","attributes":{"variable-name":"size","variable-type":"number","options":[1,3]}},{"type":"variable-options","attributes":{"variable-name":"spot","variable-type":"bool","options":[true]}}]}}}}' }
+    'Confirm-TfcNoCodeWorkspaceUpgrade' = @{ arguments = @{ NoCodeModuleId = 'nocode-1'; WorkspaceId = 'ws-1'; UpgradeId = 'run-1'; Message = 'go' }; request = 'POST /no-code-modules/nocode-1/workspaces/ws-1/upgrade/run-1'; body = '{"data":{"type":"workspaces","attributes":{"message":"go"}}}' }
+
+    # A policy, whose code goes into a second request
+    'New-TfcPolicy' = @{ arguments = @{ OrganizationName = 'my-org'; Name = 'n'; Kind = 'sentinel'; EnforcementLevel = 'advisory'; PolicyCode = ' '; PolicySetIds = 'polset-1' }; request = 'POST /organizations/my-org/policies', 'PUT /policies/x-answer/upload'; body = '{"data":{"type":"policies","attributes":{"name":"n","kind":"sentinel","enforcement-level":"advisory"},"relationships":{"policy-sets":{"data":[{"type":"policy-sets","id":"polset-1"}]}}}}' }
+
+    # The description of a test variable
+    'Update-TfcRegistryModuleTestVariable' = @{ arguments = @{ Organization = 'my-org'; ModuleName = 'n'; ProviderName = 'aws'; VariableId = 'var-1'; Description = '' }; request = 'PATCH /organizations/my-org/tests/registry-modules/private/my-org/n/aws/vars/var-1'; body = '{"data":{"type":"vars","id":"var-1","attributes":{"description":""}}}' }
 }

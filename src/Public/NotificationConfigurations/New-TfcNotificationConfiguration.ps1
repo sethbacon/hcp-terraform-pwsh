@@ -19,6 +19,8 @@
     Email addresses (for email type)
 .PARAMETER EmailUserIds
     User IDs to email (for email type)
+.PARAMETER Token
+    A secret that HCP Terraform signs each message with, so that the receiver can check where it comes from
 .EXAMPLE
     New-TfcNotificationConfiguration -WorkspaceId "ws-123" -DestinationType "slack" -Name "Slack Alerts" -Url "https://hooks.slack.com/..." -Triggers @("run:completed", "run:errored")
 .OUTPUTS
@@ -50,7 +52,10 @@ function New-TfcNotificationConfiguration {
         [string[]]$EmailAddresses,
 
         [Parameter(Mandatory = $false)]
-        [string[]]$EmailUserIds
+        [string[]]$EmailUserIds,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Token
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
@@ -71,6 +76,7 @@ function New-TfcNotificationConfiguration {
         $attributes['triggers'] = $Triggers
     }
 
+    if ($Token) { $attributes['token'] = $Token }
     if ($EmailAddresses) {
         $attributes['email-addresses'] = $EmailAddresses
     }

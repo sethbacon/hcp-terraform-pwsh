@@ -15,6 +15,8 @@
     The provider name
 .PARAMETER Version
     The version string (e.g., "1.0.0")
+.PARAMETER CommitSha
+    The commit that the files of the version come from
 .EXAMPLE
     New-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "vpc" -Provider "aws" -Version "1.1.0"
 .OUTPUTS
@@ -39,18 +41,21 @@ function New-TfcRegistryModuleVersion {
         [string]$Provider,
 
         [Parameter(Mandatory = $true)]
-        [string]$Version
+        [string]$Version,
+
+        [Parameter(Mandatory = $false)]
+        [string]$CommitSha
     )
 
     try {
         Initialize-TfcConnection
 
+        $attributes = @{ version = $Version }
+        if ($CommitSha) { $attributes['commit-sha'] = $CommitSha }
         $body = @{
             data = @{
                 type = "registry-module-versions"
-                attributes = @{
-                    version = $Version
-                }
+                attributes = $attributes
             }
         } | ConvertTo-Json -Depth 10
 

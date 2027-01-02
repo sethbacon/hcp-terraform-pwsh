@@ -11,6 +11,8 @@
     New enforcement level: 'advisory' or 'mandatory'
 .PARAMETER Stage
     New stage: 'pre_plan', 'post_plan', 'pre_apply', or 'post_apply'
+.PARAMETER Stages
+    When to run the task, in place of -Stage, if it runs more than once
 .EXAMPLE
     Update-TfcWorkspaceRunTask -WorkspaceId "ws-123" -WorkspaceTaskId "wstask-abc123" -EnforcementLevel "advisory"
 .OUTPUTS
@@ -31,7 +33,11 @@ function Update-TfcWorkspaceRunTask {
 
         [Parameter(Mandatory = $false)]
         [ValidateSet('pre_plan', 'post_plan', 'pre_apply', 'post_apply')]
-        [string]$Stage
+        [string]$Stage,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('pre_plan', 'post_plan', 'pre_apply', 'post_apply')]
+        [string[]]$Stages
     )
 
     $attributes = @{}
@@ -42,6 +48,10 @@ function Update-TfcWorkspaceRunTask {
 
     if ($PSBoundParameters.ContainsKey('Stage')) {
         $attributes['stage'] = $Stage
+    }
+
+    if ($PSBoundParameters.ContainsKey('Stages')) {
+        $attributes['stages'] = $Stages
     }
 
     if ($attributes.Count -eq 0) {

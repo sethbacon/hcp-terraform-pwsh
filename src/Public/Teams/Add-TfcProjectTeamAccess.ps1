@@ -19,6 +19,18 @@
     Custom permission for sentinel mocks ('none' or 'read')
 .PARAMETER WorkspaceLockingAccess
     Whether the team may lock and unlock workspaces
+.PARAMETER SettingsAccess
+    Custom permission for the settings of the project ('read', 'update', or 'delete')
+.PARAMETER TeamsAccess
+    Custom permission for the teams of the project ('none', 'read', or 'manage')
+.PARAMETER WorkspaceCreateAccess
+    Whether the team may create workspaces in the project
+.PARAMETER WorkspaceDeleteAccess
+    Whether the team may delete workspaces of the project
+.PARAMETER WorkspaceMoveAccess
+    Whether the team may move workspaces into and out of the project
+.PARAMETER RunTasksAccess
+    Whether the team may manage the run tasks of the workspaces
 .EXAMPLE
     Add-TfcProjectTeamAccess -ProjectId "prj-abc123" -TeamId "team-xyz789" -Access "read"
 #>
@@ -45,7 +57,27 @@ function Add-TfcProjectTeamAccess {
         [ValidateSet('none', 'read')]
         [string]$SentinelMocksAccess,
         [Parameter(Mandatory = $false)]
-        [bool]$WorkspaceLockingAccess
+        [bool]$WorkspaceLockingAccess,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('read', 'update', 'delete')]
+        [string]$SettingsAccess,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('none', 'read', 'manage')]
+        [string]$TeamsAccess,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$WorkspaceCreateAccess,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$WorkspaceDeleteAccess,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$WorkspaceMoveAccess,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$RunTasksAccess
     )
 
     Initialize-TfcConnection
@@ -53,9 +85,7 @@ function Add-TfcProjectTeamAccess {
     $body = @{
         data = @{
             type = "team-projects"
-            attributes = @{
-                access = $Access
-            }
+            attributes = ConvertTo-ProjectTeamAccess -Parameters $PSBoundParameters
             relationships = @{
                 team = @{
                     data = @{
@@ -73,14 +103,6 @@ function Add-TfcProjectTeamAccess {
         }
     }
 
-    # The API only accepts these with the access "custom".
-    $workspaceAccess = @{}
-    if ($RunsAccess) { $workspaceAccess['runs'] = $RunsAccess }
-    if ($VariablesAccess) { $workspaceAccess['variables'] = $VariablesAccess }
-    if ($StateVersionsAccess) { $workspaceAccess['state-versions'] = $StateVersionsAccess }
-    if ($SentinelMocksAccess) { $workspaceAccess['sentinel-mocks'] = $SentinelMocksAccess }
-    if ($PSBoundParameters.ContainsKey('WorkspaceLockingAccess')) { $workspaceAccess['locking'] = $WorkspaceLockingAccess }
-    if ($workspaceAccess.Count -gt 0) { $body.data.attributes.'workspace-access' = $workspaceAccess }
 
     $requestBody = $body | ConvertTo-Json -Depth 10
 

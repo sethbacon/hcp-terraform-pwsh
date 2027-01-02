@@ -18,6 +18,8 @@
     The policy code content
 .PARAMETER Query
     The query that returns the violations, such as data.terraform.deny. Only for the kind opa, which needs one
+.PARAMETER PolicySetIds
+    The IDs of the policy sets that get the policy
 .EXAMPLE
     New-TfcPolicy -OrganizationName "my-org" -Name "require-tags" -Kind "sentinel" -EnforcementLevel "soft-mandatory" -PolicyCode $code
 .EXAMPLE
@@ -44,7 +46,11 @@ function New-TfcPolicy {
         [string]$PolicyCode,
 
         [Parameter(Mandatory = $false)]
-        [string]$Query
+        [string]$Query,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNull()]
+        [string[]]$PolicySetIds
     )
 
     Initialize-TfcConnection
@@ -66,6 +72,9 @@ function New-TfcPolicy {
     if ($Query) {
         $body.data.attributes.query = $Query
     }
+
+    $relationships = ConvertTo-IdRelationship -Parameters $PSBoundParameters -Names @{ PolicySetIds = 'policy-sets', 'policy-sets' }
+    if ($relationships.Count -gt 0) { $body.data.relationships = $relationships }
 
     $jsonBody = $body | ConvertTo-Json -Depth 10
 

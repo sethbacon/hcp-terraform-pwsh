@@ -16,6 +16,8 @@
     group to the team. An empty text removes the ID
 .PARAMETER AllowMemberTokenManagement
     Whether the members of the team can manage its tokens
+.PARAMETER AllowTeamTokenManagement
+    Whether the team can have team tokens
 .EXAMPLE
     Update-TfcTeam -TeamId "team-abc123" -Name "new-name"
 .EXAMPLE
@@ -45,7 +47,10 @@ function Update-TfcTeam {
         [string]$SsoTeamId,
 
         [Parameter()]
-        [bool]$AllowMemberTokenManagement
+        [bool]$AllowMemberTokenManagement,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$AllowTeamTokenManagement
     )
 
     $attributes = @{}
@@ -68,6 +73,10 @@ function Update-TfcTeam {
 
     if ($PSBoundParameters.ContainsKey('AllowMemberTokenManagement')) {
         $attributes['allow-member-token-management'] = $AllowMemberTokenManagement
+    }
+
+    if ($PSBoundParameters.ContainsKey('AllowTeamTokenManagement')) {
+        $attributes['allow-team-token-management'] = $AllowTeamTokenManagement
     }
 
     if ($attributes.Count -eq 0) {

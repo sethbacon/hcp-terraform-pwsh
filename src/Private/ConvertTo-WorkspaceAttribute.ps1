@@ -23,11 +23,13 @@ function ConvertTo-WorkspaceAttribute {
         FileTriggersEnabled         = 'file-triggers-enabled'
         GlobalRemoteState           = 'global-remote-state'
         HyokEnabled                 = 'hyok-enabled'
+        ProjectRemoteState          = 'project-remote-state'
         QueueAllRuns                = 'queue-all-runs'
         SourceName                  = 'source-name'
         SourceUrl                   = 'source-url'
         SpeculativeEnabled          = 'speculative-enabled'
         TriggerPatterns             = 'trigger-patterns'
+        TriggerPrefixes             = 'trigger-prefixes'
     }
 
     $attributes = @{}

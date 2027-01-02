@@ -15,6 +15,16 @@
     Array of project IDs allowed to use this pool (only when -OrganizationScoped:$false)
 .PARAMETER ExcludedWorkspaces
     Array of workspace IDs that should NOT use this pool
+.PARAMETER AllowedWorkspaces
+    The IDs of the workspaces that can use this pool (only when -OrganizationScoped:$false)
+.PARAMETER AllowedStacks
+    The IDs of the Stacks that can use this pool (only when -OrganizationScoped:$false)
+.PARAMETER AllowedModules
+    The IDs of the registry modules whose tests can use this pool (only when -OrganizationScoped:$false)
+.PARAMETER ExcludedStacks
+    The IDs of the Stacks that cannot use this pool
+.PARAMETER ExcludedModules
+    The IDs of the registry modules whose tests cannot use this pool
 .EXAMPLE
     New-TfcAgentPool -Organization "my-org" -Name "production-agents"
 .EXAMPLE
@@ -38,7 +48,27 @@ function New-TfcAgentPool {
         [string[]]$AllowedProjects,
 
         [Parameter(Mandatory = $false)]
-        [string[]]$ExcludedWorkspaces
+        [string[]]$ExcludedWorkspaces,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNull()]
+        [string[]]$AllowedWorkspaces,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNull()]
+        [string[]]$AllowedStacks,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNull()]
+        [string[]]$AllowedModules,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNull()]
+        [string[]]$ExcludedStacks,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNull()]
+        [string[]]$ExcludedModules
     )
 
     $data = @{
@@ -49,17 +79,7 @@ function New-TfcAgentPool {
         }
     }
 
-    $relationships = @{}
-    if ($AllowedProjects) {
-        $relationships['allowed-projects'] = @{
-            data = @($AllowedProjects | ForEach-Object { @{ type = 'projects'; id = $_ } })
-        }
-    }
-    if ($ExcludedWorkspaces) {
-        $relationships['excluded-workspaces'] = @{
-            data = @($ExcludedWorkspaces | ForEach-Object { @{ type = 'workspaces'; id = $_ } })
-        }
-    }
+    $relationships = ConvertTo-AgentPoolScope -Parameters $PSBoundParameters
     if ($relationships.Count -gt 0) {
         $data['relationships'] = $relationships
     }

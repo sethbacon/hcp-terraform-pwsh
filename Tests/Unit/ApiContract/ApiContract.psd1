@@ -57,6 +57,19 @@
         'POST /admin/twilio-settings/verify'                                                              = 'enterprise: admin/settings'
         'POST /admin/oidc-settings/actions/rotate-key'                                                    = 'enterprise: admin/settings'
         'POST /admin/oidc-settings/actions/trim-key'                                                      = 'enterprise: admin/settings'
+        'GET :8443/api/v1/ping'                                                                           = 'enterprise: ping'
+        'GET :8443/api/v1/nodes'                                                                          = 'enterprise: nodes'
+        'GET :8443/api/v1/nodes/drain-status'                                                             = 'enterprise: node-drain-status'
+        'GET :8443/api/v1/nodes/self/drain-status'                                                        = 'enterprise: node-drain-status'
+        'GET :8443/api/v1/nodes/readiness'                                                                = 'enterprise: readiness'
+        'GET /api/v1/health/readiness'                                                                    = 'enterprise: readiness'
+        'GET :8443/api/v1/diagnostics'                                                                    = 'enterprise: diagnostics'
+        'GET :8443/api/v1/support/bundle-requests'                                                        = 'enterprise: support-bundle'
+        'GET :8443/api/v1/support/bundle-requests/{}'                                                     = 'enterprise: support-bundle'
+        'GET :8443/api/v1/support/bundle-requests/{}/download'                                            = 'enterprise: support-bundle'
+        'POST :8443/api/v1/support/bundle-requests'                                                       = 'enterprise: support-bundle'
+        'DELETE :8443/api/v1/support/bundle-requests/{}'                                                  = 'enterprise: support-bundle'
+        'GET :8443/api/v1/usage/bundle'                                                                   = 'enterprise: usage-bundle'
         'GET /api/meta/ip-ranges'                                                                         = 'ip-ranges'
         'GET /api/registry/{}/v2/gpg-keys'                                                                = 'private-registry/providers/gpg-keys'
         'POST /api/registry/{}/v2/gpg-keys'                                                               = 'private-registry/providers/gpg-keys'
@@ -170,6 +183,12 @@
 
     # Query parameters that only the documentation has. The table for member-roles has group_id, its example member_id.
     Query = @{
+        'GET /api/v1/health/readiness' = @('timeout')
+        'GET :8443/api/v1/nodes/readiness' = @('timeout')
+        'GET :8443/api/v1/diagnostics' = @('check', 'nodes', 'timeout')
+        'GET :8443/api/v1/nodes/drain-status' = @('filter[nodes]')
+        'GET :8443/api/v1/support/bundle-requests' = @('filter[created_after]', 'filter[created_before]', 'filter[nodes]', 'filter[status]', 'page[number]', 'page[size]')
+        'GET :8443/api/v1/support/bundle-requests/{}/download' = @('nodes')
         'GET /admin/opa-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
         'GET /admin/sentinel-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
         'GET /admin/terraform-versions' = 'filter[version]', 'search[version]', 'page[number]', 'page[size]'
@@ -235,6 +254,7 @@
         'PATCH /admin/smtp-settings' = @{ keys = @('data'); data = 'object'; attributes = @('auth', 'enabled', 'host', 'password', 'port', 'sender', 'test-email-address', 'username') }
         'PATCH /admin/twilio-settings' = @{ keys = @('data'); data = 'object'; attributes = @('account-sid', 'auth-token', 'enabled', 'from-number') }
         'POST /admin/twilio-settings/verify' = @{ keys = @('data'); data = 'object'; attributes = @('test-number') }
+        'POST :8443/api/v1/support/bundle-requests' = @{ keys = @('nodes') }
         'POST /admin/opa-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'PATCH /admin/opa-versions/{}' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }
         'POST /admin/sentinel-versions' = @{ keys = @('data'); data = 'object'; attributes = @('archs', 'beta', 'deprecated', 'deprecated-reason', 'enabled', 'official', 'sha', 'url', 'version') }

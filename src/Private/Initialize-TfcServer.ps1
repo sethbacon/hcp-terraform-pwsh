@@ -11,19 +11,9 @@ function Initialize-TfcServer {
 
     $variable, $address = if ($env:TFE_ADDRESS) { 'TFE_ADDRESS', $env:TFE_ADDRESS }
     elseif ($env:TFE_HOSTNAME) { 'TFE_HOSTNAME', $env:TFE_HOSTNAME }
-    else { '', 'https://app.terraform.io' }
+    else { 'The default', 'https://app.terraform.io' }
 
-    if ($address -notmatch '://') { $address = "https://$address" }
-    $address = $address -replace '(/api/v2)?/*$'
-    if ($address -notmatch '^https?://[^/?#@\s]+$') {
-        throw "$variable is not the address of a server, such as https://tfe.example.com"
-    }
-
-    $server = [uri]$address
-    $encrypted = $server.Scheme -eq 'https'
-    if (-not $encrypted -and -not $server.IsLoopback) {
-        throw "$variable would send your token to $($server.Host) without encryption. Use https, http works only for a server on this computer."
-    }
+    $server = ConvertTo-ServerUri -Variable $variable -Address $address -Suffix '/api/v2'
 
     # A token belongs to one server, so another server needs a new look for it.
     $baseUri = "$($server.Scheme)://$($server.Authority)/api/v2"
@@ -34,7 +24,7 @@ function Initialize-TfcServer {
     }
 
     foreach ($command in 'Invoke-RestMethod', 'Invoke-WebRequest') {
-        $script:PSDefaultParameterValues["${command}:AllowUnencryptedAuthentication"] = -not $encrypted
+        $script:PSDefaultParameterValues["${command}:AllowUnencryptedAuthentication"] = $server.Scheme -ne 'https'
         $script:PSDefaultParameterValues["${command}:SkipCertificateCheck"] = $env:TFE_SSL_SKIP_VERIFY -in '1', 't', 'true'
     }
 }

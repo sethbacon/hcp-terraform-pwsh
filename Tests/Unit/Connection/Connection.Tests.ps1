@@ -3,7 +3,7 @@
 
 BeforeAll {
     $saved = @{}
-    foreach ($name in 'TFE_TOKEN', 'TFE_ADDRESS', 'TFE_HOSTNAME', 'TFE_SSL_SKIP_VERIFY') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
+    foreach ($name in 'TFE_TOKEN', 'TFE_ADDRESS', 'TFE_HOSTNAME', 'TFE_SSL_SKIP_VERIFY', 'TFE_SYSTEM_ADDRESS', 'TFE_SYSTEM_TOKEN') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
 
     # What the last request looked like. The functions in the module stand in for the real commands.
     function Get-Sent([scriptblock]$Call = { Get-TfcAccount }) {
@@ -163,6 +163,83 @@ Describe 'Connection' {
             (Get-Sent).unchecked | Should -BeTrue
             $env:TFE_SSL_SKIP_VERIFY = $null
             (Get-Sent).unchecked | Should -BeFalse
+        }
+    }
+
+    Context 'System API' {
+        BeforeEach { $env:TFE_SYSTEM_TOKEN = 'token-of-the-system' }
+
+        It 'with TFE_ADDRESS "<address>" and TFE_SYSTEM_ADDRESS "<system>" is at <server>' -ForEach @(
+            @{ address = 'https://tfe.example.com'; system = ''; server = 'https://tfe.example.com:8443' }
+            @{ address = 'https://tfe.example.com:9443'; system = ''; server = 'https://tfe.example.com:8443' }
+            @{ address = 'http://localhost:4610'; system = ''; server = 'https://localhost:8443' }
+            @{ address = 'https://tfe.example.com'; system = 'https://node-1.example.com:8444/'; server = 'https://node-1.example.com:8444' }
+            @{ address = 'https://tfe.example.com'; system = 'https://tfe.example.com/platform/admin'; server = 'https://tfe.example.com/platform/admin' }
+            @{ address = 'https://tfe.example.com'; system = 'tfe.example.com/platform/admin/api/v1/'; server = 'https://tfe.example.com/platform/admin' }
+            @{ address = ''; system = 'https://tfe.example.com:8443/api/v1'; server = 'https://tfe.example.com:8443' }
+        ) {
+            $env:TFE_ADDRESS, $env:TFE_SYSTEM_ADDRESS = $address, $system
+            (Get-Sent { Get-TfcSystemNode }).uri | Should -Be "$server/api/v1/nodes"
+        }
+
+        It 'TFE_SYSTEM_ADDRESS "<_>" is refused' -ForEach 'https://tfe.example.com/other', 'https://user@tfe.example.com', 'http://tfe.example.com:8443' {
+            $env:TFE_SYSTEM_ADDRESS = $_
+            { Get-TfcSystemNode } | Should -Throw '*TFE_SYSTEM_ADDRESS*'
+            $sent.Count | Should -Be 0
+        }
+
+        It 'needs the address of a server' {
+            { Get-TfcSystemNode } | Should -Throw '*TFE_ADDRESS*'
+            $env:TFE_SYSTEM_ADDRESS = 'https://tfe.example.com:8443'
+            { Get-TfcSystemReadiness } | Should -Throw '*TFE_ADDRESS*'
+            $sent.Count | Should -Be 0
+        }
+
+        It 'and the other API each get only their own token' {
+            $env:TFE_ADDRESS = 'https://tfe.example.com'
+            (Get-Sent { Get-TfcSystemNode }).token | Should -Be 'token-of-the-system'
+            (Get-Sent).token | Should -Be 'token-of-the-environment'
+
+            $env:TFE_SYSTEM_TOKEN = $null
+            { Get-TfcSystemNode } | Should -Throw '*tfectl admin api-token generate*'
+            $sent.Count | Should -Be 1
+        }
+
+        It 'shows whether one node is ready without any token' {
+            $env:TFE_ADDRESS, $env:TFE_SYSTEM_TOKEN = 'https://tfe.example.com', $null
+            $request = Get-Sent { Get-TfcSystemReadiness }
+            $request.uri | Should -Be 'https://tfe.example.com/api/v1/health/readiness'
+            $request.token | Should -BeNullOrEmpty
+        }
+
+        It 'is used without encryption only on this computer' {
+            $env:TFE_ADDRESS, $env:TFE_SYSTEM_ADDRESS = 'https://tfe.example.com', 'http://localhost:4611'
+            (Get-Sent { Get-TfcSystemNode }).unencrypted | Should -BeTrue
+            (Get-Sent).unencrypted | Should -BeFalse
+
+            $env:TFE_ADDRESS, $env:TFE_SYSTEM_ADDRESS = 'http://localhost:4610', $null
+            (Get-Sent { Get-TfcSystemNode }).unencrypted | Should -BeFalse
+        }
+
+        It 'answers <status> with <text>: <expected>' -ForEach @(
+            @{ status = 503; text = '[{"node":"a","status":"OK"},{"node":"b","status":"ERROR"}]'; expected = 'OK,ERROR' }
+            @{ status = 503; text = '{"errors":[{"detail":"no database"}]}'; expected = '*no database*(HTTP ServiceUnavailable)' }
+            @{ status = 503; text = 'proxy error'; expected = '*(HTTP ServiceUnavailable)' }
+            @{ status = 500; text = '{"status":"ERROR"}'; expected = '*(HTTP InternalServerError)' }
+        ) {
+            $env:TFE_ADDRESS = 'https://tfe.example.com'
+            & (Get-Module TerraformCloud) {
+                $script:failure = $args[0]
+                function script:Invoke-RestMethod {
+                    $response = [System.Net.Http.HttpResponseMessage]::new($failure.status)
+                    $record = [System.Management.Automation.ErrorRecord]::new([Microsoft.PowerShell.Commands.HttpResponseException]::new('failed', $response), 'x', 'InvalidOperation', $null)
+                    $record.ErrorDetails = [System.Management.Automation.ErrorDetails]::new($failure.text)
+                    throw $record
+                }
+            } @{ status = $status; text = $text }
+
+            if ($expected -like '`**') { { Get-TfcSystemReadiness -AllNodes } | Should -Throw $expected }
+            else { (Get-TfcSystemReadiness -AllNodes).status -join ',' | Should -Be $expected }
         }
     }
 }

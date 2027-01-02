@@ -54,6 +54,9 @@ Reporters will be credited in the release notes unless anonymity is requested.
   gh attestation verify TerraformCloud-vX.Y.Z.zip --repo sethbacon/hcp-terraform-pwsh
   ```
 
+- **Updates:** the module never installs a new version by itself. Once a day, it
+  asks the repository that it came from for the newest version, and sends nothing
+  about you or your organization. `TFC_UPDATE_CHECK=false` turns that off.
 - **Token handling:** the module never logs the value of `$env:TFE_TOKEN` or
   tokens read from `~/.terraform.d/credentials.tfrc.json`. A token from that
   file is only used with the server that it belongs to, and the module refuses

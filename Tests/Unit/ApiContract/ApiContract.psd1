@@ -341,5 +341,5 @@
     }
 
     # Functions that only check their input.
-    NoRequest = @('Test-TfcWorkspaceId')
+    NoRequest = @('Test-TfcWorkspaceId', 'Update-TfcModule')
 }

@@ -40,6 +40,7 @@ The results are written to `TestResults`, or to the folder that you give with `-
 | `Tests/Unit/Requests` | `Requests.psd1` has calls of functions and the exact requests that they have to send. The other files check pages and uploads. |
 | `Tests/Unit/Connection` | Which server a request goes to, which token it gets, and that secrets are not shown. |
 | `Tests/Unit/Help` | Every function has complete help, and `README.md` and `docs/FunctionReference.md` list every function. |
+| `Tests/Unit/Module` | The update of the module and the notice about a new version. |
 | `Tests/Unit/Workflow` | The script that installs modules in GitHub Actions. |
 | `Tests/Unit/<Area>` | The parameters and results of the functions in `src/Public/<Area>`. |
 | `Tests/Integration` | Workflows with several functions, for example to create a workspace, change it and delete it. |

@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 567 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 568 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -11689,6 +11689,30 @@ Update-TfcIPAllowListRange -CidrRangeId "cidr-abc123" -CidrRange "10.0.0.0/16"
 
 ```powershell
 Update-TfcIPAllowListRange -CidrRangeId "cidr-abc123" -Enabled $false
+```
+
+---
+
+## Update-TfcModule
+
+**Synopsis:** Installs the newest version of this module
+
+**Description:** Updates the TerraformCloud module from the repository that it was installed from, which is usually the PowerShell Gallery.
+The version in use stays installed, and PowerShell uses the new one in the next session. With -WhatIf, it only shows which
+version is the newest. It asks before it installs a new major version, which can break scripts.
+
+**Parameters:**
+
+- **Force** (switch): Installs a new major version without asking
+
+**Examples:**
+
+```powershell
+Update-TfcModule -WhatIf
+```
+
+```powershell
+Update-TfcModule
 ```
 
 ---

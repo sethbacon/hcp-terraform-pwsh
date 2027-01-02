@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 502 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 515 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -703,6 +703,88 @@ Get-TfcAccount
 
 ---
 
+## Get-TfcAdminOrganization
+
+**Synopsis:** Lists all organizations of Terraform Enterprise
+
+**Description:** Shows the organizations of Terraform Enterprise, also those that you are not a member of, with their limits and what they share.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Organization** (string): The name of one organization
+- **Search** (string): Only organizations with this text in their name or notification email
+- **Name** (string): Only organizations with this text in their name. -Search has precedence
+- **Email** (string): Only organizations with this text in their notification email. -Search has precedence
+- **SharesModules** (Nullable[bool]): $true lists only organizations that share modules, $false only the others
+- **SharesProviders** (Nullable[bool]): $true lists only organizations that share providers, $false only the others
+- **IncludeOwners** (switch): Also return the owners, under "included"
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcAdminOrganization -AllPages
+```
+
+```powershell
+Get-TfcAdminOrganization -Organization "my-org" -IncludeOwners
+```
+
+```powershell
+Get-TfcAdminOrganization -SharesModules $true
+```
+
+---
+
+## Get-TfcAdminRegistryConsumer
+
+**Synopsis:** Lists the organizations that can use the registry of another one
+
+**Description:** Shows which organizations can use the private modules or providers of an organization. The list is empty when the organization
+shares them with all organizations. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Organization** (string): The name of the organization
+- **Type** (string): Whether to show who can use the modules or the providers
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcAdminRegistryConsumer -Organization "my-org" -Type modules
+```
+
+---
+
+## Get-TfcAdminRun
+
+**Synopsis:** Lists the runs of all organizations
+
+**Description:** Shows the runs of all organizations of Terraform Enterprise. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Search** (string): Only runs with this text in their ID, or in the name of their workspace, organization or repository
+- **Status** (string[]): Only runs with one of these statuses
+- **From** (datetime): Only runs that were created at or after this time
+- **To** (datetime): Only runs that were created at or before this time
+- **Include** (string[]): Also return these related objects, under "included": workspace, workspace.organization or workspace.organization.owners
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcAdminRun -Status pending, plan_queued -Include workspace -AllPages
+```
+
+```powershell
+Get-TfcAdminRun -From (Get-Date).AddDays(-1)
+```
+
+---
+
 ## Get-TfcAdminUser
 
 **Synopsis:** List admin users
@@ -725,6 +807,54 @@ Get-TfcAdminUser
 
 ```powershell
 Get-TfcAdminUser -Suspended $true -AllPages
+```
+
+---
+
+## Get-TfcAdminUserToken
+
+**Synopsis:** Lists the tokens of all users
+
+**Description:** Shows the API tokens of all users of Terraform Enterprise, with their descriptions, when they were used and when they expire.
+The tokens themselves are not in the list. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **ExpiryStatus** (string[]): Only tokens with one of these statuses
+- **Sort** (string): Sort by expired-at or last-used-at. A minus sign in front reverses the order
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcAdminUserToken -ExpiryStatus no_expiration -Sort last-used-at -AllPages
+```
+
+---
+
+## Get-TfcAdminWorkspace
+
+**Synopsis:** Lists the workspaces of all organizations
+
+**Description:** Shows the workspaces of all organizations of Terraform Enterprise. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of one workspace (format: ws-xxxxx)
+- **Search** (string): Only workspaces with this text in their name or the name of their organization
+- **RunStatus** (string[]): Only workspaces whose current run has one of these statuses
+- **Sort** (string): Sort by name, current-run.created-at or latest-change-at. A minus sign in front reverses the order
+- **Include** (string[]): Also return these related objects, under "included": organization, organization.owners or current_run
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcAdminWorkspace -Search "network" -AllPages
+```
+
+```powershell
+Get-TfcAdminWorkspace -WorkspaceId "ws-abc123" -Include organization
 ```
 
 ---
@@ -5391,6 +5521,24 @@ Grant-TfcAdminPrivilege -UserId user-abc123
 
 ---
 
+## Grant-TfcSiteAuditor
+
+**Synopsis:** Makes a user a site auditor
+
+**Description:** Lets a user see everything in all organizations of Terraform Enterprise without changing it. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **UserId** (string): The ID of the user (format: user-xxxxx)
+
+**Examples:**
+
+```powershell
+Grant-TfcSiteAuditor -UserId "user-abc123"
+```
+
+---
+
 ## Invoke-TfcConfigurationUpload
 
 **Synopsis:** Uploads configuration files to a configuration version
@@ -7409,6 +7557,62 @@ New-TfcWorkspace -Organization "my-org" -Name "new-workspace" -TagBindings @{ ke
 
 ---
 
+## Remove-TfcAdminOrganization
+
+**Synopsis:** Deletes an organization of Terraform Enterprise
+
+**Description:** Deletes an organization with all its workspaces, also when you are not a member of it. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Organization** (string): The name of the organization
+
+**Examples:**
+
+```powershell
+Remove-TfcAdminOrganization -Organization "my-org"
+```
+
+---
+
+## Remove-TfcAdminUserToken
+
+**Synopsis:** Deletes tokens of any users
+
+**Description:** Deletes up to 100 API tokens of users of Terraform Enterprise. When one of them cannot be deleted, none is. Your own token is
+refused. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **TokenIds** (string[]): The IDs of the tokens (format: at-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcAdminUserToken -TokenIds "at-1", "at-2"
+```
+
+---
+
+## Remove-TfcAdminWorkspace
+
+**Synopsis:** Deletes a workspace of any organization
+
+**Description:** Deletes a workspace with its state, also when you are not a member of its organization. It does not destroy the resources.
+Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **WorkspaceId** (string): The ID of the workspace (format: ws-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcAdminWorkspace -WorkspaceId "ws-abc123"
+```
+
+---
+
 ## Remove-TfcAgent
 
 **Synopsis:** Deletes an agent
@@ -8971,6 +9175,24 @@ Revoke-TfcHYOKKeyVersion -KeyVersionId "hyokkv-abc123"
 
 ---
 
+## Revoke-TfcSiteAuditor
+
+**Synopsis:** Takes the site auditor role from a user
+
+**Description:** Ends the access of a site auditor to all organizations of Terraform Enterprise. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **UserId** (string): The ID of the user (format: user-xxxxx)
+
+**Examples:**
+
+```powershell
+Revoke-TfcSiteAuditor -UserId "user-abc123"
+```
+
+---
+
 ## Save-TfcConfigurationVersion
 
 **Synopsis:** Downloads a configuration version
@@ -9072,6 +9294,27 @@ is provided, writes the bundle to disk; otherwise returns the raw bytes.
 
 ```powershell
 Save-TfcStackConfigurationSourceBundle -StackConfigurationId "stackcfg-abc123" -OutputPath ./bundle.tar.gz
+```
+
+---
+
+## Set-TfcAdminRegistryConsumer
+
+**Synopsis:** Sets which organizations can use the registry of another one
+
+**Description:** Shares the private modules and providers of an organization with a list of other organizations. The lists replace the ones before,
+and they turn off sharing with all organizations. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Organization** (string): The name of the organization
+- **ModuleConsumers** (string[]): The names of the organizations that can use the modules. @() means none
+- **ProviderConsumers** (string[]): The names of the organizations that can use the providers. @() means none
+
+**Examples:**
+
+```powershell
+Set-TfcAdminRegistryConsumer -Organization "my-org" -ModuleConsumers "team-a", "team-b" -ProviderConsumers @()
 ```
 
 ---
@@ -9771,6 +10014,25 @@ Start-TfcStackDeploymentGroup -StackDeploymentGroupId "sdg-123"
 
 ---
 
+## Stop-TfcAdminRun
+
+**Synopsis:** Cancels a run of any organization at once
+
+**Description:** Sets a run to canceled without waiting for Terraform to end, for example when it hangs. The state can then be incomplete. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **RunId** (string): The ID of the run (format: run-xxxxx)
+- **Comment** (string): Why the run was canceled
+
+**Examples:**
+
+```powershell
+Stop-TfcAdminRun -RunId "run-abc123" -Comment "The run hangs"
+```
+
+---
+
 ## Stop-TfcQuery
 
 **Synopsis:** Cancels a running query
@@ -10113,6 +10375,32 @@ Update-TfcAccount -Username "newusername" -Email "new@example.com"
 
 ```powershell
 Update-TfcAccountPassword -CurrentPassword (ConvertTo-SecureString "old" -AsPlainText -Force) -NewPassword (ConvertTo-SecureString "new" -AsPlainText -Force) -NewPasswordConfirmation (ConvertTo-SecureString "new" -AsPlainText -Force)
+```
+
+---
+
+## Update-TfcAdminOrganization
+
+**Synopsis:** Changes the limits and the sharing of an organization
+
+**Description:** Changes what only a site administrator can change for an organization of Terraform Enterprise. Settings that are not given stay as they
+are. Only for site administrators of Terraform Enterprise.
+
+**Parameters:**
+
+- **Organization** (string): The name of the organization
+- **AccessBetaTools** (bool): Whether the workspaces of the organization can use beta versions of Terraform
+- **GlobalModuleSharing** (bool): Whether all organizations can use the modules of this one. It replaces a list of Set-TfcAdminRegistryConsumer
+- **GlobalProviderSharing** (bool): Whether all organizations can use the providers of this one. It replaces a list of Set-TfcAdminRegistryConsumer
+- **Disabled** (bool): $true takes all access to the organization away from its users
+- **PlanTimeout** (string): The longest time for a plan, such as "2h". With an empty text, the setting for all organizations applies
+- **ApplyTimeout** (string): The longest time for an apply, such as "24h". With an empty text, the setting for all organizations applies
+- **WorkspaceLimit** (int): The largest number of workspaces. 0 means no limit
+
+**Examples:**
+
+```powershell
+Update-TfcAdminOrganization -Organization "my-org" -WorkspaceLimit 50 -PlanTimeout "1h"
 ```
 
 ---

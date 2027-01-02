@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets the current user account information
 .DESCRIPTION
-    Retrieves information about the current user account from Terraform Cloud
+    Retrieves information about the current user account from HCP Terraform
 .EXAMPLE
     Get-TfcAccount
 .OUTPUTS

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets registry modules
 .DESCRIPTION
-    Retrieves registry modules from a Terraform Cloud organization
+    Retrieves registry modules from an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

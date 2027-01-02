@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets reserved tag keys
 .DESCRIPTION
-    Lists all reserved tag keys in an organization that cannot be used for workspace tagging
+    Lists the tag keys that an organization has reserved, so that its projects and workspaces use the same keys
 .PARAMETER Organization
     The name of the organization
 .EXAMPLE

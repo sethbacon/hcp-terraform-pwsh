@@ -2,7 +2,7 @@
 .SYNOPSIS
     Creates a new workspace
 .DESCRIPTION
-    Creates a new workspace in a Terraform Cloud organization
+    Creates a new workspace in an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

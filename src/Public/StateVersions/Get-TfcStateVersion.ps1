@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets state versions for a workspace
 .DESCRIPTION
-    Retrieves state versions from a Terraform Cloud workspace
+    Retrieves state versions from an HCP Terraform workspace
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER StateVersionId

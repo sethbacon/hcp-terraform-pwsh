@@ -27,6 +27,30 @@ Describe 'Help' {
         $functions.Count | Should -Be $exported.Count
     }
 
+    It 'the examples in <file> only use functions and parameters that exist' -ForEach @(
+        @{ file = 'the help'; texts = @($functions | ForEach-Object { $_.help.Examples }) }
+        'README.md', 'CONTRIBUTING.md', 'TESTING.md', 'Get-Started.ps1', 'Setup-TestOrg.ps1' | ForEach-Object {
+            $text = [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot '..' '..' '..' $_))
+            @{ file = $_; texts = @(if ($_ -like '*.ps1') { $text } else { [regex]::Matches($text, '(?s)```powershell\r?\n(.*?)```') | ForEach-Object { $_.Groups[1].Value } }) }
+        }
+    ) {
+        Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'Output' 'TerraformCloud' 'TerraformCloud.psd1') -Force
+        $module = Get-Module TerraformCloud
+        $texts | Should -Not -BeNullOrEmpty
+        $(foreach ($text in $texts) {
+            $errors = $null
+            $ast = [System.Management.Automation.Language.Parser]::ParseInput($text, [ref]$null, [ref]$errors)
+            foreach ($problem in $errors) { "$($problem.Message) in: $text" }
+            foreach ($command in $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.CommandAst] -and $args[0].GetCommandName() -match '-Tfc' }, $true)) {
+                $function = $module.ExportedFunctions[$command.GetCommandName()]
+                if (-not $function) { "$($command.GetCommandName()) does not exist"; continue }
+                foreach ($parameter in $command.CommandElements | Where-Object { $_ -is [System.Management.Automation.Language.CommandParameterAst] }) {
+                    try { $null = $function.ResolveParameter($parameter.ParameterName) } catch { "$($function.Name) has no -$($parameter.ParameterName)" }
+                }
+            }
+        }) | Should -BeNullOrEmpty
+    }
+
     It 'Get-Help shows it' {
         Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'Output' 'TerraformCloud' 'TerraformCloud.psd1') -Force
         (Get-Help Get-TfcWorkspace -Full).examples | Should -Not -BeNullOrEmpty

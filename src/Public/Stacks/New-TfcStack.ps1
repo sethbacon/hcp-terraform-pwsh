@@ -2,7 +2,7 @@
 .SYNOPSIS
     Create a new stack
 .DESCRIPTION
-    Creates a new Terraform stack for orchestrating multiple workspaces
+    Creates a Terraform Stack, which can deploy the same configuration several times, for example for each region
 .PARAMETER OrganizationName
     The name of the organization
 .PARAMETER Name

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Remove a no-code module
 .DESCRIPTION
-    Deletes a no-code module from Terraform Cloud
+    Deletes a no-code module from HCP Terraform
 .PARAMETER NoCodeModuleId
     The ID of the no-code module to delete (format: ncm-xxxxx)
 .EXAMPLE

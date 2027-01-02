@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a policy from a policy set
 .DESCRIPTION
-    Detaches/removes a policy from a policy set in Terraform Cloud
+    Detaches/removes a policy from a policy set in HCP Terraform
 .PARAMETER PolicySetId
     The ID of the policy set to remove the policy from
 .PARAMETER PolicyId

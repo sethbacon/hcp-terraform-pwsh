@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets the current state version for a workspace
 .DESCRIPTION
-    Retrieves the current state version from a Terraform Cloud workspace and optionally downloads the state file
+    Retrieves the current state version from an HCP Terraform workspace and optionally downloads the state file
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER OutputPath

@@ -2,7 +2,7 @@
 .SYNOPSIS
     Updates an OAuth client
 .DESCRIPTION
-    Updates an existing OAuth client configuration in Terraform Cloud
+    Updates an existing OAuth client configuration in HCP Terraform
 .PARAMETER OAuthClientId
     The ID of the OAuth client to update
 .PARAMETER Name

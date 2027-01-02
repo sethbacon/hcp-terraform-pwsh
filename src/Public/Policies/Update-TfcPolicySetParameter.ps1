@@ -2,7 +2,7 @@
 .SYNOPSIS
     Updates a policy set parameter
 .DESCRIPTION
-    Updates an existing parameter for a policy set in Terraform Cloud
+    Updates an existing parameter for a policy set in HCP Terraform
 .PARAMETER PolicySetId
     The ID of the policy set that owns the parameter
 .PARAMETER ParameterId

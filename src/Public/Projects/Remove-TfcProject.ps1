@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a project
 .DESCRIPTION
-    Deletes a project from Terraform Cloud
+    Deletes a project from HCP Terraform
 .PARAMETER ProjectId
     The project ID
 .PARAMETER Force

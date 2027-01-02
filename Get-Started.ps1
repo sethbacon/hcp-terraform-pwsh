@@ -1,6 +1,6 @@
 ﻿# TerraformCloud PowerShell Module - Getting Started Example
 # Copyright (c) 2025 Seth T. Bacon. All rights reserved.
-# Licensed under the MIT License.
+# Licensed under the Apache License 2.0.
 
 <#
 .SYNOPSIS
@@ -13,12 +13,14 @@
 
 # Import the TerraformCloud module
 Write-Host "Importing TerraformCloud module..." -ForegroundColor Green
-Import-Module "$PSScriptRoot\TerraformCloud.psm1" -Force
+$module = Join-Path $PSScriptRoot 'Output/TerraformCloud/TerraformCloud.psd1'
+if (-not (Test-Path $module)) { & (Join-Path $PSScriptRoot 'Build-Module.ps1') -SkipTests }
+Import-Module $module -Force
 
 # Check if authentication is configured
 Write-Host "`nChecking authentication..." -ForegroundColor Green
 if (-not $env:TFE_TOKEN -and -not (Test-Path ~/.terraform.d/credentials.tfrc.json)) {
-    Write-Host "❌ No Terraform Cloud token found!" -ForegroundColor Red
+    Write-Host "❌ No HCP Terraform token found!" -ForegroundColor Red
     Write-Host "Please set your token using one of these methods:" -ForegroundColor Yellow
     Write-Host "  1. Environment variable: `$env:TFE_TOKEN = 'your-token-here'" -ForegroundColor Gray
     Write-Host "  2. Terraform CLI: terraform login" -ForegroundColor Gray
@@ -28,8 +30,8 @@ if (-not $env:TFE_TOKEN -and -not (Test-Path ~/.terraform.d/credentials.tfrc.jso
 
 try {
     # Get current user information
-    Write-Host "✅ Authentication successful!" -ForegroundColor Green
     $account = Get-TfcAccount
+    Write-Host "✅ Authentication successful!" -ForegroundColor Green
     Write-Host "Logged in as: $($account.data.attributes.username)" -ForegroundColor Cyan
     
     # List organizations
@@ -48,14 +50,15 @@ try {
         # Get workspaces for this organization
         try {
             $workspaces = Get-TfcWorkspace -Organization $org.attributes.name -PageSize 5
-            Write-Host "     Workspaces: $($workspaces.data.Count)" -ForegroundColor Gray
+            $total = $workspaces.meta.pagination.'total-count'
+            Write-Host "     Workspaces: $total" -ForegroundColor Gray
             
-            foreach ($workspace in $workspaces.data[0..2]) {  # Show first 3 workspaces
+            foreach ($workspace in $workspaces.data | Select-Object -First 3) {
                 Write-Host "       🏗️  $($workspace.attributes.name) (TF: $($workspace.attributes.'terraform-version'))" -ForegroundColor Gray
             }
             
-            if ($workspaces.data.Count -gt 3) {
-                Write-Host "       ... and $($workspaces.data.Count - 3) more" -ForegroundColor DarkGray
+            if ($total -gt 3) {
+                Write-Host "       ... and $($total - 3) more" -ForegroundColor DarkGray
             }
         }
         catch {
@@ -102,7 +105,7 @@ try {
     Write-Host "  • Explore workspaces: Get-TfcWorkspace -Organization '$firstOrg'" -ForegroundColor Gray
     Write-Host "  • Find workspaces: Find-TfcWorkspace -Organization '$firstOrg'" -ForegroundColor Gray
     Write-Host "  • Get help: Get-Help Get-TfcWorkspace -Full" -ForegroundColor Gray
-    Write-Host "  • Run tests: .\Test-TerraformCloud.ps1 -TestOrganization '$firstOrg'" -ForegroundColor Gray
+    Write-Host "  • All functions: Get-Command -Module TerraformCloud" -ForegroundColor Gray
 }
 catch {
     Write-Host "❌ Error occurred: $($_.Exception.Message)" -ForegroundColor Red

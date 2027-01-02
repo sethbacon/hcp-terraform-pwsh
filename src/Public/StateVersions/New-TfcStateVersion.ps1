@@ -2,7 +2,7 @@
 .SYNOPSIS
     Creates a new state version
 .DESCRIPTION
-    Creates a new state version in a Terraform Cloud workspace
+    Creates a new state version in an HCP Terraform workspace
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER StateData

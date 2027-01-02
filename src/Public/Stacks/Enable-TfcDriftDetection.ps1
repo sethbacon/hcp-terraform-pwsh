@@ -2,7 +2,7 @@
 .SYNOPSIS
     Enable drift detection for a workspace
 .DESCRIPTION
-    Enables automated drift detection for a workspace
+    Turns on the health assessments of a workspace, which include drift detection
 .PARAMETER WorkspaceId
     The ID of the workspace
 .EXAMPLE

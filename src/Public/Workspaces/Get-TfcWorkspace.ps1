@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets workspaces from an organization
 .DESCRIPTION
-    Retrieves workspaces from a Terraform Cloud organization
+    Retrieves workspaces from an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Initializes the Terraform Cloud API connection
+    Initializes the HCP Terraform API connection
 .DESCRIPTION
     Finds out the server and the token that belongs to it
 #>
@@ -40,7 +40,7 @@ function Initialize-TfcConnection {
             Write-Verbose "Using token from ~/.terraform.d/credentials.tfrc.json"
         }
         else {
-            throw "No Terraform Cloud token found. Please set TFE_TOKEN environment variable or configure ~/.terraform.d/credentials.tfrc.json"
+            throw "No token found. Please set the TFE_TOKEN environment variable or configure ~/.terraform.d/credentials.tfrc.json"
         }
     }
 }

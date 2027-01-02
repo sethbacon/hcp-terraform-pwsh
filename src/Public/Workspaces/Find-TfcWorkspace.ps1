@@ -1,16 +1,15 @@
 <#
 .SYNOPSIS
-    Finds a workspace by name across organizations
+    Finds the workspaces of an organization by a part of their name
 .DESCRIPTION
-    Searches for a workspace by name, optionally within a specific organization
+    Lists the workspaces of an organization whose names contain a text, or the organizations that you can access. It writes text for
+    reading: in a script, use Get-TfcWorkspace with -Search.
 .PARAMETER WorkspaceName
-    The name of the workspace to find
+    The text to look for. Without it, all workspaces of the organization are listed
 .PARAMETER Organization
-    Optional organization name to limit the search
+    The organization to search. Needed unless ListOrganizations is given
 .PARAMETER ListOrganizations
     Switch to list all accessible organizations instead of searching for a workspace
-.EXAMPLE
-    Find-TfcWorkspace -WorkspaceName "my-workspace"
 .EXAMPLE
     Find-TfcWorkspace -WorkspaceName "my-workspace" -Organization "my-org"
 .EXAMPLE

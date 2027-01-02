@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets the next invoice for an organization
 .DESCRIPTION
-    Retrieves the upcoming invoice for a specified organization
+    Retrieves the upcoming invoice of an organization that pays by credit card. Only in HCP Terraform.
 .PARAMETER Organization
     The organization name
 .EXAMPLE

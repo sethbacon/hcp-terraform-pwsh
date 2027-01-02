@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a policy set parameter
 .DESCRIPTION
-    Deletes a parameter from a policy set in Terraform Cloud
+    Deletes a parameter from a policy set in HCP Terraform
 .PARAMETER PolicySetId
     The ID of the policy set that owns the parameter
 .PARAMETER ParameterId

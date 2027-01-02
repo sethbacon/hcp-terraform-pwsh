@@ -5,8 +5,8 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.x     | :white_check_mark: |
-| < 1.0   | :x:                |
+| 2.x     | :white_check_mark: |
+| < 2.0   | :x:                |
 
 Security fixes are released as patch versions on top of the latest minor.
 Older minors do not receive backports.
@@ -46,11 +46,9 @@ Reporters will be credited in the release notes unless anonymity is requested.
 
 - **Static analysis:** PSScriptAnalyzer runs on every PR; results are uploaded
   as SARIF and surfaced in the GitHub Security tab.
-- **Test coverage:** Pester suite executes on Windows / Linux / macOS across
-  PowerShell 5.1 and 7.x.
-- **Build provenance:** every PSGallery release is accompanied by a
-  [GitHub Artifact Attestation](https://github.com/actions/attest-build-provenance)
-  for the module zip. Verify with:
+- **Tests:** the Pester tests run with PowerShell 7 on Windows, Linux and macOS.
+- **Build provenance:** the module zip of every GitHub release has a
+  [GitHub Artifact Attestation](https://github.com/actions/attest-build-provenance). Verify with:
 
   ```bash
   gh attestation verify TerraformCloud-vX.Y.Z.zip --repo sethbacon/hcp-terraform-pwsh
@@ -59,8 +57,9 @@ Reporters will be credited in the release notes unless anonymity is requested.
 - **Token handling:** the module never logs the value of `$env:TFE_TOKEN` or
   tokens read from `~/.terraform.d/credentials.tfrc.json`. A token from that
   file is only used with the server that it belongs to, and the module refuses
-  an `http` address of a server on another computer. Sensitive values
-  passed to PSGallery are wired through GitHub Actions environment secrets.
+  an `http` address of a server on another computer. `TFE_SYSTEM_TOKEN` and
+  `TFE_SCIM_TOKEN` only go to the system API and the SCIM API. In GitHub Actions,
+  only the job that publishes gets the key of the PowerShell Gallery.
 
 ## Repository Hardening
 
@@ -93,7 +92,7 @@ supply chain:
 - Dependabot vulnerability alerts: enabled
 - Dependabot automated security fixes: enabled
 - Dependabot version updates configured via `.github/dependabot.yml`
-  (GitHub Actions, biweekly)
+  (GitHub Actions, weekly)
 
 ### Code Ownership
 

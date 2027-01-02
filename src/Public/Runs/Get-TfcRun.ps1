@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets runs for a workspace
 .DESCRIPTION
-    Retrieves runs from a Terraform Cloud workspace
+    Retrieves runs from an HCP Terraform workspace
 .PARAMETER WorkspaceId
     The workspace ID
 .PARAMETER AllPages

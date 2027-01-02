@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a registry module
 .DESCRIPTION
-    Deletes a registry module from Terraform Cloud
+    Deletes a registry module from HCP Terraform
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

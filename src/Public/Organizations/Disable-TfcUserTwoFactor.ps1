@@ -2,7 +2,7 @@
 .SYNOPSIS
     Disable two-factor authentication for a user
 .DESCRIPTION
-    Disables 2FA for a user account (requires admin access, emergency use only)
+    Turns off two-factor authentication for a user who has lost access to it. Only for site administrators of Terraform Enterprise.
 .PARAMETER UserId
     The ID of the user (format: user-xxxxx)
 .EXAMPLE

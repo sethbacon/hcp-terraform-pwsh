@@ -2,7 +2,7 @@
 .SYNOPSIS
     Reactivate a suspended user account
 .DESCRIPTION
-    Reactivates a suspended user account in Terraform Cloud (requires admin access)
+    Lets a suspended user sign in again. Only for site administrators of Terraform Enterprise.
 .PARAMETER UserId
     The ID of the user to reactivate (format: user-xxxxx)
 .EXAMPLE

@@ -2,7 +2,8 @@
 .SYNOPSIS
     Archives a configuration version
 .DESCRIPTION
-    Triggers the archive action on a configuration version, making it read-only
+    Lets HCP Terraform delete the uploaded files of a configuration version. This only works when the API or the CLI created the
+    version, no run is using it, and it is not the current version of a workspace.
 .PARAMETER ConfigurationVersionId
     The configuration version ID to archive
 .EXAMPLE

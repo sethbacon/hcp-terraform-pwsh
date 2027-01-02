@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets registry providers
 .DESCRIPTION
-    Retrieves registry providers from a Terraform Cloud organization
+    Retrieves registry providers from an HCP Terraform organization
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

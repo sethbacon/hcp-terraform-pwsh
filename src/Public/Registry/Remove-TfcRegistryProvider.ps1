@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes a registry provider
 .DESCRIPTION
-    Deletes a registry provider from Terraform Cloud
+    Deletes a registry provider from HCP Terraform
 .PARAMETER Organization
     The organization name
 .PARAMETER Name

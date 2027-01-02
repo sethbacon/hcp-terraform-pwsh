@@ -2,7 +2,7 @@
 .SYNOPSIS
     Gets run task stages
 .DESCRIPTION
-    Retrieves the run task stages for a run (pre-plan, post-plan, pre-apply)
+    Retrieves the run task stages for a run (pre-plan, post-plan, pre-apply, post-apply)
 .PARAMETER RunId
     The ID of the run
 .PARAMETER AllPages

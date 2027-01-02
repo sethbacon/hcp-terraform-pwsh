@@ -2,7 +2,7 @@
 .SYNOPSIS
     Removes an organization
 .DESCRIPTION
-    Deletes an organization from Terraform Cloud. This is a destructive operation that cannot be undone.
+    Deletes an organization from HCP Terraform. This is a destructive operation that cannot be undone.
 .PARAMETER Organization
     The organization name to delete
 .EXAMPLE

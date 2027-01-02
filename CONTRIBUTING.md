@@ -10,14 +10,16 @@ type: short description (50 chars max)
 
 | Type | When to use |
 |------|-------------|
-| `feat` | New cmdlet or new parameter on an existing cmdlet |
+| `feat` | New function, or new parameter of a function |
 | `fix` | Bug fix |
 | `docs` | Documentation only |
 | `refactor` | Restructure without changing behavior |
 | `perf` | Performance improvement |
 | `test` | Adding or fixing tests |
 | `ci` | CI/CD workflow changes |
+| `build` | Changes to the build script |
 | `chore` | Dependency bumps, housekeeping |
+| `revert` | Takes back an earlier change |
 | `deps` | Dependency updates |
 | `security` | Security fix or hardening |
 
@@ -35,7 +37,7 @@ The PR title is what ends up in the changelog — write it as a clear, reader-fa
    ```
 
 3. Open a PR to `main` with a conventional-commit title.
-4. CI runs automatically: build → unit tests (Ubuntu/Windows/macOS × PS 5.1/7.x) → PSScriptAnalyzer.
+4. CI runs automatically: build → tests with PowerShell 7 on Ubuntu, Windows and macOS → PSScriptAnalyzer.
 5. Merge when CI passes and the PR is approved.
 
 ## Release process
@@ -51,7 +53,7 @@ Releases are fully automated via [release-please](https://github.com/googleapis/
 
 | Name | Type | Purpose |
 |------|------|---------|
-| `NUGET_API_KEY` | Secret | PowerShell Gallery API key |
+| `NUGET_API_KEY` | Secret | PowerShell Gallery API key, only used by the job that publishes |
 | `RELEASE_DISPATCH_APP_ID` | Variable | GitHub App client ID for release-please |
 | `RELEASE_DISPATCH_APP_KEY` | Secret in the `release-automation` environment | GitHub App private key for release-please |
 
@@ -61,8 +63,10 @@ The `release-automation` environment must allow the branch `main` and nothing el
 
 ## Testing
 
+[TESTING.md](TESTING.md) describes what the tests check.
+
 ```powershell
-# Unit tests only (fast, no network)
+# Unit tests only
 ./Tests/Invoke-AllTests.ps1 -TestType Unit -Coverage
 
 # Integration tests (several functions in a row, no network either)
@@ -73,15 +77,15 @@ Import-Module PSScriptAnalyzer
 Invoke-ScriptAnalyzer -Path ./Output/TerraformCloud/TerraformCloud.psm1 -Recurse -Settings ./.psscriptanalyzer.psd1
 ```
 
-## Adding a new cmdlet
+## Adding a new function
 
-1. Create `src/Public/Verb-TfcNoun.ps1` (one function per file).
+1. Create `src/Public/<Area>/Verb-TfcNoun.ps1` (one function per file), with its help directly above the function.
 2. Run `./Build-Module.ps1 -SkipTests` — the build script discovers and exports all public functions automatically.
-3. Add Pester tests in `Tests/`.
-   `Tests/Unit/ApiContract` runs the new cmdlet by itself and fails when it sends a request that HashiCorp's OpenAPI
+3. Add the request that the function should send to `Tests/Unit/Requests/Requests.psd1`, for each way to call it.
+   `Tests/Unit/ApiContract` runs the new function by itself and fails when it sends a request that HashiCorp's OpenAPI
    specification does not have. If the specification is behind, run `./Tests/Unit/ApiContract/Update-ApiSpec.ps1`. If the
    API has the endpoint but the specification does not, add it to `NotInSpec` in `ApiContract.psd1` with its source.
    `Tests/Unit/Help` fails when the help lacks a synopsis, a description, an example or a text for a parameter.
-   It also checks the lists in `README.md` and `docs/FunctionReference.md`: add the cmdlet to the README, and run
+   It also checks the lists in `README.md` and `docs/FunctionReference.md`: add the function to the README, correct the numbers there, and run
    `./docs/Update-FunctionReference.ps1`, which writes the reference from the help.
 4. Open a PR with title `feat: add Verb-TfcNoun`.

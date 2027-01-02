@@ -2,7 +2,7 @@
 .SYNOPSIS
     Force executes a run
 .DESCRIPTION
-    Forces a run to execute immediately, bypassing normal queue rules
+    Starts a pending run at once. HCP Terraform cancels all earlier runs of the workspace that are not complete.
 .PARAMETER RunId
     The run ID to force execute
 .EXAMPLE

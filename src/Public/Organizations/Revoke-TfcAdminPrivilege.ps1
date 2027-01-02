@@ -2,7 +2,7 @@
 .SYNOPSIS
     Revoke admin privileges from a user
 .DESCRIPTION
-    Revokes site admin privileges from a user (requires admin access)
+    Takes the rights of a site administrator away from a user. Only for site administrators of Terraform Enterprise.
 .PARAMETER UserId
     The ID of the user (format: user-xxxxx)
 .EXAMPLE

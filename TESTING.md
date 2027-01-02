@@ -56,9 +56,3 @@ only reach that organization. `./Setup-TestOrg.ps1` explains how to create both,
 
 Every pull request runs the unit tests on Ubuntu, Windows and macOS, the integration tests on Ubuntu, and PSScriptAnalyzer
 on the built module.
-
-## Old scripts
-
-`Test-TerraformCloudModule.ps1`, the other scripts directly in `Tests` except `Invoke-AllTests.ps1`, and the three files
-`DebugTest.Tests.ps1`, `DebugTest2.Tests.ps1` and `MockTest.Tests.ps1` are from before these tests. Nothing runs them, and
-they are not maintained.

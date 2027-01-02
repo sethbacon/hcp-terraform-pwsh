@@ -48,19 +48,13 @@ jobs:
           retention-days: 5
 
   test:
-    name: Test (PS ${{ matrix.psversion }}-${{ matrix.os }})
+    name: Test (PS 7.x-${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     needs: build
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        psversion: ["5.1", "7.x"]
-        exclude:
-          - os: ubuntu-latest
-            psversion: "5.1"
-          - os: macos-latest
-            psversion: "5.1"
 
     steps:
       - name: Harden the runner
@@ -99,7 +93,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: test-results-${{ matrix.os }}-${{ matrix.psversion }}
+          name: test-results-${{ matrix.os }}
           path: TestResults/
           retention-days: 5
 

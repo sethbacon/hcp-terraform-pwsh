@@ -166,8 +166,9 @@ BeforeAll {
     $script:folder = Join-Path $TestDrive 'contract'
     New-Item $script:folder -ItemType Directory | Out-Null
     Set-Content (Join-Path $script:folder 'input.json') '{"version":4,"serial":1,"lineage":"x"}'
-    $savedToken, $savedAddress, $savedSkip = $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY
+    $savedToken, $savedAddress, $savedSkip, $savedSystem = $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY, $env:TFE_SYSTEM_TOKEN
     $env:TFE_TOKEN = 'test-token-12345'
+    $env:TFE_SYSTEM_TOKEN = 'system-token-12345'
 
     # A server of its own and its certificate setting, which each call must find out again.
     $script:api = 'https://tfe.example.com'
@@ -204,7 +205,8 @@ BeforeAll {
         $problems[$request.function] += @("'$($request.uri)' is not a complete address")
     }
     # The other addresses are those that Get-Argument and the stand-in for the server give to the functions.
-    foreach ($request in $requests | Where-Object { -not $_.uri.StartsWith("$api/") -and $_.uri -notlike 'https://example.com/*' }) {
+    # The system API has a port of its own on the same server.
+    foreach ($request in $requests | Where-Object { -not $_.uri.StartsWith("$api/") -and -not $_.uri.StartsWith("${api}:8443/api/v1/") -and $_.uri -notlike 'https://example.com/*' }) {
         $problems[$request.function] += @("'$($request.uri)' is not on the server of TFE_ADDRESS")
     }
     foreach ($name in ($requests | Where-Object { -not $_.unchecked }).function | Sort-Object -Unique) {
@@ -225,7 +227,7 @@ BeforeAll {
 }
 
 AfterAll {
-    $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY = $savedToken, $savedAddress, $savedSkip
+    $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY, $env:TFE_SYSTEM_TOKEN = $savedToken, $savedAddress, $savedSkip, $savedSystem
     Remove-Module TerraformCloud -Force -ErrorAction SilentlyContinue
 }
 

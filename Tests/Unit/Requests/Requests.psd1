@@ -1430,4 +1430,38 @@
     'Remove-TfcAdminBanner' = @{ arguments = @{ BannerId = 'ab-1' }; request = 'DELETE /admin/banners/ab-1'; result = $true }
     'Reset-TfcAdminOIDCKey' = @{ arguments = @{  }; request = 'POST /admin/oidc-settings/actions/rotate-key'; result = $true }
     'Clear-TfcAdminOldOIDCKey' = @{ arguments = @{  }; request = 'POST /admin/oidc-settings/actions/trim-key'; result = $true }
+
+    # Terraform Enterprise: system API
+    'Test-TfcSystemConnection' = @{ arguments = @{  }; request = 'GET system /ping'; result = $true }
+    'Get-TfcSystemNode' = @{ arguments = @{  }; request = 'GET system /nodes' }
+    'Get-TfcSystemReadiness' = @(
+        @{ arguments = @{  }; request = 'GET system /health/readiness (without token)' }
+        @{ arguments = @{ TimeoutSeconds = 5 }; request = 'GET system /health/readiness?timeout=5 (without token)' }
+        @{ arguments = @{ AllNodes = $true; TimeoutSeconds = 5 }; request = 'GET system /nodes/readiness?timeout=5' }
+    )
+    'Get-TfcSystemDiagnostics' = @(
+        @{ arguments = @{  }; request = 'GET system /diagnostics' }
+        @{ arguments = @{ Check = 'redis', 'database.version'; Node = 'a', 'b c'; TimeoutSeconds = 60 }; request = 'GET system /diagnostics?timeout=60&check=redis%2Cdatabase.version&nodes=a&nodes=b%20c' }
+    )
+    'Get-TfcSystemDrainStatus' = @(
+        @{ arguments = @{  }; request = 'GET system /nodes/drain-status' }
+        @{ arguments = @{ Node = 'a', 'b c' }; request = 'GET system /nodes/drain-status?filter[nodes]=a&filter[nodes]=b%20c' }
+        @{ arguments = @{ Local = $true }; request = 'GET system /nodes/self/drain-status' }
+    )
+    'Get-TfcSystemSupportBundle' = @(
+        @{ arguments = @{  }; request = 'GET system /support/bundle-requests' }
+        @{ arguments = @{ BundleId = '2027-01-31T09:21:06Z' }; request = 'GET system /support/bundle-requests/2027-01-31T09:21:06Z' }
+        @{ arguments = @{ Node = 'a' }; request = 'GET system /support/bundle-requests?filter[nodes]=a' }
+        @{ arguments = @{ Status = 'finished'; Node = 'a', 'b c'; CreatedAfter = '2027-01-01T00:00:00Z'; CreatedBefore = '2027-02-01T00:00:00Z'; PageNumber = 2; PageSize = 50 }; request = 'GET system /support/bundle-requests?filter[status]=finished&filter[created_after]=2027-01-01T00%3A00%3A00Z&filter[created_before]=2027-02-01T00%3A00%3A00Z&page[number]=2&page[size]=50&filter[nodes]=a&filter[nodes]=b%20c' }
+    )
+    'New-TfcSystemSupportBundle' = @(
+        @{ arguments = @{  }; request = 'POST system /support/bundle-requests'; body = '{}' }
+        @{ arguments = @{ Node = 'a' }; request = 'POST system /support/bundle-requests'; body = '{"nodes":["a"]}' }
+    )
+    'Save-TfcSystemSupportBundle' = @(
+        @{ arguments = @{ BundleId = '2027-01-31T09:21:06Z'; OutputPath = 'x.tar.gz' }; request = 'GET system /support/bundle-requests/2027-01-31T09:21:06Z/download to x.tar.gz'; result = $true }
+        @{ arguments = @{ BundleId = '2027-01-31T09:21:06Z'; OutputPath = 'x.tar.gz'; Node = 'a', 'b c' }; request = 'GET system /support/bundle-requests/2027-01-31T09:21:06Z/download?nodes=a&nodes=b%20c to x.tar.gz'; result = $true }
+    )
+    'Remove-TfcSystemSupportBundle' = @{ arguments = @{ BundleId = '2027-01-31T09:21:06Z' }; request = 'DELETE system /support/bundle-requests/2027-01-31T09:21:06Z'; result = $true }
+    'Get-TfcSystemUsage' = @{ arguments = @{  }; request = 'GET system /usage/bundle' }
 }

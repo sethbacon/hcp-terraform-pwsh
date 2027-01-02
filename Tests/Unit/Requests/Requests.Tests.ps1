@@ -56,6 +56,14 @@ Describe 'Requests' {
                 })
             if ($current -and -not $given.Method) { @{ data = $current } | ConvertTo-Json -Depth 10 | ConvertFrom-Json } else { @{ data = @{ id = 'x-answer' } } }
         }
+        Mock Invoke-TfcSystemApi -ModuleName TerraformCloud {
+            $given = $PesterBoundParameters
+            $sent.Add([pscustomobject]@{
+                    request = "$($given.Method ?? 'GET') system $($given.Uri)$(if ($given.WithoutToken) { ' (without token)' })$(if ($given.OutputPath) { " to $($given.OutputPath)" })"
+                    body    = $given.Body
+                })
+            @{ data = @{ id = 'x-answer' } }
+        }
     }
 
     It '<name> sends <request>' -ForEach $cases {
@@ -201,6 +209,26 @@ Describe 'Requests' {
 
     It 'Update-TfcAdminBanner refuses to set and remove a schedule at once' {
         { Update-TfcAdminBanner -BannerId 'ab-1' -PublishAt '2027-02-06' -ExpireAt '2027-02-07' -RemoveSchedule } | Should -Throw '*RemoveSchedule*'
+
+        $sent | Should -BeNullOrEmpty
+    }
+
+    It 'takes the ID of a support bundle from an answer, where it is a time: <id>' -ForEach @(
+        @{ id = '2027-01-31T09:21:06Z' }
+        @{ id = '2027-01-31T09:21:06.25Z' }
+    ) {
+        $bundle = "{`"id`":`"$id`"}" | ConvertFrom-Json
+        $bundle.id | Should -BeOfType [datetime]
+
+        $null = Get-TfcSystemSupportBundle -BundleId $bundle.id
+        $null = Save-TfcSystemSupportBundle -BundleId $bundle.id -OutputPath 'x'
+        $null = Remove-TfcSystemSupportBundle -BundleId $bundle.id -Confirm:$false
+
+        $sent.request | Should -Be @("GET system /support/bundle-requests/$id", "GET system /support/bundle-requests/$id/download to x", "DELETE system /support/bundle-requests/$id")
+    }
+
+    It 'Get-TfcSystemDrainStatus refuses -Local with -Node' {
+        { Get-TfcSystemDrainStatus -Local -Node 'a' } | Should -Throw '*without -Node*'
 
         $sent | Should -BeNullOrEmpty
     }

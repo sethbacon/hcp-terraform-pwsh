@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 555 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 565 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -4927,6 +4927,138 @@ Get-TfcSubscription -SubscriptionId "sub-123"
 
 ---
 
+## Get-TfcSystemDiagnostics
+
+**Synopsis:** Checks the parts of Terraform Enterprise in detail
+
+**Description:** Runs the checks for the parts of Terraform Enterprise, such as the database and the storage, and shows warnings and errors.
+This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Parameters:**
+
+- **Check** (string[]): Only these groups of checks or single checks, such as redis or database.valid_config
+- **Node** (string[]): Only these nodes
+- **TimeoutSeconds** (int): How long all checks together may take, 1 to 300 seconds
+
+**Examples:**
+
+```powershell
+(Get-TfcSystemDiagnostics).checks | Where-Object status -NE "OK"
+```
+
+```powershell
+Get-TfcSystemDiagnostics -Check redis, database -TimeoutSeconds 60
+```
+
+---
+
+## Get-TfcSystemDrainStatus
+
+**Synopsis:** Shows whether a node of Terraform Enterprise can be stopped
+
+**Description:** Shows for each node whether it still works on something. is_safe_to_terminate is $true once a node that was told to finish
+has no work left. This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Parameters:**
+
+- **Node** (string[]): Only the nodes with these names
+- **Local** (switch): Only the node that gets the request. Set TFE_SYSTEM_ADDRESS to the address of that node, not of a load balancer
+
+**Examples:**
+
+```powershell
+(Get-TfcSystemDrainStatus).data.attributes | Select-Object hostname, status, is_safe_to_terminate
+```
+
+```powershell
+(Get-TfcSystemDrainStatus -Local).is_safe_to_terminate
+```
+
+---
+
+## Get-TfcSystemNode
+
+**Synopsis:** Lists the nodes of Terraform Enterprise
+
+**Description:** Shows the IDs of the servers that Terraform Enterprise runs on. Other functions take them as -Node.
+This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Examples:**
+
+```powershell
+(Get-TfcSystemNode).data
+```
+
+---
+
+## Get-TfcSystemReadiness
+
+**Synopsis:** Shows whether Terraform Enterprise is ready
+
+**Description:** Checks the storage, the database and the other parts that Terraform Enterprise needs. A server that is not ready is not an error:
+its status is ERROR or DRAINING then. Without -AllNodes it is the node that gets the request, and no token is needed.
+
+**Parameters:**
+
+- **AllNodes** (switch): Check all nodes. This uses the system API, which needs TFE_SYSTEM_TOKEN
+- **TimeoutSeconds** (int): How long the check may take, 1 to 30 seconds
+
+**Examples:**
+
+```powershell
+(Get-TfcSystemReadiness).status
+```
+
+```powershell
+Get-TfcSystemReadiness -AllNodes | Where-Object status -NE "OK"
+```
+
+---
+
+## Get-TfcSystemSupportBundle
+
+**Synopsis:** Lists the support bundles of Terraform Enterprise
+
+**Description:** Shows the files with information for the support of HashiCorp, or one of them, and whether they are finished.
+This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Parameters:**
+
+- **BundleId** (object): The ID of one support bundle, which is the time of the request (format: 2027-01-31T09:21:06Z)
+- **Status** (string): Only support bundles with this status: generating, finished or errored
+- **Node** (string[]): Only support bundles with these nodes
+- **CreatedAfter** (datetime): Only support bundles from after this time
+- **CreatedBefore** (datetime): Only support bundles from before this time
+- **PageNumber** (int): The page to show
+- **PageSize** (int): The number of support bundles on a page, up to 100
+
+**Examples:**
+
+```powershell
+(Get-TfcSystemSupportBundle -Status finished).data
+```
+
+```powershell
+(Get-TfcSystemSupportBundle -BundleId "2027-01-31T09:21:06Z").data.attributes.status
+```
+
+---
+
+## Get-TfcSystemUsage
+
+**Synopsis:** Shows how much Terraform Enterprise is used
+
+**Description:** Gets the usage report for HashiCorp, such as the number of workspaces, for servers that cannot send it themselves.
+This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Examples:**
+
+```powershell
+Get-TfcSystemUsage | ConvertTo-Json -Depth 20 | Set-Content usage.json
+```
+
+---
+
 ## Get-TfcTeam
 
 **Synopsis:** Gets teams for an organization
@@ -7611,6 +7743,26 @@ New-TfcStateVersionJson -WorkspaceId "ws-123" -StateJson $state -Force
 
 ---
 
+## New-TfcSystemSupportBundle
+
+**Synopsis:** Creates a support bundle of Terraform Enterprise
+
+**Description:** Starts to collect information for the support of HashiCorp, such as logs. Get-TfcSystemSupportBundle shows when it is finished,
+and Save-TfcSystemSupportBundle downloads it. This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Parameters:**
+
+- **Node** (string[]): Only from these nodes
+
+**Examples:**
+
+```powershell
+$bundle = New-TfcSystemSupportBundle
+Get-TfcSystemSupportBundle -BundleId $bundle.data.id
+```
+
+---
+
 ## New-TfcTeam
 
 **Synopsis:** Creates a new team
@@ -9174,6 +9326,24 @@ Remove-TfcStack -StackId "stack-123" -Force
 
 ---
 
+## Remove-TfcSystemSupportBundle
+
+**Synopsis:** Deletes a support bundle of Terraform Enterprise
+
+**Description:** Deletes a support bundle and its files from the server. This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Parameters:**
+
+- **BundleId** (object): The ID of the support bundle, which is the time of the request (format: 2027-01-31T09:21:06Z)
+
+**Examples:**
+
+```powershell
+Remove-TfcSystemSupportBundle -BundleId "2027-01-31T09:21:06Z"
+```
+
+---
+
 ## Remove-TfcTeam
 
 **Synopsis:** Removes a team
@@ -9811,6 +9981,27 @@ is provided, writes the bundle to disk; otherwise returns the raw bytes.
 
 ```powershell
 Save-TfcStackConfigurationSourceBundle -StackConfigurationId "stackcfg-abc123" -OutputPath ./bundle.tar.gz
+```
+
+---
+
+## Save-TfcSystemSupportBundle
+
+**Synopsis:** Downloads a support bundle of Terraform Enterprise
+
+**Description:** Saves a finished support bundle as a .tar.gz file. It can have confidential information, such as names and logs.
+This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Parameters:**
+
+- **BundleId** (object): The ID of the support bundle, which is the time of the request (format: 2027-01-31T09:21:06Z)
+- **OutputPath** (string): The path of the new file
+- **Node** (string[]): Only the files of these nodes
+
+**Examples:**
+
+```powershell
+Save-TfcSystemSupportBundle -BundleId "2027-01-31T09:21:06Z" -OutputPath ./support.tar.gz
 ```
 
 ---
@@ -10908,6 +11099,21 @@ Test-TfcNotificationConfiguration -NotificationConfigurationId "nc-abc123"
 
 ```powershell
 Test-TfcRegistryModuleName -Organization "my-org" -Name "vpc" -Provider "aws"
+```
+
+---
+
+## Test-TfcSystemConnection
+
+**Synopsis:** Checks the connection to the system API of Terraform Enterprise
+
+**Description:** Returns $true if the system API answers and accepts the token. Otherwise the error says why.
+This uses the system API of Terraform Enterprise, which needs TFE_SYSTEM_TOKEN.
+
+**Examples:**
+
+```powershell
+Test-TfcSystemConnection
 ```
 
 ---

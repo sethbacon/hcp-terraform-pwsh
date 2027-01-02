@@ -19,6 +19,8 @@
     Whether the value is HCL
 .PARAMETER Sensitive
     Whether the variable is sensitive
+.PARAMETER Description
+    What the variable is for
 .EXAMPLE
     Update-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -VariableId "var-abc123" -Value "us-west-2"
 .OUTPUTS
@@ -49,7 +51,10 @@ function Update-TfcRegistryModuleTestVariable {
         [Nullable[bool]]$HCL,
 
         [Parameter(Mandatory = $false)]
-        [Nullable[bool]]$Sensitive
+        [Nullable[bool]]$Sensitive,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Description
     )
 
     $uri = "/organizations/$Organization/tests/registry-modules/private/$Organization/$ModuleName/$ProviderName/vars/$VariableId"
@@ -59,6 +64,7 @@ function Update-TfcRegistryModuleTestVariable {
     if ($PSBoundParameters.ContainsKey('Value')) { $attributes['value'] = $Value }
     if ($PSBoundParameters.ContainsKey('HCL')) { $attributes['hcl'] = $HCL }
     if ($PSBoundParameters.ContainsKey('Sensitive')) { $attributes['sensitive'] = $Sensitive }
+    if ($PSBoundParameters.ContainsKey('Description')) { $attributes['description'] = $Description }
 
     $body = @{
         data = @{

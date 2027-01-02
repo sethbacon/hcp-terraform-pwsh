@@ -13,6 +13,10 @@
     Whether enabled
 .PARAMETER Triggers
     New triggers array
+.PARAMETER Token
+    A new secret that HCP Terraform signs each message with. An empty text removes it
+.PARAMETER EmailUserIds
+    The IDs of the users who get the emails, in place of the ones so far
 .EXAMPLE
     Update-TfcNotificationConfiguration -NotificationConfigurationId "nc-abc123" -Enabled $false
 .OUTPUTS
@@ -34,7 +38,14 @@ function Update-TfcNotificationConfiguration {
         [bool]$Enabled,
 
         [Parameter(Mandatory = $false)]
-        [string[]]$Triggers
+        [string[]]$Triggers,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Token,
+
+        [Parameter(Mandatory = $false)]
+        [ValidateNotNull()]
+        [string[]]$EmailUserIds
     )
 
     $attributes = @{}
@@ -44,16 +55,16 @@ function Update-TfcNotificationConfiguration {
     if ($PSBoundParameters.ContainsKey('Enabled')) { $attributes['enabled'] = $Enabled }
     if ($PSBoundParameters.ContainsKey('Triggers')) { $attributes['triggers'] = $Triggers }
 
-    if ($attributes.Count -eq 0) {
+    if ($PSBoundParameters.ContainsKey('Token')) { $attributes['token'] = $Token }
+    $relationships = ConvertTo-IdRelationship -Parameters $PSBoundParameters -Names @{ EmailUserIds = 'users', 'users' }
+
+    if ($attributes.Count -eq 0 -and $relationships.Count -eq 0) {
         throw "At least one attribute must be specified for update"
     }
 
-    $body = @{
-        data = @{
-            type = "notification-configurations"
-            attributes = $attributes
-        }
-    } | ConvertTo-Json -Depth 10
+    $data = @{ type = "notification-configurations"; attributes = $attributes }
+    if ($relationships.Count -gt 0) { $data['relationships'] = $relationships }
+    $body = @{ data = $data } | ConvertTo-Json -Depth 10
 
     Write-Verbose "Updating notification configuration: $NotificationConfigurationId"
     if ($PSCmdlet.ShouldProcess("Notification: $NotificationConfigurationId", "Update notification configuration")) {

@@ -424,9 +424,13 @@ New-TfcPolicy -OrganizationName "my-org" -Name "restrict-regions" -Kind "sentine
 # Replace the code of a policy
 Invoke-TfcPolicyUpload -PolicyId "pol-123" -PolicyCode $sentinelCode
 
-# Create a policy set and attach to workspaces
-New-TfcPolicySet -OrganizationName "my-org" -Name "security-policies" -Kind "sentinel"
-Set-TfcPolicySetWorkspace -PolicySetId "polset-123" -WorkspaceIds @("ws-456")
+# Create a policy set for some workspaces, or for all workspaces with a tag
+New-TfcPolicySet -OrganizationName "my-org" -Name "security-policies" -Kind "sentinel" -WorkspaceIds "ws-456"
+New-TfcPolicySet -OrganizationName "my-org" -Name "production-policies" -Kind "sentinel" `
+    -TagMatchingLogic "any" -TagSelectors @{ key = "env"; value = "prod" }
+
+# Attach more workspaces later
+Set-TfcPolicySetWorkspace -PolicySetId "polset-123" -WorkspaceIds @("ws-789")
 ```
 
 ### Run Tasks

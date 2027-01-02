@@ -7,6 +7,8 @@
     The name of the organization
 .PARAMETER Key
     The tag key to reserve
+.PARAMETER DisableOverrides
+    Whether workspaces have to use the value that their project has for the key
 .EXAMPLE
     New-TfcReservedTagKey -Organization "my-org" -Key "production"
 .OUTPUTS
@@ -19,16 +21,19 @@ function New-TfcReservedTagKey {
         [string]$Organization,
 
         [Parameter(Mandatory = $true)]
-        [string]$Key
+        [string]$Key,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$DisableOverrides
     )
 
     if ($PSCmdlet.ShouldProcess("Tag key '$Key'", "Reserve tag key")) {
+        $attributes = @{ key = $Key }
+        if ($PSBoundParameters.ContainsKey('DisableOverrides')) { $attributes['disable-overrides'] = $DisableOverrides }
         $body = @{
             data = @{
                 type = 'reserved-tag-keys'
-                attributes = @{
-                    key = $Key
-                }
+                attributes = $attributes
             }
         } | ConvertTo-Json -Depth 10
 

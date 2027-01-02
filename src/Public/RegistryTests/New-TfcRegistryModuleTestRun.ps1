@@ -11,6 +11,14 @@
     The provider name
 .PARAMETER ConfigurationVersionId
     Optional configuration version ID to use for the test
+.PARAMETER Filters
+    The test files to run, such as "tests/network.tftest.hcl". Without it, all of them run
+.PARAMETER TestDirectory
+    The folder with the tests (default: tests)
+.PARAMETER Variables
+    Values for input variables of the tests, such as @{ region = "us-east-1"; size = 3 }
+.PARAMETER Detailed
+    Shows the plan or the state of each run block
 .EXAMPLE
     New-TfcRegistryModuleTestRun -Organization "my-org" -ModuleName "vpc" -ProviderName "aws"
 .OUTPUTS
@@ -29,7 +37,19 @@ function New-TfcRegistryModuleTestRun {
         [string]$ProviderName,
 
         [Parameter(Mandatory = $false)]
-        [string]$ConfigurationVersionId
+        [string]$ConfigurationVersionId,
+
+        [Parameter(Mandatory = $false)]
+        [string[]]$Filters,
+
+        [Parameter(Mandatory = $false)]
+        [string]$TestDirectory,
+
+        [Parameter(Mandatory = $false)]
+        [hashtable]$Variables,
+
+        [Parameter(Mandatory = $false)]
+        [switch]$Detailed
     )
 
     $uri = "/organizations/$Organization/tests/registry-modules/private/$Organization/$ModuleName/$ProviderName/test-runs"
@@ -39,6 +59,17 @@ function New-TfcRegistryModuleTestRun {
             type = "test-runs"
         }
     }
+
+    $attributes = @{}
+    if ($Filters) { $attributes['filters'] = $Filters }
+    if ($TestDirectory) { $attributes['test-directory'] = $TestDirectory }
+    if ($Detailed) { $attributes['verbose'] = $true }
+    if ($Variables) {
+        $attributes['variables'] = @(
+            foreach ($name in $Variables.Keys | Sort-Object) { @{ key = $name; value = ConvertTo-HclValue $Variables[$name] } }
+        )
+    }
+    if ($attributes.Count -gt 0) { $body.data.attributes = $attributes }
 
     if ($ConfigurationVersionId) {
         $body.data.relationships = @{

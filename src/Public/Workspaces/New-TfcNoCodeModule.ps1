@@ -11,6 +11,10 @@
     The name of the no-code module
 .PARAMETER Enabled
     Whether the module is enabled for use
+.PARAMETER VersionPin
+    The version of the module to use. Without it, new workspaces get the latest one
+.PARAMETER VariableOptions
+    The values that people can choose from, for each variable, such as @{ region = "us-east-1", "eu-west-1"; size = 1, 3 }
 .EXAMPLE
     New-TfcNoCodeModule -OrganizationName my-org -RegistryModuleId rm-abc123 -Name "S3 Bucket" -Enabled $true
 #>
@@ -24,25 +28,35 @@ function New-TfcNoCodeModule {
         [Parameter(Mandatory = $true)]
         [string]$Name,
         [Parameter(Mandatory = $false)]
-        [bool]$Enabled = $true
+        [bool]$Enabled = $true,
+
+        [Parameter(Mandatory = $false)]
+        [string]$VersionPin,
+
+        [Parameter(Mandatory = $false)]
+        [hashtable]$VariableOptions
     )
 
     Initialize-TfcConnection
 
+    $attributes = @{ enabled = $Enabled }
+    if ($VersionPin) { $attributes['version-pin'] = $VersionPin }
+
+    $relationships = @{ 'registry-module' = @{ data = @{ type = 'registry-modules'; id = $RegistryModuleId } } }
+    if ($VariableOptions) {
+        $options = foreach ($variable in $VariableOptions.Keys | Sort-Object) {
+            $values = @($VariableOptions[$variable])
+            $type = if ($values[0] -is [bool]) { 'bool' } elseif ($values[0] -is [ValueType]) { 'number' } else { 'string' }
+            @{ type = 'variable-options'; attributes = @{ 'variable-name' = $variable; 'variable-type' = $type; options = $values } }
+        }
+        $relationships['variable-options'] = @{ data = @($options) }
+    }
+
     $body = @{
         data = @{
             type = "no-code-modules"
-            attributes = @{
-                enabled = $Enabled
-            }
-            relationships = @{
-                "registry-module" = @{
-                    data = @{
-                        type = "registry-modules"
-                        id = $RegistryModuleId
-                    }
-                }
-            }
+            attributes = $attributes
+            relationships = $relationships
         }
     } | ConvertTo-Json -Depth 10
 

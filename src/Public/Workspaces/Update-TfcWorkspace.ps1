@@ -51,6 +51,10 @@
     Destroy the resources after this time without activity, in days or hours, such as "14d" or "24h". With an empty text
     the workspace uses the setting of its project again. HCP Terraform ignores this without an error when the plan of the
     organization does not have it
+.PARAMETER TriggerPrefixes
+    Folders of the repository, next to the working directory, whose changes start a run. Use -TriggerPatterns or this
+.PARAMETER ProjectRemoteState
+    Whether all workspaces of the project can read the state (Terraform Enterprise only). Do not use it together with -GlobalRemoteState
 .EXAMPLE
     Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -TerraformVersion "1.5.0"
 .EXAMPLE
@@ -129,7 +133,13 @@ function Update-TfcWorkspace {
 
         [Parameter(Mandatory = $false)]
         [ValidatePattern('^([1-9]\d{0,3}[dh])?$')]
-        [string]$AutoDestroyActivityDuration
+        [string]$AutoDestroyActivityDuration,
+
+        [Parameter(Mandatory = $false)]
+        [string[]]$TriggerPrefixes,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$ProjectRemoteState
     )
 
     $attributes = ConvertTo-WorkspaceAttribute -Parameters $PSBoundParameters

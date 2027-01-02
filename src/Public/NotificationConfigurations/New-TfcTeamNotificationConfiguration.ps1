@@ -23,6 +23,8 @@
     User IDs to email (for email type)
 .PARAMETER Token
     Optional secure token for authenticity verification
+.PARAMETER EmailAllMembers
+    Whether all members of the team get the emails (only for the destination type email)
 .EXAMPLE
     New-TfcTeamNotificationConfiguration -TeamId "team-abc123" -DestinationType "slack" -Name "Team Alerts" -Url "https://hooks.slack.com/..."
 .OUTPUTS
@@ -57,7 +59,10 @@ function New-TfcTeamNotificationConfiguration {
         [string[]]$EmailUserIds,
 
         [Parameter(Mandatory = $false)]
-        [string]$Token
+        [string]$Token,
+
+        [Parameter(Mandatory = $false)]
+        [bool]$EmailAllMembers
     )
 
     $attributes = @{
@@ -69,6 +74,7 @@ function New-TfcTeamNotificationConfiguration {
     if ($Triggers) { $attributes['triggers'] = $Triggers }
     if ($EmailAddresses) { $attributes['email-addresses'] = $EmailAddresses }
     if ($Token) { $attributes['token'] = $Token }
+    if ($PSBoundParameters.ContainsKey('EmailAllMembers')) { $attributes['email_all_members'] = $EmailAllMembers }
 
     $body = @{
         data = @{

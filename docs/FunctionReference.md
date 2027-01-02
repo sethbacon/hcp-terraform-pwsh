@@ -207,6 +207,12 @@ Add-TfcPolicySetWorkspaceExclusion -PolicySetId "polset-123" -WorkspaceIds "ws-1
 - **StateVersionsAccess** (string): Custom permission for state versions ('none', 'read-outputs', 'read', or 'write')
 - **SentinelMocksAccess** (string): Custom permission for sentinel mocks ('none' or 'read')
 - **WorkspaceLockingAccess** (bool): Whether the team may lock and unlock workspaces
+- **SettingsAccess** (string): Custom permission for the settings of the project ('read', 'update', or 'delete')
+- **TeamsAccess** (string): Custom permission for the teams of the project ('none', 'read', or 'manage')
+- **WorkspaceCreateAccess** (bool): Whether the team may create workspaces in the project
+- **WorkspaceDeleteAccess** (bool): Whether the team may delete workspaces of the project
+- **WorkspaceMoveAccess** (bool): Whether the team may move workspaces into and out of the project
+- **RunTasksAccess** (bool): Whether the team may manage the run tasks of the workspaces
 
 **Examples:**
 
@@ -313,6 +319,7 @@ Add-TfcTeamMember -TeamId "team-abc123" -Usernames "octocat", "octodog"
 - **RunTaskId** (string): The run task ID to attach
 - **EnforcementLevel** (string): Enforcement level: 'advisory' or 'mandatory'
 - **Stage** (string): Stage to run: 'pre_plan', 'post_plan', 'pre_apply', or 'post_apply'
+- **Stages** (string[]): When to run the task, in place of -Stage, if it runs more than once
 
 **Examples:**
 
@@ -417,6 +424,7 @@ Close-TfcChangeRequest -ChangeRequestId "wscr-abc123"
 - **NoCodeModuleId** (string): The ID of the no-code module (format: ncm-xxxxx)
 - **WorkspaceId** (string): The workspace ID
 - **UpgradeId** (string): The upgrade ID to confirm
+- **Message** (string): A message for the run
 
 **Examples:**
 
@@ -5323,6 +5331,11 @@ using it (excluded-workspaces).
 - **OrganizationScoped** (bool): Whether the pool is available to all workspaces (default: true)
 - **AllowedProjects** (string[]): Array of project IDs allowed to use this pool (only when -OrganizationScoped:$false)
 - **ExcludedWorkspaces** (string[]): Array of workspace IDs that should NOT use this pool
+- **AllowedWorkspaces** (string[]): The IDs of the workspaces that can use this pool (only when -OrganizationScoped:$false)
+- **AllowedStacks** (string[]): The IDs of the Stacks that can use this pool (only when -OrganizationScoped:$false)
+- **AllowedModules** (string[]): The IDs of the registry modules whose tests can use this pool (only when -OrganizationScoped:$false)
+- **ExcludedStacks** (string[]): The IDs of the Stacks that cannot use this pool
+- **ExcludedModules** (string[]): The IDs of the registry modules whose tests cannot use this pool
 
 **Examples:**
 
@@ -5545,6 +5558,8 @@ $token.data.attributes.token
 - **RegistryModuleId** (string): The ID of the registry module to use
 - **Name** (string): The name of the no-code module
 - **Enabled** (bool): Whether the module is enabled for use
+- **VersionPin** (string): The version of the module to use. Without it, new workspaces get the latest one
+- **VariableOptions** (hashtable): The values that people can choose from, for each variable, such as @{ region = "us-east-1", "eu-west-1"; size = 1, 3 }
 
 **Examples:**
 
@@ -5609,6 +5624,7 @@ New-TfcNoCodeWorkspace -NoCodeModuleId "nocode-abc123" -Name "my-database" -Proj
 - **Triggers** (string[]): Array of triggers: 'run:created', 'run:planning', 'run:needs_attention', 'run:applying', 'run:completed', 'run:errored'
 - **EmailAddresses** (string[]): Email addresses (for email type)
 - **EmailUserIds** (string[]): User IDs to email (for email type)
+- **Token** (string): A secret that HCP Terraform signs each message with, so that the receiver can check where it comes from
 
 **Examples:**
 
@@ -5701,6 +5717,17 @@ New-TfcOIDCConfiguration -Organization "my-org" -VaultAddress "https://vault.exa
 - **SessionTimeout** (int): Session timeout in minutes (optional)
 - **SessionRemember** (int): Session remember duration in minutes (optional)
 - **CollaboratorAuthPolicy** (string): Authentication policy: 'password', 'two_factor_mandatory' (optional)
+- **DefaultExecutionMode** (string): Where runs of the workspaces take place by default: remote, local or agent
+- **DefaultAgentPoolId** (string): The ID of the agent pool for the default execution mode agent
+- **AssessmentsEnforced** (bool): Whether all workspaces have health assessments, whatever their own setting says
+- **CostEstimationEnabled** (bool): Whether the plans show estimated costs
+- **AllowForceDeleteWorkspaces** (bool): Whether administrators of a workspace can delete it while it still manages resources
+- **AggregatedCommitStatusEnabled** (bool): Whether a commit gets one status for all its workspaces
+- **SendPassingStatuses** (bool): Whether a commit gets a status from the workspaces whose files it does not change too. Only without -AggregatedCommitStatusEnabled
+- **SpeculativePlanManagementEnabled** (bool): Whether a new commit cancels the plans of the commits before it in the same pull request
+- **OwnersTeamSamlRoleId** (string): The name of the team in your SAML provider whose members are owners
+- **EnforceHyok** (bool): Whether new workspaces encrypt their data with your own key
+- **UserTokensEnabled** (bool): Whether user tokens have access to the organization. Without it, only team and organization tokens work
 
 **Examples:**
 
@@ -5769,6 +5796,7 @@ New-TfcPlanExport -PlanId "plan-abc123" -DataType "sentinel-mock-bundle-v0"
 - **EnforcementLevel** (string): Enforcement level. For sentinel: advisory, soft-mandatory or hard-mandatory. For opa: advisory or mandatory. For tfpolicy: advisory, mandatory or mandatory_overridable
 - **PolicyCode** (string): The policy code content
 - **Query** (string): The query that returns the violations, such as data.terraform.deny. Only for the kind opa, which needs one
+- **PolicySetIds** (string[]): The IDs of the policy sets that get the policy
 
 **Examples:**
 
@@ -5801,11 +5829,24 @@ New-TfcPolicy -OrganizationName "my-org" -Name "no-public-buckets" -Kind "opa" -
 - **VcsRepo** (hashtable): The repository with the policies, as a hashtable with identifier, branch, oauth-token-id and so on
 - **PoliciesPath** (string): The folder in the repository that has the policies
 - **TagMatchingLogic** (string): Whether any or all tag selectors must match a workspace. Add selectors with Add-TfcPolicySetTagSelector
+- **WorkspaceIds** (string[]): The IDs of the workspaces that the policy set applies to
+- **ProjectIds** (string[]): The IDs of the projects that the policy set applies to
+- **StackIds** (string[]): The IDs of the Stacks that the policy set applies to (only for the kind tfpolicy)
+- **ExcludedWorkspaceIds** (string[]): The IDs of the workspaces that the policy set leaves out
+- **ExcludedProjectIds** (string[]): The IDs of the projects that a global policy set leaves out
+- **ExcludedStackIds** (string[]): The IDs of the Stacks that the policy set leaves out (only for the kind tfpolicy)
+- **ScopingType** (string): What decides where the policy set applies: explicit for the lists of IDs, tag for -TagSelectors
+- **TagSelectors** (hashtable[]): The tags of the workspaces that the policy set applies to (needs -TagMatchingLogic), each a hashtable with key and value, such as @{ key = "env"; value = "prod" }. A global policy set leaves workspaces out with exclude = $true. A workspace or project must have the tag already
+- **PolicyUpdatePatterns** (string[]): Patterns for the files of the repository whose changes update the policy set, such as "policies/**/*"
 
 **Examples:**
 
 ```powershell
 New-TfcPolicySet -OrganizationName "my-org" -Name "production-policies" -Kind "sentinel"
+```
+
+```powershell
+New-TfcPolicySet -OrganizationName "my-org" -Name "production" -Kind "sentinel" -TagMatchingLogic "any" -TagSelectors @{ key = "env"; value = "prod" }
 ```
 
 ---
@@ -5872,6 +5913,8 @@ defaults that inherit to workspaces (execution mode, agent pool, auto-destroy).
 - **DefaultAgentPoolId** (string): Default agent pool ID (required when DefaultExecutionMode is 'agent')
 - **AutoDestroyActivityDuration** (string): Inactivity duration before auto-destroy (e.g., "14d", "30d")
 - **TagBindings** (hashtable[]): The tags of the project, each a hashtable with key and value. Its workspaces inherit them
+- **StacksDefaultExecutionMode** (string): Where runs of the Stacks in the project take place by default: remote or agent
+- **StacksDefaultAgentPoolId** (string): The ID of the agent pool for the default execution mode agent of the Stacks
 
 **Examples:**
 
@@ -5909,6 +5952,7 @@ workspace notifications).
 - **EmailAddresses** (string[]): Email addresses (for email type)
 - **EmailUserIds** (string[]): User IDs to email (for email type)
 - **Token** (string): Optional secure token for authenticity verification
+- **EmailAllMembers** (bool): Whether all members of the project get the emails (only for the destination type email)
 
 **Examples:**
 
@@ -5962,11 +6006,19 @@ workspace resources and configurations. Queries do not change infrastructure.
 
 - **WorkspaceId** (string): The workspace ID
 - **ConfigurationVersionId** (string): Optional configuration version to query against (defaults to the latest)
+- **Variables** (hashtable): Values for input variables, such as @{ region = "us-east-1"; size = 3 }
+- **GenerateConfigOut** (bool): Whether the query also writes configuration for the resources that it finds (default: true)
+- **PolicyEvaluationOptIn** (bool): Whether the policies of the workspace check the query (default: true)
+- **PolicyPaths** (string[]): Folders of the configuration with policies that check the query too
 
 **Examples:**
 
 ```powershell
 New-TfcQuery -WorkspaceId "ws-abc123"
+```
+
+```powershell
+New-TfcQuery -WorkspaceId "ws-abc123" -Variables @{ region = "us-east-1" } -GenerateConfigOut $false
 ```
 
 ---
@@ -6039,6 +6091,10 @@ Invoke-TfcRegistryComponentVersionUpload -UploadUrl $version.data.links.upload -
 - **Name** (string): The name of a module without a repository, or of a public module
 - **Provider** (string): The provider of a module without a repository, or of a public module, for example aws
 - **Namespace** (string): The namespace of a public module, for example terraform-aws-modules
+- **Branch** (string): The branch to publish versions from. Without it, every tag with a version number becomes a version
+- **InitialVersion** (string): The number of the first version from a branch
+- **TestConfig** (hashtable): The tests of the module, a hashtable with the keys of the API, such as @{ "tests-enabled" = $true }. They need -Branch
+- **NoCode** (bool): Whether people can create workspaces from the module without writing code
 
 **Examples:**
 
@@ -6088,6 +6144,10 @@ New-TfcRegistryModuleTestConfigVersion -Organization "my-org" -ModuleName "vpc" 
 - **ModuleName** (string): The module name
 - **ProviderName** (string): The provider name
 - **ConfigurationVersionId** (string): Optional configuration version ID to use for the test
+- **Filters** (string[]): The test files to run, such as "tests/network.tftest.hcl". Without it, all of them run
+- **TestDirectory** (string): The folder with the tests (default: tests)
+- **Variables** (hashtable): Values for input variables of the tests, such as @{ region = "us-east-1"; size = 3 }
+- **Detailed** (switch): Shows the plan or the state of each run block
 
 **Examples:**
 
@@ -6114,6 +6174,7 @@ TF_VAR_ in front of its name
 - **Category** (string): The variable category. Only "env" is possible, which is also the default
 - **HCL** (bool): Whether the value is HCL
 - **Sensitive** (bool): Whether the variable is sensitive
+- **Description** (string): What the variable is for
 
 **Examples:**
 
@@ -6137,6 +6198,7 @@ New-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -Prov
 - **Name** (string): The name of the module
 - **Provider** (string): The provider name
 - **Version** (string): The version string (e.g., "1.0.0")
+- **CommitSha** (string): The commit that the files of the version come from
 
 **Examples:**
 
@@ -6231,6 +6293,7 @@ New-TfcRegistryProviderVersion -OrganizationName "my-org" -RegistryName "private
 
 - **Organization** (string): The name of the organization
 - **Key** (string): The tag key to reserve
+- **DisableOverrides** (bool): Whether workspaces have to use the value that their project has for the key
 
 **Examples:**
 
@@ -6515,6 +6578,9 @@ New-TfcStackConfiguration -StackId "st-123" -Source "reuse" -DestroyAll
 - **Serial** (int): The serial number for the state
 - **Lineage** (string): The lineage for the state
 - **Force** (switch): Force push even if serial/lineage don't match
+- **JsonState** (string): The output of 'terraform show -json' for this state
+- **JsonStateOutputs** (string): The outputs of this state as JSON, as in the values of 'terraform show -json'. With it, the outputs of the workspace are there at once
+- **RunId** (string): The ID of the run that made this state
 
 **Examples:**
 
@@ -6602,6 +6668,7 @@ after creation.
 - **EmailAddresses** (string[]): Email addresses (for email type)
 - **EmailUserIds** (string[]): User IDs to email (for email type)
 - **Token** (string): Optional secure token for authenticity verification
+- **EmailAllMembers** (bool): Whether all members of the team get the emails (only for the destination type email)
 
 **Examples:**
 
@@ -6781,6 +6848,8 @@ New-TfcVariableSetVariable -VariableSetId "varset-abc123" -Key "region" -Value "
 - **SourceName** (string): The name of the program that creates the workspace, which HCP Terraform shows with it
 - **SourceUrl** (string): The address of the program that creates the workspace
 - **HyokEnabled** (bool): Whether to encrypt the artifacts of the workspace with your own key. HCP Terraform ignores this without an error when the organization does not have it
+- **TriggerPrefixes** (string[]): Folders of the repository, next to the working directory, whose changes start a run. Use -TriggerPatterns or this
+- **ProjectRemoteState** (bool): Whether all workspaces of the project can read the state (Terraform Enterprise only). Do not use it together with -GlobalRemoteState
 
 **Examples:**
 
@@ -9288,6 +9357,11 @@ excluded-workspaces relationships.
 - **OrganizationScoped** (bool): Whether the pool is available to all workspaces
 - **AllowedProjects** (string[]): Array of project IDs allowed to use this pool (replaces the existing list)
 - **ExcludedWorkspaces** (string[]): Array of workspace IDs that should NOT use this pool (replaces the existing list)
+- **AllowedWorkspaces** (string[]): The IDs of the workspaces that can use this pool (only when -OrganizationScoped:$false)
+- **AllowedStacks** (string[]): The IDs of the Stacks that can use this pool (only when -OrganizationScoped:$false)
+- **AllowedModules** (string[]): The IDs of the registry modules whose tests can use this pool (only when -OrganizationScoped:$false)
+- **ExcludedStacks** (string[]): The IDs of the Stacks that cannot use this pool
+- **ExcludedModules** (string[]): The IDs of the registry modules whose tests cannot use this pool
 
 **Examples:**
 
@@ -9428,6 +9502,8 @@ Update-TfcNoCodeModule -NoCodeModuleId ncm-abc123 -Enabled $false
 - **Url** (string): New URL
 - **Enabled** (bool): Whether enabled
 - **Triggers** (string[]): New triggers array
+- **Token** (string): A new secret that HCP Terraform signs each message with. An empty text removes it
+- **EmailUserIds** (string[]): The IDs of the users who get the emails, in place of the ones so far
 
 **Examples:**
 
@@ -9502,11 +9578,29 @@ Update-TfcOAuthToken -OAuthTokenId ot-abc123 -SSHKey (Get-Content ./id_ed25519 -
 - **SessionTimeout** (int): New session timeout in minutes (optional)
 - **SessionRemember** (int): New session remember duration in minutes (optional)
 - **CollaboratorAuthPolicy** (string): New authentication policy (optional)
+- **NewName** (string): A new name for the organization. Its address changes with it
+- **DefaultExecutionMode** (string): Where runs of the workspaces take place by default: remote, local or agent
+- **DefaultAgentPoolId** (string): The ID of the agent pool for the default execution mode agent
+- **AssessmentsEnforced** (bool): Whether all workspaces have health assessments, whatever their own setting says
+- **CostEstimationEnabled** (bool): Whether the plans show estimated costs
+- **AllowForceDeleteWorkspaces** (bool): Whether administrators of a workspace can delete it while it still manages resources
+- **AggregatedCommitStatusEnabled** (bool): Whether a commit gets one status for all its workspaces
+- **SendPassingStatuses** (bool): Whether a commit gets a status from the workspaces whose files it does not change too. Only without -AggregatedCommitStatusEnabled
+- **SpeculativePlanManagementEnabled** (bool): Whether a new commit cancels the plans of the commits before it in the same pull request
+- **OwnersTeamSamlRoleId** (string): The name of the team in your SAML provider whose members are owners
+- **EnforceHyok** (bool): Whether new workspaces encrypt their data with your own key
+- **UserTokensEnabled** (bool): Whether user tokens have access to the organization. Without it, only team and organization tokens work
+- **StacksDefaultExecutionMode** (string): Where runs of the Stacks take place by default: remote or agent
+- **StacksDefaultAgentPoolId** (string): The ID of the agent pool for the default execution mode agent of the Stacks
 
 **Examples:**
 
 ```powershell
 Update-TfcOrganization -Organization "my-org" -Email "newemail@example.com"
+```
+
+```powershell
+Update-TfcOrganization -Organization "my-org" -DefaultExecutionMode "agent" -DefaultAgentPoolId "apool-abc123"
 ```
 
 ---
@@ -9551,11 +9645,24 @@ Update-TfcPolicy -PolicyId "pol-123" -EnforcementLevel "hard-mandatory"
 - **VcsRepo** (hashtable): The repository with the policies, as a hashtable with identifier, branch, oauth-token-id and so on
 - **PoliciesPath** (string): The folder in the repository that has the policies
 - **TagMatchingLogic** (string): Whether any or all tag selectors must match a workspace. Add selectors with Add-TfcPolicySetTagSelector
+- **WorkspaceIds** (string[]): The IDs of the workspaces that the policy set applies to. This and the other lists of IDs take the place of the ones so far
+- **ProjectIds** (string[]): The IDs of the projects that the policy set applies to
+- **StackIds** (string[]): The IDs of the Stacks that the policy set applies to (only for the kind tfpolicy)
+- **ExcludedWorkspaceIds** (string[]): The IDs of the workspaces that the policy set leaves out
+- **ExcludedProjectIds** (string[]): The IDs of the projects that a global policy set leaves out
+- **ExcludedStackIds** (string[]): The IDs of the Stacks that the policy set leaves out (only for the kind tfpolicy)
+- **ScopingType** (string): What decides where the policy set applies: explicit for the lists of IDs, tag for -TagSelectors. A change removes what was set before
+- **TagSelectors** (hashtable[]): The tags of the workspaces that the policy set applies to (needs -TagMatchingLogic), each a hashtable with key and value, such as @{ key = "env"; value = "prod" }. A global policy set leaves workspaces out with exclude = $true. A workspace or project must have the tag already
+- **PolicyUpdatePatterns** (string[]): Patterns for the files of the repository whose changes update the policy set, such as "policies/**/*"
 
 **Examples:**
 
 ```powershell
 Update-TfcPolicySet -PolicySetId "polset-123" -Global
+```
+
+```powershell
+Update-TfcPolicySet -PolicySetId "polset-abc123" -ProjectIds "prj-abc123" -ExcludedWorkspaceIds "ws-abc123"
 ```
 
 ---
@@ -9602,6 +9709,8 @@ defaults that inherit to workspaces.
 - **DefaultAgentPoolId** (string): Updated default agent pool ID (pass empty string to clear)
 - **AutoDestroyActivityDuration** (string): Updated auto-destroy inactivity duration (e.g., "14d")
 - **TagBindings** (hashtable[]): The tags of the project, each a hashtable with key and value. They replace all tags that it has, and an empty list removes them all. Set-TfcProjectTagBinding adds tags and keeps the others
+- **StacksDefaultExecutionMode** (string): Where runs of the Stacks in the project take place by default: remote, agent, or inherit to use the default of the organization again
+- **StacksDefaultAgentPoolId** (string): The ID of the agent pool for the default execution mode agent of the Stacks
 
 **Examples:**
 
@@ -9617,6 +9726,10 @@ Gives the project these two tags and removes its other tags
 
 ```powershell
 Update-TfcProject -ProjectId "prj-123" -DefaultExecutionMode "agent" -DefaultAgentPoolId "apool-abc123"
+```
+
+```powershell
+Update-TfcProject -ProjectId "prj-abc123" -DefaultExecutionMode "inherit"
 ```
 
 ---
@@ -9636,6 +9749,12 @@ Update-TfcProject -ProjectId "prj-123" -DefaultExecutionMode "agent" -DefaultAge
 - **StateVersionsAccess** (string): Custom permission for state versions ('none', 'read-outputs', 'read', or 'write')
 - **SentinelMocksAccess** (string): Custom permission for sentinel mocks ('none' or 'read')
 - **WorkspaceLockingAccess** (bool): Whether the team may lock and unlock workspaces
+- **SettingsAccess** (string): Custom permission for the settings of the project ('read', 'update', or 'delete')
+- **TeamsAccess** (string): Custom permission for the teams of the project ('none', 'read', or 'manage')
+- **WorkspaceCreateAccess** (bool): Whether the team may create workspaces in the project
+- **WorkspaceDeleteAccess** (bool): Whether the team may delete workspaces of the project
+- **WorkspaceMoveAccess** (bool): Whether the team may move workspaces into and out of the project
+- **RunTasksAccess** (bool): Whether the team may manage the run tasks of the workspaces
 
 **Examples:**
 
@@ -9719,6 +9838,7 @@ Update-TfcRegistryModule -Organization "my-org" -Namespace "my-org" -Name "vpc" 
 - **Value** (string): The variable value
 - **HCL** (Nullable[bool]): Whether the value is HCL
 - **Sensitive** (Nullable[bool]): Whether the variable is sensitive
+- **Description** (string): What the variable is for
 
 **Examples:**
 
@@ -9771,6 +9891,7 @@ Update-TfcRegistryModuleVersion -OrganizationName "my-org" -Name "vpc" -Provider
 
 - **ReservedTagId** (string): The reserved tag ID
 - **Key** (string): The new key name
+- **DisableOverrides** (bool): Whether workspaces have to use the value that their project has for the key
 
 **Examples:**
 
@@ -9906,6 +10027,7 @@ Connects a repository and fetches the configuration from it
 - **OrganizationAccess** (hashtable): Updated organization-level permissions (optional)
 - **SsoTeamId** (string): The ID of the group in your identity provider that belongs to the team. With single sign-on, HCP Terraform adds the people of this group to the team. An empty text removes the ID
 - **AllowMemberTokenManagement** (bool): Whether the members of the team can manage its tokens
+- **AllowTeamTokenManagement** (bool): Whether the team can have team tokens
 
 **Examples:**
 
@@ -10034,6 +10156,8 @@ Update-TfcVariableSetVariable -VariableSetId "varset-abc123" -VariableId "var-xy
 - **AssessmentsEnabled** (bool): Whether health assessments, such as drift detection, run. HCP Terraform ignores this without an error when the plan of the organization does not have them
 - **AutoDestroyAt** (Nullable[datetime]): When to destroy the resources of the workspace. With $null the workspace uses the setting of its project again. HCP Terraform ignores this without an error when the plan of the organization does not have it
 - **AutoDestroyActivityDuration** (string): Destroy the resources after this time without activity, in days or hours, such as "14d" or "24h". With an empty text the workspace uses the setting of its project again. HCP Terraform ignores this without an error when the plan of the organization does not have it
+- **TriggerPrefixes** (string[]): Folders of the repository, next to the working directory, whose changes start a run. Use -TriggerPatterns or this
+- **ProjectRemoteState** (bool): Whether all workspaces of the project can read the state (Terraform Enterprise only). Do not use it together with -GlobalRemoteState
 
 **Examples:**
 
@@ -10065,6 +10189,7 @@ Update-TfcWorkspace -Organization "my-org" -Name "my-workspace" -VcsRepo @{ bran
 - **WorkspaceTaskId** (string): The workspace task ID
 - **EnforcementLevel** (string): New enforcement level: 'advisory' or 'mandatory'
 - **Stage** (string): New stage: 'pre_plan', 'post_plan', 'pre_apply', or 'post_apply'
+- **Stages** (string[]): When to run the task, in place of -Stage, if it runs more than once
 
 **Examples:**
 

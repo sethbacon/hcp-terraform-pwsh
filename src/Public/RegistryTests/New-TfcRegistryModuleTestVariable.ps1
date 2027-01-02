@@ -20,6 +20,8 @@
     Whether the value is HCL
 .PARAMETER Sensitive
     Whether the variable is sensitive
+.PARAMETER Description
+    What the variable is for
 .EXAMPLE
     New-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -Key "TF_VAR_region" -Value "us-east-1"
 .OUTPUTS
@@ -51,21 +53,27 @@ function New-TfcRegistryModuleTestVariable {
         [bool]$HCL = $false,
 
         [Parameter(Mandatory = $false)]
-        [bool]$Sensitive = $false
+        [bool]$Sensitive = $false,
+
+        [Parameter(Mandatory = $false)]
+        [string]$Description
     )
 
     $uri = "/organizations/$Organization/tests/registry-modules/private/$Organization/$ModuleName/$ProviderName/vars"
 
+    $attributes = @{
+        key       = $Key
+        value     = $Value
+        category  = $Category
+        hcl       = $HCL
+        sensitive = $Sensitive
+    }
+    if ($Description) { $attributes['description'] = $Description }
+
     $body = @{
         data = @{
             type       = "vars"
-            attributes = @{
-                key       = $Key
-                value     = $Value
-                category  = $Category
-                hcl       = $HCL
-                sensitive = $Sensitive
-            }
+            attributes = $attributes
         }
     } | ConvertTo-Json -Depth 5
 

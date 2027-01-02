@@ -11,6 +11,8 @@
     Enforcement level: 'advisory' or 'mandatory'
 .PARAMETER Stage
     Stage to run: 'pre_plan', 'post_plan', 'pre_apply', or 'post_apply'
+.PARAMETER Stages
+    When to run the task, in place of -Stage, if it runs more than once
 .EXAMPLE
     Add-TfcWorkspaceRunTask -WorkspaceId "ws-123" -RunTaskId "task-abc" -EnforcementLevel "mandatory" -Stage "pre_plan"
 .OUTPUTS
@@ -31,20 +33,24 @@ function Add-TfcWorkspaceRunTask {
 
         [Parameter(Mandatory = $false)]
         [ValidateSet('pre_plan', 'post_plan', 'pre_apply', 'post_apply')]
-        [string]$Stage = 'post_plan'
+        [string]$Stage = 'post_plan',
+
+        [Parameter(Mandatory = $false)]
+        [ValidateSet('pre_plan', 'post_plan', 'pre_apply', 'post_apply')]
+        [string[]]$Stages
     )
 
     if (-not (Test-WorkspaceIdFormat -WorkspaceId $WorkspaceId)) {
         throw "Invalid workspace ID format. Expected format: ws-xxxxxxxxxx"
     }
 
+    $attributes = @{ 'enforcement-level' = $EnforcementLevel }
+    if ($Stages) { $attributes['stages'] = $Stages } else { $attributes['stage'] = $Stage }
+
     $body = @{
         data = @{
             type = "workspace-tasks"
-            attributes = @{
-                'enforcement-level' = $EnforcementLevel
-                stage = $Stage
-            }
+            attributes = $attributes
             relationships = @{
                 task = @{
                     data = @{

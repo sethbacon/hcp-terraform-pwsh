@@ -248,7 +248,8 @@ Describe 'WhatIf' {
     It 'every function that sends more than reading requests has -WhatIf' {
         $changing = @(($requests | Where-Object method -NE 'GET').function | Sort-Object -Unique)
         $changing.Count | Should -BeGreaterThan 200
-        $changing | Where-Object { -not (Get-Command $_).Parameters.ContainsKey('WhatIf') } | Should -BeNullOrEmpty
+        # Test-TfcAdminSAMLCertificate sends a certificate only to have it checked.
+        $changing | Where-Object { -not (Get-Command $_).Parameters.ContainsKey('WhatIf') } | Should -Be 'Test-TfcAdminSAMLCertificate'
     }
 
     It 'no function changes anything with -WhatIf' {

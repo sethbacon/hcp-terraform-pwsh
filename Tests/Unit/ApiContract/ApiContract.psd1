@@ -167,6 +167,14 @@
         'PUT /organizations/{}/scim-configuration/actions/enable'                                         = 'scim/configuration'
         'GET /scim-configurations/{}/authentication-tokens'                                               = 'scim/tokens'
         'POST /scim-configurations/{}/authentication-tokens'                                              = 'scim/tokens'
+        'GET /scim/v2/Groups'                                                                             = 'scim/groups'
+        'GET /scim/v2/Groups/{}'                                                                          = 'scim/groups'
+        'GET /scim/v2/{}/Groups'                                                                          = 'scim/groups'
+        'GET /scim/v2/{}/Groups/{}'                                                                       = 'scim/groups'
+        'GET /scim/v2/Users'                                                                              = 'scim/users'
+        'GET /scim/v2/Users/{}'                                                                           = 'scim/users'
+        'GET /scim/v2/{}/Users'                                                                           = 'scim/users'
+        'GET /scim/v2/{}/Users/{}'                                                                        = 'scim/users'
         'GET /stack-configurations/{}/source-bundle'                                                      = 'stacks/configurations'
         'POST /tag-bindings/bulk-actions/add'                                                             = 'private-registry/bulk-tagging'
         'GET /tag-bindings/bulk-actions/{}'                                                               = 'private-registry/bulk-tagging'
@@ -183,6 +191,12 @@
 
     # Query parameters that only the documentation has. The table for member-roles has group_id, its example member_id.
     Query = @{
+        'GET /scim/v2/Groups' = @('filter', 'startIndex', 'count', 'excludedAttributes')
+        'GET /scim/v2/Groups/{}' = @('excludedAttributes')
+        'GET /scim/v2/{}/Groups' = @('filter', 'startIndex', 'count', 'excludedAttributes')
+        'GET /scim/v2/{}/Groups/{}' = @('excludedAttributes')
+        'GET /scim/v2/Users' = @('filter', 'startIndex', 'count')
+        'GET /scim/v2/{}/Users' = @('filter', 'startIndex', 'count')
         'GET /api/v1/health/readiness' = @('timeout')
         'GET :8443/api/v1/nodes/readiness' = @('timeout')
         'GET :8443/api/v1/diagnostics' = @('check', 'nodes', 'timeout')

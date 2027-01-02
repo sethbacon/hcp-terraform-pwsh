@@ -18,7 +18,8 @@ function Get-ApiErrorMessage {
     try { $answer = ConvertFrom-Json $ErrorRecord.ErrorDetails.Message }
     catch { return $message }
 
-    $reasons = foreach ($item in $answer.errors) {
+    # The answers for identity providers are an error themselves, without a list.
+    $reasons = foreach ($item in $(if ($answer.errors) { $answer.errors } elseif ($answer.detail) { $answer })) {
         $reason = [string]$(if ($item -is [string]) { $item } elseif ($item.detail) { $item.detail } else { $item.title })
 
         # Many answers only repeat the status, such as "not found".

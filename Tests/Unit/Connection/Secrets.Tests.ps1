@@ -21,12 +21,13 @@ BeforeDiscovery {
 
 BeforeAll {
     $saved = @{}
-    foreach ($name in 'TFE_TOKEN', 'TFE_ADDRESS', 'TFE_HOSTNAME', 'TFE_SYSTEM_ADDRESS', 'TFE_SYSTEM_TOKEN') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
+    foreach ($name in 'TFE_TOKEN', 'TFE_ADDRESS', 'TFE_HOSTNAME', 'TFE_SYSTEM_ADDRESS', 'TFE_SYSTEM_TOKEN', 'TFE_SCIM_TOKEN') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
     $env:TFE_TOKEN = 'secret-token'
     $env:TFE_ADDRESS = 'http://127.0.0.1:1'
     $env:TFE_HOSTNAME = $null
     $env:TFE_SYSTEM_ADDRESS = 'http://127.0.0.1:1'
     $env:TFE_SYSTEM_TOKEN = 'secret-token'
+    $env:TFE_SCIM_TOKEN = 'secret-token'
     Import-Module (Join-Path $PSScriptRoot '..' '..' '..' 'Output' 'TerraformCloud' 'TerraformCloud.psd1') -Force
 
     $signed = 'http://127.0.0.1:1/signed-address'
@@ -64,6 +65,8 @@ Describe 'Secrets' {
         @{ name = 'Get-TfcCurrentUser'; arguments = @{ UserToken = 'secret-token' } }
         @{ name = 'Save-TfcPlanExport'; arguments = @{ PlanExportId = 'pe-1'; OutputPath = 'x' } }
         @{ name = 'Get-TfcSystemNode'; arguments = @{} }
+        @{ name = 'Get-TfcSCIMUser'; arguments = @{} }
+        @{ name = 'Get-TfcSCIMGroup'; arguments = @{ AllPages = $true } }
         @{ name = 'Update-TfcAdminSMTPSettings'; arguments = @{ Password = [System.Net.NetworkCredential]::new('', 'secret-token').SecurePassword; Confirm = $false } }
     ) {
         Get-Text $name $arguments | Should -Not -Match 'secret-token'

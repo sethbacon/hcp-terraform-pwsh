@@ -47,6 +47,11 @@ Describe 'The reason of a failed request' {
         Get-Message -Status 400 -Body '{"errors":["Invalid provider"]}' | Should -BeLike '*(Bad Request). Invalid provider (HTTP BadRequest)'
     }
 
+    It 'Should show the detail of an answer for identity providers, which has no list of errors' {
+        Get-Message -Status 403 -Body '{"schemas":["urn:ietf:params:scim:api:messages:2.0:Error"],"detail":"SCIM is disabled","status":"403"}' |
+            Should -BeLike '*(Forbidden). SCIM is disabled (HTTP Forbidden)'
+    }
+
     It 'Should not repeat the status' {
         Get-Message -Status 404 -Body '{"errors":[{"status":"404","title":"not found"}]}' |
             Should -BeExactly 'API call failed: Response status code does not indicate success: 404 (Not Found). (HTTP NotFound)'

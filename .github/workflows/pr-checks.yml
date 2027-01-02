@@ -9,22 +9,26 @@ on:
       - synchronize
       - reopened
 
+permissions:
+  contents: read
+
 jobs:
   conventional-title:
     name: Conventional PR Title
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      pull-requests: read
     steps:
-      # hardening-exception: egress-audit — this job calls the GitHub API;
-      #   harden-runner has never run in this repository, so no endpoint baseline
-      #   exists and a block policy written without one fails closed on its first run;
-      #   audit is what produces that list
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+            *.actions.githubusercontent.com:443
       - name: Check PR title follows Conventional Commits
-        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        uses: amannn/action-semantic-pull-request@b0fd9c20aede61f407aa35cbbc880859a51ceac5 # v6.1.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -55,16 +59,18 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      # hardening-exception: egress-audit — this job queries the GitHub advisory API
-      #   and clones this repository; harden-runner has never run in this repository,
-      #   so no endpoint baseline exists and a block policy written without one fails
-      #   closed on its first run; audit is what produces that list
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            *.actions.githubusercontent.com:443
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Dependency Review
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
@@ -101,22 +107,22 @@ jobs:
       contents: read
       pull-requests: read
     steps:
-      # hardening-exception: egress-audit — this job installs from the npm registry,
-      #   calls the GitHub API, and clones this repository; harden-runner has never
-      #   run in this repository, so no endpoint baseline exists and a block policy
-      #   written without one fails closed on its first run; audit is what produces
-      #   that list
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            registry.npmjs.org:443
+            *.actions.githubusercontent.com:443
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Parse the commit this PR would squash into main
-        uses: 4cloudguru/shared-workflows/.github/actions/commit-message-check@51b396a2f7035e9358ebbd942425cc31bb9b81c9 # v1.30.0
+        uses: 4cloudguru/shared-workflows/.github/actions/commit-message-check@656de9e80391ebd08146bc3161fabda56b070767 # v1.31.1
         with:
           gh-token: ${{ secrets.GITHUB_TOKEN }}
           pr-number: ${{ github.event.pull_request.number }}

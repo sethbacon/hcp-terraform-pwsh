@@ -108,9 +108,14 @@ supply chain:
 - Secret scanning + push protection: enabled
 - Private vulnerability reporting: enabled
 - PSScriptAnalyzer SAST runs on every PR with SARIF upload to the Security tab
-- Scheduled weekly security workflow runs the CI matrix plus
-  [Legitify](https://github.com/Legit-Labs/legitify) misconfiguration scanning
-  and auto-opens an issue on failure
+- The PowerShell modules that the workflows install have a fixed version, which
+  is updated by hand
+- Every job has a list of the servers that it may reach
+  ([Harden-Runner](https://github.com/step-security/harden-runner)), and nothing
+  else is allowed on Linux and Windows
+- zizmor and actionlint check the workflows on every PR
+- Scheduled weekly security workflow runs the CI matrix, labels old Dependabot
+  PRs, and auto-opens an issue on failure
 - Releases are gated behind a `gallery` GitHub environment that requires
   manual approval before `Publish-PSResource` runs against PSGallery
 

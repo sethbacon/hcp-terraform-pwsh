@@ -1,0 +1,9 @@
+# Settings of zizmor, which checks the workflows: https://docs.zizmor.sh/configuration/
+# Every finding that is not listed here fails the check.
+rules:
+  self-repository:
+    ignore:
+      # zizmor wants `uses: $/...` instead of `uses: ./...`, but actionlint, which runs beside it, does not accept that yet:
+      # https://github.com/rhysd/actionlint/issues/711
+      - release.yml
+      - weekly-security.yml

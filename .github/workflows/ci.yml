@@ -8,8 +8,12 @@ on:
   workflow_dispatch: {}
   workflow_call: {}
 
+permissions:
+  contents: read
+
 env:
   MODULE_NAME: TerraformCloud
+  POWERSHELL_TELEMETRY_OPTOUT: "1"
 
 jobs:
   build:
@@ -17,16 +21,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # hardening-exception: egress-audit — this job transfers artifacts through the
-      #   Actions API and clones this repository; harden-runner has never run in this
-      #   repository, so no endpoint baseline exists and a block policy written
-      #   without one fails closed on its first run; audit is what produces that list
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build module
         shell: pwsh
@@ -57,24 +63,28 @@ jobs:
             psversion: "5.1"
 
     steps:
-      # hardening-exception: egress-audit — this job transfers artifacts through the
-      #   Actions API and clones this repository; harden-runner has never run in this
-      #   repository, so no endpoint baseline exists and a block policy written
-      #   without one fails closed on its first run; audit is what produces that list
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            www.powershellgallery.com:443
+            cdn.powershellgallery.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Pester
         shell: pwsh
         run: |
-          ./.github/scripts/Install-GalleryModule.ps1 -Name Pester -MinimumVersion 5.0.0
+          ./.github/scripts/Install-GalleryModule.ps1 -Name Pester -Version 6.3.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: module-build
           path: Output/TerraformCloud/
@@ -103,20 +113,24 @@ jobs:
       security-events: write
 
     steps:
-      # hardening-exception: egress-audit — this job downloads the CodeQL bundle and
-      #   its query packs, transfers artifacts through the Actions API, and clones
-      #   this repository; harden-runner has never run in this repository, so no
-      #   endpoint baseline exists and a block policy written without one fails closed
-      #   on its first run; audit is what produces that list
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            www.powershellgallery.com:443
+            cdn.powershellgallery.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Download build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: module-build
           path: Output/TerraformCloud/
@@ -128,8 +142,8 @@ jobs:
       - name: Run PSScriptAnalyzer and emit SARIF
         shell: pwsh
         run: |
-          ./.github/scripts/Install-GalleryModule.ps1 -Name PSScriptAnalyzer
-          ./.github/scripts/Install-GalleryModule.ps1 -Name ConvertToSARIF
+          ./.github/scripts/Install-GalleryModule.ps1 -Name PSScriptAnalyzer -Version 1.25.0
+          ./.github/scripts/Install-GalleryModule.ps1 -Name ConvertToSARIF -Version 1.0.0
           Import-Module ConvertToSARIF
           $results = Invoke-ScriptAnalyzer `
             -Path ./Output/TerraformCloud/TerraformCloud.psm1 `
@@ -159,39 +173,37 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     needs: [build, test]
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
 
     steps:
-      # hardening-exception: egress-audit — this job transfers artifacts through the
-      #   Actions API and clones this repository; harden-runner has never run in this
-      #   repository, so no endpoint baseline exists and a block policy written
-      #   without one fails closed on its first run; audit is what produces that list
       - name: Harden the runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
-          egress-policy: audit
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            www.powershellgallery.com:443
+            cdn.powershellgallery.com:443
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install Pester
         shell: pwsh
         run: |
-          ./.github/scripts/Install-GalleryModule.ps1 -Name Pester -MinimumVersion 5.0.0
+          ./.github/scripts/Install-GalleryModule.ps1 -Name Pester -Version 6.3.0
 
       - name: Download build artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: module-build
           path: Output/TerraformCloud/
 
+      # They need no token: the answers of the API are in the tests.
       - name: Run integration tests
         shell: pwsh
-        env:
-          TFE_TOKEN: ${{ secrets.TFE_TOKEN }}
         run: |
-          if ([string]::IsNullOrEmpty($env:TFE_TOKEN)) {
-            Write-Warning "TFE_TOKEN not set, skipping integration tests"
-            exit 0
-          }
+          $ErrorActionPreference = 'Stop'
           ./Tests/Invoke-AllTests.ps1 -TestType Integration
-

@@ -3,7 +3,7 @@
 
 BeforeAll {
     $saved = @{}
-    foreach ($name in 'TFE_TOKEN', 'TFE_ADDRESS', 'TFE_HOSTNAME', 'TFE_SSL_SKIP_VERIFY', 'TFE_SYSTEM_ADDRESS', 'TFE_SYSTEM_TOKEN') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
+    foreach ($name in 'TFE_TOKEN', 'TFE_ADDRESS', 'TFE_HOSTNAME', 'TFE_SSL_SKIP_VERIFY', 'TFE_SYSTEM_ADDRESS', 'TFE_SYSTEM_TOKEN', 'TFE_SCIM_TOKEN') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
 
     # What the last request looked like. The functions in the module stand in for the real commands.
     function Get-Sent([scriptblock]$Call = { Get-TfcAccount }) {
@@ -240,6 +240,63 @@ Describe 'Connection' {
 
             if ($expected -like '`**') { { Get-TfcSystemReadiness -AllNodes } | Should -Throw $expected }
             else { (Get-TfcSystemReadiness -AllNodes).status -join ',' | Should -Be $expected }
+        }
+    }
+
+    Context 'SCIM' {
+        BeforeEach { $env:TFE_SCIM_TOKEN = 'token-of-the-identity-provider' }
+
+        It 'with TFE_ADDRESS "<address>" and the configuration "<id>" is at <uri>' -ForEach @(
+            @{ address = ''; id = 'scimconf-1'; uri = 'https://app.terraform.io/scim/v2/scimconf-1/Users' }
+            @{ address = 'https://app.eu.terraform.io'; id = 'scimconf-1'; uri = 'https://app.eu.terraform.io/scim/v2/scimconf-1/Users' }
+            @{ address = 'https://tfe.example.com'; id = ''; uri = 'https://tfe.example.com/scim/v2/Users' }
+            @{ address = 'http://localhost:4610'; id = ''; uri = 'http://localhost:4610/scim/v2/Users' }
+        ) {
+            $env:TFE_ADDRESS = $address
+            (Get-Sent { Get-TfcSCIMUser -SCIMConfigurationId $id }).uri | Should -Be $uri
+        }
+
+        It 'needs the configuration in HCP Terraform' {
+            { Get-TfcSCIMGroup } | Should -Throw '*-SCIMConfigurationId*'
+            $sent.Count | Should -Be 0
+        }
+
+        It 'and the other API each get only their own token' {
+            $env:TFE_ADDRESS = 'https://tfe.example.com'
+            (Get-Sent { Get-TfcSCIMUser }).token | Should -Be 'token-of-the-identity-provider'
+            (Get-Sent { Get-TfcSCIMUser -AllPages }).token | Should -Be 'token-of-the-identity-provider'
+            (Get-Sent).token | Should -Be 'token-of-the-environment'
+
+            $env:TFE_SCIM_TOKEN = $null
+            { Get-TfcSCIMUser } | Should -Throw '*New-TfcSCIMToken*'
+            $sent.Count | Should -Be 1
+        }
+
+        It 'gets all pages of <total> users with the requests <starts>' -ForEach @(
+            @{ total = 5; starts = 1, 3, 5 }
+            @{ total = 4; starts = 1, 3 }
+            @{ total = 0; starts = , 1 }
+        ) {
+            $env:TFE_ADDRESS = 'https://tfe.example.com'
+            & (Get-Module TerraformCloud) {
+                $script:users = $args[0]
+                # A server that gives two users at most, whatever the request asks for.
+                function script:Invoke-RestMethod {
+                    param($Uri, [Parameter(ValueFromRemainingArguments)]$Rest)
+                    $connectionRequests.Add([pscustomobject]@{ uri = "$Uri" })
+                    $start = [int]([regex]::Match($Uri, 'startIndex=(\d+)').Groups[1].Value)
+                    # An answer without users may leave out Resources.
+                    if ($start -gt $users) { return [pscustomobject]@{ totalResults = $users } }
+                    [pscustomobject]@{ totalResults = $users; Resources = @($start..[math]::Min($start + 1, $users) | ForEach-Object { [pscustomobject]@{ id = "u-$_" } }) }
+                }
+            } $total
+
+            $answer = Get-TfcSCIMUser -AllPages
+
+            $answer.totalResults | Should -Be $total
+            @($answer.Resources).Count | Should -Be $total
+            $sent.uri | Should -Be @($starts | ForEach-Object { "https://tfe.example.com/scim/v2/Users?count=200&startIndex=$_" })
+            (Get-Sent { Get-TfcSCIMGroup -WithoutMembers -AllPages }).uri | Should -BeLike 'https://tfe.example.com/scim/v2/Groups[?]excludedAttributes=members&count=200&startIndex=*'
         }
     }
 }

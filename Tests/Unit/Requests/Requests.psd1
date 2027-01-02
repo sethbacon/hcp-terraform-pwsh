@@ -1464,4 +1464,20 @@
     )
     'Remove-TfcSystemSupportBundle' = @{ arguments = @{ BundleId = '2027-01-31T09:21:06Z' }; request = 'DELETE system /support/bundle-requests/2027-01-31T09:21:06Z'; result = $true }
     'Get-TfcSystemUsage' = @{ arguments = @{  }; request = 'GET system /usage/bundle' }
+
+    # SCIM: what an identity provider has sent
+    'Get-TfcSCIMUser' = @(
+        @{ arguments = @{  }; request = 'GET scim /Users' }
+        @{ arguments = @{ SCIMConfigurationId = 'scimconf-1'; AllPages = $true }; request = 'GET scim scimconf-1 /Users (all pages)' }
+        @{ arguments = @{ SCIMConfigurationId = 'scimconf-1'; UserId = 'u-1' }; request = 'GET scim scimconf-1 /Users/u-1' }
+        @{ arguments = @{ UserName = 'a "b"@example.com' }; request = 'GET scim /Users?filter=userName%20eq%20%22a%20%5C%22b%5C%22%40example.com%22' }
+        @{ arguments = @{ ExternalId = 'e-1' }; request = 'GET scim /Users?filter=externalId%20eq%20%22e-1%22' }
+    )
+    'Get-TfcSCIMGroup' = @(
+        @{ arguments = @{  }; request = 'GET scim /Groups' }
+        @{ arguments = @{ SCIMConfigurationId = 'scimconf-1'; WithoutMembers = $true; AllPages = $true }; request = 'GET scim scimconf-1 /Groups?excludedAttributes=members (all pages)' }
+        @{ arguments = @{ SCIMConfigurationId = 'scimconf-1'; GroupId = 'g-1'; WithoutMembers = $true }; request = 'GET scim scimconf-1 /Groups/g-1?excludedAttributes=members' }
+        @{ arguments = @{ Name = 'My Team' }; request = 'GET scim /Groups?filter=displayName%20eq%20%22My%20Team%22' }
+        @{ arguments = @{ ExternalId = 'e-1'; WithoutMembers = $true }; request = 'GET scim /Groups?filter=externalId%20eq%20%22e-1%22&excludedAttributes=members' }
+    )
 }

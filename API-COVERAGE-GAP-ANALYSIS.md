@@ -1,12 +1,12 @@
 # HCP Terraform API coverage
 
-Measured on 1 January 2027, with 565 exported functions.
+Measured on 1 January 2027, with 567 exported functions.
 
 | | Count |
 | --- | ---: |
 | Endpoints in HashiCorp's [API documentation](https://developer.hashicorp.com/terraform/cloud-docs/api-docs) | 500 |
-| Called by the module | 455 (91%) |
-| Not called | 45 |
+| Called by the module | 463 (93%) |
+| Not called | 37 |
 
 Every function ran with generated arguments against a stand-in for the server, and its requests were compared with the documentation. Earlier versions of this page said about 98%. That number did not come from the requests that the functions send.
 
@@ -46,7 +46,7 @@ Version 1.5.2 still had 50 functions that could not do what their name says, and
 
 ## Endpoints that no function calls
 
-The names are the pages of the API documentation, and `{}` stands for an ID or a name. 24 of the 45 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
+The names are the pages of the API documentation, and `{}` stands for an ID or a name. 16 of the 37 endpoints, in `scim/groups` and `scim/users`, are for identity providers and not for scripts.
 
 Nine of them are only in the documentation, HCP Terraform answers 404 (checked on 2027-01-01):
 
@@ -67,8 +67,8 @@ The six endpoints on the page `private-registry/modules` are old paths, which th
 | `private-registry/bulk-tagging` | 2 of 4 | `POST /tag-bindings/bulk-actions/remove`<br>`POST /tag-bindings/bulk-actions/set` |
 | `private-registry/modules` | 12 of 18 | `POST /registry-modules`<br>`POST /registry-modules/{}/{}/{}/versions`<br>`GET /registry-modules/show/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}/{}`<br>`POST /registry-modules/actions/delete/{}/{}` |
 | `private-registry/modules/test-configuration` | 0 of 2 | `PATCH /registry-modules/{}/{}/{}/{}/test-configuration`<br>`GET /registry-modules/{}/{}/{}/{}/test-configuration` |
-| `scim/groups` | 0 of 12 | `GET /scim/v2/Groups`<br>`GET /scim/v2/{}/Groups`<br>`GET /scim/v2/Groups/{}`<br>`GET /scim/v2/{}/Groups/{}`<br>`POST /scim/v2/Groups`<br>`POST /scim/v2/{}/Groups`<br>`PUT /scim/v2/Groups/{}`<br>`PUT /scim/v2/{}/Groups/{}`<br>`PATCH /scim/v2/Groups/{}`<br>`PATCH /scim/v2/{}/Groups/{}`<br>`DELETE /scim/v2/Groups/{}`<br>`DELETE /scim/v2/{}/Groups/{}` |
-| `scim/users` | 0 of 12 | `GET /scim/v2/Users`<br>`GET /scim/v2/{}/Users`<br>`GET /scim/v2/Users/{}`<br>`GET /scim/v2/{}/Users/{}`<br>`POST /scim/v2/Users`<br>`POST /scim/v2/{}/Users`<br>`PUT /scim/v2/Users/{}`<br>`PUT /scim/v2/{}/Users/{}`<br>`PATCH /scim/v2/Users/{}`<br>`PATCH /scim/v2/{}/Users/{}`<br>`DELETE /scim/v2/Users/{}`<br>`DELETE /scim/v2/{}/Users/{}` |
+| `scim/groups` | 4 of 12 | `POST /scim/v2/Groups`<br>`POST /scim/v2/{}/Groups`<br>`PUT /scim/v2/Groups/{}`<br>`PUT /scim/v2/{}/Groups/{}`<br>`PATCH /scim/v2/Groups/{}`<br>`PATCH /scim/v2/{}/Groups/{}`<br>`DELETE /scim/v2/Groups/{}`<br>`DELETE /scim/v2/{}/Groups/{}` |
+| `scim/users` | 4 of 12 | `POST /scim/v2/Users`<br>`POST /scim/v2/{}/Users`<br>`PUT /scim/v2/Users/{}`<br>`PUT /scim/v2/{}/Users/{}`<br>`PATCH /scim/v2/Users/{}`<br>`PATCH /scim/v2/{}/Users/{}`<br>`DELETE /scim/v2/Users/{}`<br>`DELETE /scim/v2/{}/Users/{}` |
 | `stacks/states` | 3 of 4 | `GET /stack_states/{}` |
 | `tasks/task-configs` | 2 of 3 | `POST /organization/{}/task-configs` |
 | `variables` | 0 of 4 | `POST /vars`<br>`GET /vars`<br>`PATCH /vars/{}`<br>`DELETE /vars/{}` |

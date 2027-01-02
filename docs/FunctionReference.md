@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 565 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 567 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -4200,6 +4200,34 @@ Get-TfcSCIMConfiguration -Organization "my-org"
 
 ---
 
+## Get-TfcSCIMGroup
+
+**Synopsis:** Lists the groups that an identity provider has sent
+
+**Description:** Shows the groups that an identity provider such as Entra ID or Okta manages, with their members. The groups are in Resources.
+This needs a SCIM token in TFE_SCIM_TOKEN. Create one only for this, and keep it secret: it can also change users and groups.
+
+**Parameters:**
+
+- **SCIMConfigurationId** (string): The ID of the SCIM configuration (format: scimconf-xxxxx). HCP Terraform needs it, Terraform Enterprise has none
+- **GroupId** (string): The ID of one group, which is the id in the answer
+- **Name** (string): Only the group with this name
+- **ExternalId** (string): Only the group with this ID in the identity provider
+- **WithoutMembers** (switch): Leave out the members, which is faster for large groups
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+(Get-TfcSCIMGroup -SCIMConfigurationId "scimconf-abc123" -Name "Platform").Resources.members.display
+```
+
+```powershell
+(Get-TfcSCIMGroup -WithoutMembers -AllPages).Resources.displayName
+```
+
+---
+
 ## Get-TfcSCIMToken
 
 **Synopsis:** Lists the SCIM tokens of an organization
@@ -4216,6 +4244,34 @@ Only owners of the organization and the token of the owners team may do this.
 
 ```powershell
 Get-TfcSCIMToken -SCIMConfigurationId (Get-TfcSCIMConfiguration -Organization "my-org").data.id
+```
+
+---
+
+## Get-TfcSCIMUser
+
+**Synopsis:** Lists the users that an identity provider has sent
+
+**Description:** Shows the users that an identity provider such as Entra ID or Okta manages: their IDs there, whether they are active, and when they
+last changed. The users are in Resources. Get-TfcOrganizationMembership shows all members of an organization.
+This needs a SCIM token in TFE_SCIM_TOKEN. Create one only for this, and keep it secret: it can also change users and groups.
+
+**Parameters:**
+
+- **SCIMConfigurationId** (string): The ID of the SCIM configuration (format: scimconf-xxxxx). HCP Terraform needs it, Terraform Enterprise has none
+- **UserId** (string): The ID of one user, which is the id in the answer and not the one that starts with user-
+- **UserName** (string): Only the user with this user name in the identity provider, such as an email address
+- **ExternalId** (string): Only the user with this ID in the identity provider
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+(Get-TfcSCIMUser -SCIMConfigurationId "scimconf-abc123" -AllPages).Resources | Where-Object active -EQ $false
+```
+
+```powershell
+(Get-TfcSCIMUser -UserName "jane@example.com").Resources.meta.lastModified
 ```
 
 ---

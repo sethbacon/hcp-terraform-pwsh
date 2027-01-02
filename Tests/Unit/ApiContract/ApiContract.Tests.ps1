@@ -166,9 +166,10 @@ BeforeAll {
     $script:folder = Join-Path $TestDrive 'contract'
     New-Item $script:folder -ItemType Directory | Out-Null
     Set-Content (Join-Path $script:folder 'input.json') '{"version":4,"serial":1,"lineage":"x"}'
-    $savedToken, $savedAddress, $savedSkip, $savedSystem = $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY, $env:TFE_SYSTEM_TOKEN
+    $savedToken, $savedAddress, $savedSkip, $savedSystem, $savedScim = $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY, $env:TFE_SYSTEM_TOKEN, $env:TFE_SCIM_TOKEN
     $env:TFE_TOKEN = 'test-token-12345'
     $env:TFE_SYSTEM_TOKEN = 'system-token-12345'
+    $env:TFE_SCIM_TOKEN = 'scim-token-12345'
 
     # A server of its own and its certificate setting, which each call must find out again.
     $script:api = 'https://tfe.example.com'
@@ -227,7 +228,7 @@ BeforeAll {
 }
 
 AfterAll {
-    $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY, $env:TFE_SYSTEM_TOKEN = $savedToken, $savedAddress, $savedSkip, $savedSystem
+    $env:TFE_TOKEN, $env:TFE_ADDRESS, $env:TFE_SSL_SKIP_VERIFY, $env:TFE_SYSTEM_TOKEN, $env:TFE_SCIM_TOKEN = $savedToken, $savedAddress, $savedSkip, $savedSystem, $savedScim
     Remove-Module TerraformCloud -Force -ErrorAction SilentlyContinue
 }
 

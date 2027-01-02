@@ -56,6 +56,14 @@ Describe 'Requests' {
                 })
             if ($current -and -not $given.Method) { @{ data = $current } | ConvertTo-Json -Depth 10 | ConvertFrom-Json } else { @{ data = @{ id = 'x-answer' } } }
         }
+        Mock Invoke-TfcSCIMApi -ModuleName TerraformCloud {
+            $given = $PesterBoundParameters
+            $sent.Add([pscustomobject]@{
+                    request = "GET scim $(if ($given.SCIMConfigurationId) { "$($given.SCIMConfigurationId) " })$($given.Uri)$(if ($given.AllPages) { ' (all pages)' })"
+                    body    = $null
+                })
+            @{ data = @{ id = 'x-answer' } }
+        }
         Mock Invoke-TfcSystemApi -ModuleName TerraformCloud {
             $given = $PesterBoundParameters
             $sent.Add([pscustomobject]@{

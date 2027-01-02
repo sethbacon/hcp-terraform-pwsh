@@ -4,7 +4,7 @@
 [![PSGallery Downloads](https://img.shields.io/powershellgallery/dt/TerraformCloud)](https://www.powershellgallery.com/packages/TerraformCloud)
 [![CI](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml/badge.svg)](https://github.com/sethbacon/hcp-terraform-pwsh/actions/workflows/ci.yml)
 
-A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **565 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
+A comprehensive PowerShell module for the [Terraform Cloud / HCP Terraform API v2](https://developer.hashicorp.com/terraform/cloud-docs/api-docs). Provides **567 exported functions** for organizations, workspaces, variables, runs, state management, policies, teams, registry, stacks, IP allowlists, queries, and more.
 
 The module does not cover the whole API. [API-COVERAGE-GAP-ANALYSIS.md](API-COVERAGE-GAP-ANALYSIS.md) lists the endpoints that are missing, and the functions that cannot work because the API does not have the endpoint they call.
 
@@ -123,9 +123,18 @@ $env:TFE_SYSTEM_TOKEN = "your-system-api-token-here"
 Get-TfcSystemReadiness -AllNodes
 ```
 
+#### What an Identity Provider Has Sent
+
+`Get-TfcSCIMUser` and `Get-TfcSCIMGroup` show the users and groups that an identity provider such as Entra ID or Okta has sent with SCIM. This API accepts only a SCIM token, which the module reads from `TFE_SCIM_TOKEN` and sends nowhere else. It can also change users and groups, so create one only for this with `New-TfcSCIMToken`, or with `New-TfcAdminSCIMToken` for Terraform Enterprise, and keep it secret.
+
+```powershell
+$env:TFE_SCIM_TOKEN = "your-scim-token-here"
+(Get-TfcSCIMGroup -SCIMConfigurationId "scimconf-abc123" -AllPages).Resources
+```
+
 ## Available Functions
 
-**565 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
+**567 exported functions** organized across 30+ categories. Use `Get-Help <FunctionName> -Full` for detailed documentation on any function.
 
 Every function that changes something in HCP Terraform has `-WhatIf`, which shows what it would do and sends no change, and `-Confirm`, which asks first. Functions that can do more harm, such as `Remove-TfcWorkspace`, ask without it: add `-Confirm:$false` in a script.
 
@@ -177,9 +186,9 @@ Lock-TfcWorkspace -Organization "my-org" -Name "my-workspace" -WhatIf
 
 `Get-TfcTeam`, `Get-TfcTeamDetails`, `New-TfcTeam`, `Update-TfcTeam`, `Remove-TfcTeam`, `Get-TfcTeamAccess`, `Get-TfcTeamMember`, `Add-TfcTeamMember`, `Remove-TfcTeamMember`, `New-TfcTeamToken`, `Remove-TfcTeamToken`, `Show-TfcTeamToken`, `Add-TfcWorkspaceTeamAccess`, `Update-TfcWorkspaceTeamAccess`, `Remove-TfcWorkspaceTeamAccess`, `Show-TfcWorkspaceTeamAccess`, `Get-TfcProjectTeamAccess`, `Get-TfcProjectTeamAccessDetails`, `Add-TfcProjectTeamAccess`, `Update-TfcProjectTeamAccess`, `Remove-TfcProjectTeamAccess`
 
-### SCIM (7)
+### SCIM (9)
 
-`Get-TfcSCIMConfiguration`, `New-TfcSCIMConfiguration`, `Enable-TfcSCIMConfiguration`, `Disable-TfcSCIMConfiguration`, `Remove-TfcSCIMConfiguration`, `Get-TfcSCIMToken`, `New-TfcSCIMToken`
+`Get-TfcSCIMConfiguration`, `New-TfcSCIMConfiguration`, `Enable-TfcSCIMConfiguration`, `Disable-TfcSCIMConfiguration`, `Remove-TfcSCIMConfiguration`, `Get-TfcSCIMToken`, `New-TfcSCIMToken`, `Get-TfcSCIMUser`, `Get-TfcSCIMGroup`
 
 ### Policy Management (52)
 

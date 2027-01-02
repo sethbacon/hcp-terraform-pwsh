@@ -1154,6 +1154,7 @@
     )
     'New-TfcOrganization' = @{ arguments = @{ Name = 'my-org'; Email = 'a@example.com'; SessionTimeout = 60; DefaultExecutionMode = 'agent'; DefaultAgentPoolId = 'apool-1'; AssessmentsEnforced = $true; CostEstimationEnabled = $false; AllowForceDeleteWorkspaces = $true; AggregatedCommitStatusEnabled = $false; SendPassingStatuses = $true; SpeculativePlanManagementEnabled = $false; OwnersTeamSamlRoleId = 'owners'; EnforceHyok = $false; UserTokensEnabled = $true }; request = 'POST /organizations'; body = '{"data":{"type":"organizations","attributes":{"name":"my-org","email":"a@example.com","session-timeout":60,"default-execution-mode":"agent","default-agent-pool-id":"apool-1","assessments-enforced":true,"cost-estimation-enabled":false,"allow-force-delete-workspaces":true,"aggregated-commit-status-enabled":false,"send-passing-statuses-for-untriggered-speculative-plans":true,"speculative-plan-management-enabled":false,"owners-team-saml-role-id":"owners","enforce-hyok":false,"user-tokens-enabled":true}}}' }
     'Update-TfcOrganization' = @(
+        @{ arguments = @{ Organization = 'my-org'; RecoverableItemsEnabled = $true }; request = 'PATCH /organizations/my-org'; body = '{"data":{"type":"organizations","attributes":{"recoverable-items-enabled":true}}}' }
         @{ arguments = @{ Organization = 'my-org'; NewName = 'our-org'; StacksDefaultExecutionMode = 'agent'; StacksDefaultAgentPoolId = 'apool-2'; DefaultExecutionMode = 'agent'; DefaultAgentPoolId = 'apool-1'; AssessmentsEnforced = $true; CostEstimationEnabled = $false; AllowForceDeleteWorkspaces = $true; AggregatedCommitStatusEnabled = $false; SendPassingStatuses = $true; SpeculativePlanManagementEnabled = $false; OwnersTeamSamlRoleId = 'owners'; EnforceHyok = $false; UserTokensEnabled = $true }; request = 'PATCH /organizations/my-org'; body = '{"data":{"type":"organizations","attributes":{"name":"our-org","stacks-default-execution-mode":"agent","stacks-default-agent-pool-id":"apool-2","default-execution-mode":"agent","default-agent-pool-id":"apool-1","assessments-enforced":true,"cost-estimation-enabled":false,"allow-force-delete-workspaces":true,"aggregated-commit-status-enabled":false,"send-passing-statuses-for-untriggered-speculative-plans":true,"speculative-plan-management-enabled":false,"owners-team-saml-role-id":"owners","enforce-hyok":false,"user-tokens-enabled":true}}}' }
         @{ arguments = @{ Organization = 'my-org'; Email = 'a@example.com'; SessionTimeout = 60; SessionRemember = 90; CollaboratorAuthPolicy = 'password' }; request = 'PATCH /organizations/my-org'; body = '{"data":{"type":"organizations","attributes":{"email":"a@example.com","session-timeout":60,"session-remember":90,"collaborator-auth-policy":"password"}}}' }
     )
@@ -1243,4 +1244,37 @@
         @{ arguments = @{ OutcomeId = 'taskrso-1'; Body = $true }; request = 'GET /task-result-outcomes/taskrso-1/body' }
     )
     'Get-TfcRunTaskResultBody' = @{ arguments = @{ TaskResultId = 'taskrs-1' }; request = 'GET /task-results/taskrs-1/body' }
+
+    # Token rules, recoverable items, HYOK and the registry
+    'Get-TfcTokenTtlPolicy' = @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/token-ttl-policies' }
+    'Set-TfcTokenTtlPolicy' = @{ arguments = @{ Organization = 'my-org'; TokenType = 'team', 'audit_trails'; MaxTtl = '90.12:00:00' }; request = 'PATCH /organizations/my-org/token-ttl-policies'; body = '{"data":{"type":"organization-token-ttl-policies","attributes":{"token-ttl-policies":[{"token-type":"team","max-ttl-ms":7819200000},{"token-type":"audit_trails","max-ttl-ms":7819200000}]}}}' }
+    'Remove-TfcOrganizationTeamToken' = @{ arguments = @{ Organization = 'my-org'; TokenIds = 'at-1', 'at-2' }; request = 'DELETE /organizations/my-org/team-tokens'; body = '{"data":[{"type":"authentication-tokens","id":"at-1"},{"type":"authentication-tokens","id":"at-2"}]}'; result = $true }
+    'New-TfcTeamToken' = @(
+        @{ arguments = @{ TeamId = 'team-1'; ExpiredAt = '2027-12-31T00:00:00Z' }; request = 'POST /teams/team-1/authentication-token'; body = '{"data":{"type":"authentication-tokens","attributes":{"expired-at":"2027-12-31T00:00:00Z"}}}' }
+        @{ arguments = @{ TeamId = 'team-1'; Description = 'deployment' }; request = 'POST /teams/team-1/authentication-tokens'; body = '{"data":{"type":"authentication-tokens","attributes":{"description":"deployment"}}}' }
+    )
+    'Get-TfcRecoverableItem' = @(
+        @{ arguments = @{ Organization = 'my-org' }; request = 'GET /organizations/my-org/recoverable-items' }
+        @{ arguments = @{ Organization = 'my-org'; Search = 'my app'; Type = 'workspaces'; HasResources = $true; ExpiresAfter = '2027-01-31T12:00:00Z'; Sort = '-expires_at'; Include = 'recoverable', 'project'; AllPages = $true }; request = 'GET /organizations/my-org/recoverable-items?filter[search]=my%20app&filter[recoverable_type]=workspaces&filter[having_managed_resources]=true&filter[expires_after]=2027-01-31T12%3A00%3A00Z&sort=-expires_at&include=recoverable%2Cproject (all pages)' }
+    )
+    'Restore-TfcRecoverableItem' = @{ arguments = @{ RecoverableItemId = 'x-1' }; request = 'POST /recoverable-items/x-1/actions/recover'; result = $true }
+    'Remove-TfcRecoverableItem' = @{ arguments = @{ RecoverableItemId = 'x-1' }; request = 'POST /recoverable-items/x-1/actions/permanently-delete'; result = $true }
+    'Update-TfcHYOKConfiguration' = @(
+        @{ arguments = @{ ConfigurationId = 'hyokc-1'; Name = 'a'; KekId = 'k'; KmsOptions = @{ 'key-region' = 'us-east-1' }; Primary = $false; AgentPoolId = 'apool-1' }; request = 'PATCH /hyok-configurations/hyokc-1'; body = '{"data":{"type":"hyok-configurations","attributes":{"name":"a","kek-id":"k","kms-options":{"key-region":"us-east-1"},"primary":false},"relationships":{"agent-pool":{"data":{"type":"agent-pools","id":"apool-1"}}}}}' }
+        @{ arguments = @{ ConfigurationId = 'hyokc-1'; Name = 'a' }; request = 'PATCH /hyok-configurations/hyokc-1'; body = '{"data":{"type":"hyok-configurations","attributes":{"name":"a"}}}' }
+    )
+    'Revoke-TfcHYOKConfiguration' = @{ arguments = @{ ConfigurationId = 'hyokc-1' }; request = 'POST /hyok-configurations/hyokc-1/actions/revoke' }
+    'Remove-TfcHYOKKeyVersion' = @{ arguments = @{ KeyVersionId = 'keyv-1' }; request = 'DELETE /hyok-customer-key-versions/keyv-1'; result = $true }
+    'Update-TfcOIDCConfiguration' = @(
+        @{ arguments = @{ ConfigurationId = 'x-1'; RoleArn = 'arn:x' }; request = 'PATCH /oidc-configurations/x-1'; body = '{"data":{"type":"aws-oidc-configurations","attributes":{"role-arn":"arn:x"}}}' }
+        @{ arguments = @{ ConfigurationId = 'x-1'; ClientId = 'c'; SubscriptionId = 's'; TenantId = 't' }; request = 'PATCH /oidc-configurations/x-1'; body = '{"data":{"type":"azure-oidc-configurations","attributes":{"client-id":"c","subscription-id":"s","tenant-id":"t"}}}' }
+        @{ arguments = @{ ConfigurationId = 'x-1'; ServiceAccountEmail = 'a@b'; WorkloadProviderName = 'w'; ProjectNumber = '7' }; request = 'PATCH /oidc-configurations/x-1'; body = '{"data":{"type":"gcp-oidc-configurations","attributes":{"service-account-email":"a@b","workload-provider-name":"w","project-number":"7"}}}' }
+        @{ arguments = @{ ConfigurationId = 'x-1'; VaultAddress = 'https://v'; VaultRole = 'r'; VaultNamespace = ''; VaultAuthPath = 'p'; VaultCACertificate = 'c' }; request = 'PATCH /oidc-configurations/x-1'; body = '{"data":{"type":"vault-oidc-configurations","attributes":{"address":"https://v","role":"r","namespace":"","auth-path":"p","encoded-cacert":"c"}}}' }
+    )
+    'Update-TfcPolicySetPrewrittenPolicy' = @{ arguments = @{ PolicySetId = 'polset-1'; PolicyIds = 'pol-1', 'pol-2' }; request = 'POST /policy-sets/polset-1/actions/update-ootb-policies'; body = '{"data":[{"type":"policies","id":"pol-1"},{"type":"policies","id":"pol-2"}]}'; result = $true }
+    'Get-TfcRegistryModuleTestRunCleanup' = @{ arguments = @{ Organization = 'my-org'; ModuleName = 'vpc'; ProviderName = 'aws'; TestRunId = 't-1'; CleanupId = 'c-1' }; request = 'GET /organizations/my-org/tests/registry-modules/private/my-org/vpc/aws/test-runs/t-1/cleanups/c-1' }
+    'Get-TfcRegistryModuleVersionDetails' = @(
+        @{ arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws'; Version = '1.2.0' }; request = 'GET https://app.terraform.io/api/registry/v1/modules/my-org/vpc/aws/1.2.0' }
+        @{ arguments = @{ Organization = 'my-org'; Name = 'vpc'; Provider = 'aws' }; request = 'GET https://app.terraform.io/api/registry/v1/modules/my-org/vpc/aws' }
+    )
 }

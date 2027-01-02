@@ -1,6 +1,6 @@
 # HCP Terraform PowerShell Module - Function Reference
 
-This document describes the 487 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
+This document describes the 502 public functions of the HCP Terraform PowerShell module. `docs/Update-FunctionReference.ps1` writes it from the help in the source files: change the help there and run the script.
 
 ---
 
@@ -2970,6 +2970,32 @@ Get-TfcQueryDetails -QueryId "qry-abc123"
 
 ---
 
+## Get-TfcRecoverableItem
+
+**Synopsis:** Lists deleted workspaces and Stacks that can be restored
+
+**Description:** Retrieves the deleted workspaces and Stacks of an organization that are still kept, and until when. The organization has to have this
+turned on, with Update-TfcOrganization -RecoverableItemsEnabled $true.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Search** (string): Only list items with this text in their name or the name of their project
+- **Type** (string): Only list workspaces or stacks
+- **HasResources** (switch): Only list items that still managed resources when they were deleted
+- **ExpiresAfter** (datetime): Only list items that are kept until after this time
+- **Sort** (string): Sort by expires_at, recoverable_name or unmanaged_resources. A minus sign in front reverses the order
+- **Include** (string[]): Also return these related objects, under "included": recoverable, deleted_by or project
+- **AllPages** (switch): Switch to retrieve all pages of results
+
+**Examples:**
+
+```powershell
+Get-TfcRecoverableItem -Organization "my-org" -Type workspaces -Sort expires_at
+```
+
+---
+
 ## Get-TfcRegistryComponent
 
 **Synopsis:** Lists the Stack component configurations in the registry
@@ -3143,6 +3169,28 @@ Get-TfcRegistryModuleTestRun -Organization "my-org" -ModuleName "vpc" -ProviderN
 
 ---
 
+## Get-TfcRegistryModuleTestRunCleanup
+
+**Synopsis:** Gets the cleanup of a module test run
+
+**Description:** Retrieves one attempt to delete the resources that a test run of a private module left behind, with its status.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **ModuleName** (string): The module name
+- **ProviderName** (string): The provider name
+- **TestRunId** (string): The ID of the test run
+- **CleanupId** (string): The ID of the cleanup
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryModuleTestRunCleanup -Organization "my-org" -ModuleName "vpc" -ProviderName "aws" -TestRunId "modtestrun-abc123" -CleanupId "abc123"
+```
+
+---
+
 ## Get-TfcRegistryModuleTestRunDetails
 
 **Synopsis:** Gets details of a registry module test run
@@ -3204,6 +3252,32 @@ Get-TfcRegistryModuleTestVariable -Organization "my-org" -ModuleName "vpc" -Prov
 
 ```powershell
 Get-TfcRegistryModuleVersion -OrganizationName "my-org" -RegistryName "private" -Namespace "my-namespace" -Name "vpc" -Provider "aws"
+```
+
+---
+
+## Get-TfcRegistryModuleVersionDetails
+
+**Synopsis:** Gets the details of a module version
+
+**Description:** Retrieves the readme, the inputs, outputs, resources and dependencies of a private module, and whether the version is deprecated.
+Without -Version, it is the latest one.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Name** (string): The name of the module
+- **Provider** (string): The provider of the module, for example aws
+- **Version** (string): The version, for example 1.2.0
+
+**Examples:**
+
+```powershell
+Get-TfcRegistryModuleVersionDetails -Organization "my-org" -Name "vpc" -Provider "aws" -Version "1.2.0"
+```
+
+```powershell
+(Get-TfcRegistryModuleVersionDetails -Organization "my-org" -Name "vpc" -Provider "aws").root.inputs
 ```
 
 ---
@@ -4827,6 +4901,25 @@ Get-TfcTerraformPolicySetOutcome -EvaluationId "tfpeval-123" -Status failed -Enf
 
 ```powershell
 Get-TfcTerraformPolicySetOutcomeDetails -OutcomeId "tfpsout-123"
+```
+
+---
+
+## Get-TfcTokenTtlPolicy
+
+**Synopsis:** Lists the rules for how long tokens may last
+
+**Description:** Retrieves the longest lifetime that an organization allows for each type of token. Types without a rule are not in the list.
+max-ttl-ms is in milliseconds.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+
+**Examples:**
+
+```powershell
+Get-TfcTokenTtlPolicy -Organization "my-org"
 ```
 
 ---
@@ -7119,17 +7212,23 @@ New-TfcTeamNotificationConfiguration -TeamId "team-abc123" -DestinationType "sla
 
 **Synopsis:** Creates a team token
 
-**Description:** Generates an API token for a team
+**Description:** Generates an API token for a team. A team can have several tokens, each with its own description. Without -Description, the new
+token replaces the token of the team that has no description.
 
 **Parameters:**
 
 - **TeamId** (string): The team ID
 - **ExpiredAt** (string): Optional expiration date (RFC3339 format)
+- **Description** (string): What the token is for. No other token of the team may have the same description
 
 **Examples:**
 
 ```powershell
 New-TfcTeamToken -TeamId "team-abc123"
+```
+
+```powershell
+New-TfcTeamToken -TeamId "team-abc123" -Description "deployment" -ExpiredAt "2027-12-31T00:00:00Z"
 ```
 
 ---
@@ -7426,6 +7525,24 @@ Remove-TfcHYOKConfiguration -ConfigurationId "hyokc-abc123" -Force
 
 ---
 
+## Remove-TfcHYOKKeyVersion
+
+**Synopsis:** Deletes a HYOK key version
+
+**Description:** Removes a key version of a Hold Your Own Key (HYOK) configuration. Only key versions that are not in use can be deleted.
+
+**Parameters:**
+
+- **KeyVersionId** (string): The ID of the key version
+
+**Examples:**
+
+```powershell
+Remove-TfcHYOKKeyVersion -KeyVersionId "keyv-123"
+```
+
+---
+
 ## Remove-TfcIPAllowList
 
 **Synopsis:** Deletes an IP allowlist
@@ -7679,6 +7796,29 @@ Remove-TfcOrganizationTag -OrganizationName "my-org" -TagId "tag-abc123"
 
 ```powershell
 Remove-TfcOrganizationTagRelationship -TagId "tag-abc123" -WorkspaceIds @("ws-123", "ws-456")
+```
+
+---
+
+## Remove-TfcOrganizationTeamToken
+
+**Synopsis:** Deletes several team tokens at once
+
+**Description:** Deletes tokens of any teams of an organization. Get-TfcOrganizationTeamToken lists them with their IDs.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **TokenIds** (string[]): The IDs of the tokens (format: at-xxxxx)
+
+**Examples:**
+
+```powershell
+Remove-TfcOrganizationTeamToken -Organization "my-org" -TokenIds "at-1", "at-2"
+```
+
+```powershell
+Remove-TfcOrganizationTeamToken -Organization "my-org" -TokenIds (Get-TfcOrganizationTeamToken -Organization "my-org" -Status expired -AllPages).data.id
 ```
 
 ---
@@ -8024,6 +8164,24 @@ Provider sets are a beta feature of HCP Terraform.
 
 ```powershell
 Remove-TfcProviderSetWorkspace -ProviderSetId "provset-123" -WorkspaceIds "ws-1"
+```
+
+---
+
+## Remove-TfcRecoverableItem
+
+**Synopsis:** Deletes a deleted workspace or Stack for good
+
+**Description:** Removes a deleted workspace or Stack that could still be restored. After that, nothing can bring it back.
+
+**Parameters:**
+
+- **RecoverableItemId** (string): The ID of the recoverable item. Get-TfcRecoverableItem lists them
+
+**Examples:**
+
+```powershell
+Remove-TfcRecoverableItem -RecoverableItemId (Get-TfcRecoverableItem -Organization "my-org" -Search "app").data[0].id
 ```
 
 ---
@@ -8723,6 +8881,24 @@ Restart-TfcStackDeploymentGroup -StackDeploymentGroupId "sdg-abc123"
 
 ---
 
+## Restore-TfcRecoverableItem
+
+**Synopsis:** Restores a deleted workspace or Stack
+
+**Description:** Brings back a deleted workspace or Stack, as long as it is still kept.
+
+**Parameters:**
+
+- **RecoverableItemId** (string): The ID of the recoverable item. Get-TfcRecoverableItem lists them
+
+**Examples:**
+
+```powershell
+Restore-TfcRecoverableItem -RecoverableItemId (Get-TfcRecoverableItem -Organization "my-org" -Search "app").data[0].id
+```
+
+---
+
 ## Resume-TfcUser
 
 **Synopsis:** Reactivate a suspended user account
@@ -8755,6 +8931,24 @@ Resume-TfcUser -UserId user-abc123
 
 ```powershell
 Revoke-TfcAdminPrivilege -UserId user-abc123
+```
+
+---
+
+## Revoke-TfcHYOKConfiguration
+
+**Synopsis:** Revokes a HYOK configuration
+
+**Description:** Makes HCP Terraform stop using the key of a Hold Your Own Key (HYOK) configuration and move its data to another key.
+
+**Parameters:**
+
+- **ConfigurationId** (string): The ID of the HYOK configuration (format: hyokc-xxxxx)
+
+**Examples:**
+
+```powershell
+Revoke-TfcHYOKConfiguration -ConfigurationId "hyokc-123"
 ```
 
 ---
@@ -8836,6 +9030,28 @@ Save-TfcPlanExport -PlanExportId "pe-abc123" -OutputPath "./plan-export.tar.gz"
 
 ```powershell
 Save-TfcPrewrittenPolicy -PolicyId "ootbpol-123" -OutputPath "./policy.sentinel"
+```
+
+---
+
+## Save-TfcRegistryModuleVersion
+
+**Synopsis:** Downloads a module version
+
+**Description:** Saves the files of a private module version as a .tar.gz archive
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Name** (string): The name of the module
+- **Provider** (string): The provider of the module, for example aws
+- **Version** (string): The version, for example 1.2.0
+- **OutputPath** (string): The file to write
+
+**Examples:**
+
+```powershell
+Save-TfcRegistryModuleVersion -Organization "my-org" -Name "vpc" -Provider "aws" -Version "1.2.0" -OutputPath "./vpc.tar.gz"
 ```
 
 ---
@@ -9227,6 +9443,27 @@ level mandatory_overridable.
 
 ```powershell
 Set-TfcTerraformPolicyOverride -EvaluationId "tfpeval-123" -Comment "Approved exception for this run"
+```
+
+---
+
+## Set-TfcTokenTtlPolicy
+
+**Synopsis:** Sets how long tokens may last
+
+**Description:** Sets the longest lifetime that an organization allows for one or more types of token. The rules of the other types stay as they are.
+A rule can be changed, but the API cannot remove it again.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **TokenType** (string[]): The types of token: organization, team, user, audit_trails or metrics
+- **MaxTtl** (timespan): The longest lifetime, for example (New-TimeSpan -Days 90)
+
+**Examples:**
+
+```powershell
+Set-TfcTokenTtlPolicy -Organization "my-org" -TokenType team, user -MaxTtl (New-TimeSpan -Days 90)
 ```
 
 ---
@@ -9784,6 +10021,26 @@ Test-TfcNotificationConfiguration -NotificationConfigurationId "nc-abc123"
 
 ---
 
+## Test-TfcRegistryModuleName
+
+**Synopsis:** Checks whether a module name is free
+
+**Description:** Returns $true when an organization has no private module with this name and provider yet.
+
+**Parameters:**
+
+- **Organization** (string): The organization name
+- **Name** (string): The name of the module
+- **Provider** (string): The provider of the module, for example aws
+
+**Examples:**
+
+```powershell
+Test-TfcRegistryModuleName -Organization "my-org" -Name "vpc" -Provider "aws"
+```
+
+---
+
 ## Test-TfcWorkspaceId
 
 **Synopsis:** Tests if a workspace ID is valid
@@ -9940,6 +10197,29 @@ Update-TfcGPGKey -RegistryName "private" -Namespace "my-org" -KeyId "12345" -New
 
 ---
 
+## Update-TfcHYOKConfiguration
+
+**Synopsis:** Changes a HYOK configuration
+
+**Description:** Changes the settings of a Hold Your Own Key (HYOK) configuration. Settings that are not given stay as they are.
+
+**Parameters:**
+
+- **ConfigurationId** (string): The ID of the HYOK configuration (format: hyokc-xxxxx)
+- **Name** (string): The new name
+- **KekId** (string): The name or ID of the key encryption key in the key management service
+- **KmsOptions** (hashtable): Additional options of some key management services, for example key-region for AWS
+- **Primary** (bool): Whether new data is encrypted with this configuration
+- **AgentPoolId** (string): The ID of the agent pool that reaches the key management service
+
+**Examples:**
+
+```powershell
+Update-TfcHYOKConfiguration -ConfigurationId "hyokc-123" -Name "prod-key" -Primary $true
+```
+
+---
+
 ## Update-TfcIPAllowList
 
 **Synopsis:** Updates an IP allowlist
@@ -10082,6 +10362,41 @@ Update-TfcOAuthToken -OAuthTokenId ot-abc123 -SSHKey (Get-Content ./id_ed25519 -
 
 ---
 
+## Update-TfcOIDCConfiguration
+
+**Synopsis:** Changes an OIDC configuration for your own encryption keys
+
+**Description:** Changes how HCP Terraform signs in to the key management service of AWS, Azure, Google Cloud or Vault. Settings that are not given
+stay as they are. The cloud of a configuration cannot change.
+
+**Parameters:**
+
+- **ConfigurationId** (string): The ID of the OIDC configuration
+- **RoleArn** (string): The AWS role to assume
+- **ClientId** (string): The client ID of the Entra ID application
+- **SubscriptionId** (string): The ID of the Azure subscription
+- **TenantId** (string): The tenant ID of the Entra ID application
+- **ServiceAccountEmail** (string): The Google Cloud service account
+- **WorkloadProviderName** (string): The full path of the workload identity provider: projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>
+- **ProjectNumber** (string): The number of the Google Cloud project
+- **VaultAddress** (string): The address of Vault
+- **VaultRole** (string): The role in the JWT auth method of Vault
+- **VaultNamespace** (string): The namespace of the JWT auth method
+- **VaultAuthPath** (string): The path of the JWT auth method.
+- **VaultCACertificate** (string): The certificate of Vault in Base64, when a public authority did not sign it
+
+**Examples:**
+
+```powershell
+Update-TfcOIDCConfiguration -ConfigurationId "awsoidc-123" -RoleArn "arn:aws:iam::123456789012:role/hyok"
+```
+
+```powershell
+Update-TfcOIDCConfiguration -ConfigurationId "voidc-123" -VaultRole "hyok"
+```
+
+---
+
 ## Update-TfcOrganization
 
 **Synopsis:** Updates an existing organization
@@ -10109,6 +10424,7 @@ Update-TfcOAuthToken -OAuthTokenId ot-abc123 -SSHKey (Get-Content ./id_ed25519 -
 - **UserTokensEnabled** (bool): Whether user tokens have access to the organization. Without it, only team and organization tokens work
 - **StacksDefaultExecutionMode** (string): Where runs of the Stacks take place by default: remote or agent
 - **StacksDefaultAgentPoolId** (string): The ID of the agent pool for the default execution mode agent of the Stacks
+- **RecoverableItemsEnabled** (bool): Whether deleted workspaces and Stacks are kept for a while, so that they can be restored (beta)
 
 **Examples:**
 
@@ -10206,6 +10522,26 @@ Update-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456" -V
 
 ```powershell
 Update-TfcPolicySetParameter -PolicySetId "polset-123" -ParameterId "var-456" -Key "new-key" -Value "new-value" -Sensitive
+```
+
+---
+
+## Update-TfcPolicySetPrewrittenPolicy
+
+**Synopsis:** Updates pre-written policies in a policy set
+
+**Description:** Moves pre-written policies of a policy set to the current version. Policies that are also in other policy sets change there, too.
+When one of the policies cannot be updated, none of them changes.
+
+**Parameters:**
+
+- **PolicySetId** (string): The ID of the policy set (format: polset-xxxxx)
+- **PolicyIds** (string[]): The IDs of the policies (format: pol-xxxxx)
+
+**Examples:**
+
+```powershell
+Update-TfcPolicySetPrewrittenPolicy -PolicySetId "polset-123" -PolicyIds "pol-1", "pol-2"
 ```
 
 ---

@@ -22,6 +22,7 @@ function ConvertTo-OrganizationAttribute {
         EnforceHyok                      = 'enforce-hyok'
         NewName                          = 'name'
         OwnersTeamSamlRoleId             = 'owners-team-saml-role-id'
+        RecoverableItemsEnabled          = 'recoverable-items-enabled'
         SendPassingStatuses              = 'send-passing-statuses-for-untriggered-speculative-plans'
         SessionRemember                  = 'session-remember'
         SessionTimeout                   = 'session-timeout'

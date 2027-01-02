@@ -34,6 +34,7 @@ BeforeAll {
             ([System.Nullable[bool]]) { $true; break }
             ([int]) { if ($range) { $range.MinRange } else { 1 }; break }
             ([datetime]) { [datetime]::new(2027, 1, 1, 0, 0, 0, [System.DateTimeKind]::Utc); break }
+            ([timespan]) { [timespan]::FromDays(1); break }
             ([hashtable]) { @{ name = 'x' }; break }
             ([hashtable[]]) { , @(@{ name = 'x' }); break }
             ([securestring]) { [System.Net.NetworkCredential]::new('', 'x-secret').SecurePassword; break }
